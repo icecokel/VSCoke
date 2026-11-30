@@ -939,7 +939,7 @@
         "company": "CodeCrayon",
         "period": "2023.05 - 2025.07 (2 years 3 months)",
         "employmentType": "Full-time",
-        "role": "Frontend Developer",
+        "role": "Frontend Development",
         "projects": {
           "commerceBackoffice": {
             "title": "Customer-Facing Commerce",
@@ -972,9 +972,9 @@
               {
                 "subtitle": "AI Use and Content Operations Tools",
                 "tasks": [
-                  "I moved the subtitle translation CLI into a web tool and integrated it into the Shortime back office to reduce repetitive translation across eight languages. Based on my recollection, one operator went from roughly three days per episode to processing six to eight episodes per day.",
+                  "Moved the subtitle translation CLI into a web tool and integrated it into the Shortime backoffice to reduce repetitive translation across eight languages. Based on my recollection, one operator went from roughly three days per episode to processing six to eight episodes per day.",
                   "To secure content that could improve user retention and test an SEO acquisition strategy using backlinks, I built a prototype that generates drafts for Sellectors product blog posts with AI.",
-                  "I brought candidate videos from three platforms into one screen to reduce repetitive searches. Operators reported that checks with a similar number of keywords fell from about 50 minutes to under 10 minutes."
+                  "Brought candidate videos from three platforms into one screen to reduce repetitive searches. Operators reported that checks with a similar number of keywords fell from about 50 minutes to under 10 minutes."
                 ]
               }
             ]
@@ -986,7 +986,7 @@
                 "subtitle": "WebView Products and Web Games",
                 "tasks": [
                   "The video platform needed content worth revisiting, but putting events and games in the app meant waiting for an app release for every change. I proposed and demonstrated a WebView Playground prototype, then led the setup of a dedicated frontend project after it was adopted. I later moved fortune and event content into it and expanded it with gift codes, lucky draws, and surveys.",
-                  "Users needed light content to enjoy beyond watching videos and a reason to return. I built FlyingPop and OpenSesame with Phaser, using existing bonuses for OpenSesame. Based on my recollection of database checks at the time, the games had roughly 2,000–3,000 weekly unique users.",
+                  "Users needed light content to enjoy beyond watching videos and a reason to return. Built FlyingPop and OpenSesame with Phaser, using existing bonuses for OpenSesame. Based on my recollection of database checks at the time, the games had roughly 2,000–3,000 weekly unique users.",
                   "I integrated the Flutter bridge and game APIs with app and backend teammates and handled ad completion, deep links, Safari audio, duplicate progression, and timeout issues."
                 ]
               }
@@ -1047,22 +1047,22 @@
             "descriptions": [
               {
                 "subtitle": "Admin site design improvement and refactoring",
-                "skills": "React, TypeScript, GitLab, CI/CD, Sass",
+                "skills": "React, TypeScript, GitLab, gitLab, CI/CD, sass",
                 "tasks": [
                   "Overhaul of project design",
-                  "Source refactoring (extracted duplicated logic into functions)",
+                  "Source refactoring (Functionalization of duplicate tasks)",
                   "Removal of unused CSS items"
                 ]
               }
             ]
           },
           "creatorFunding": {
-            "title": "all of them Creator Funding Project (Tentative)",
+            "title": "AllofThem Creator Funding Project (Tentative)",
             "period": "2022.07 - 2022.11",
             "descriptions": [
               {
                 "subtitle": "Platform service for internet broadcasting creators and their fans",
-                "skills": "Next.js, TypeScript, Redux, React Query, GitLab, Sass"
+                "skills": "Nextjs, TypeScript, Redux, React-query, gitLab, sass"
               },
               {
                 "subtitle": "Client Responsive Web & Admin Page",
@@ -1071,13 +1071,13 @@
             ]
           },
           "internalContribution": {
-            "title": "all of them Internal Contribution FE",
+            "title": "AllofThem Internal Contribution FE",
             "descriptions": [
               {
                 "subtitle": "React Base Project",
                 "tasks": [
                   "Environment variable work and example code writing",
-                  "Added global state management (Context API)",
+                  "Added global state management (ContextApi)",
                   "Removed common component dependency",
                   "Developed additional common components: Modal, Loader"
                 ]
@@ -1085,8 +1085,8 @@
               {
                 "subtitle": "Internal Documentation",
                 "tasks": [
-                  "Wrote a React knowledge-sharing document",
-                  "Wrote a JavaScript & TypeScript knowledge-sharing document"
+                  "Written React knowledge sharing document",
+                  "Written JavaScript & TypeScript knowledge sharing document"
                 ]
               }
             ]
@@ -1097,7 +1097,7 @@
             "descriptions": [
               {
                 "subtitle": "Responsive cancer insurance product modification dev and feature/design improvement",
-                "skills": "React, TypeScript, Redux, Redux-Saga, GitLab CI/CD",
+                "skills": "React, TypeScript, Redux, Redux-saga, gitLab CI/CD",
                 "tasks": [
                   "Responsive development based on PC, Tablet, Smartphone",
                   "Developed utility for auto-input of Katakana when Hiragana is entered",
@@ -1111,14 +1111,14 @@
             "period": "2021.11 - 2022.08",
             "descriptions": [
               {
-                "subtitle": "Phase 1: AIG Corporate Product Subscription Application Page Responsive Web Design & Build",
+                "subtitle": "Phase 1: AIG Corporate Product Subscription Application Page Responsive Web Design & Construction",
                 "skills": "React, TypeScript, Context API",
                 "tasks": ["Added global state management function to base project"]
               },
               {
                 "subtitle": "Phase 2: Payment function addition",
-                "tasks": ["Payment information input screen and payment API integration"],
-                "detail": "Note: Serverless (API Gateway, Lambda) project where data could only be queried per table; an early design caused callback hell, which I resolved by making API calls properly asynchronous."
+                "tasks": ["Payment information input screen and payment API linkage"],
+                "detail": "Note: Serverless project (API Gateway, Lambda) only queryable by table unit, Callback hell issue occurred due to initial design problem, Resolved callback hell issue by processing API communication asynchronously"
               }
             ]
           },
@@ -1128,18 +1128,18 @@
             "descriptions": [
               {
                 "subtitle": "Project Phase 2 Feature Addition & Improvement",
-                "skills": "React, TypeScript, GitLab, CI/CD, Sass"
+                "skills": "React, TypeScript, GitLab, gitLab, CI/CD, sass"
               },
               {
                 "subtitle": "Screen Design & Creation",
                 "tasks": [
-                  "Customer lookup screen & API integration",
-                  "Customer detail screen & API integration",
-                  "Campaign lookup, CSV registration, and download screens & API integration",
-                  "App sign-up data registration (CSV upload) screen & API integration",
+                  "Customer inquiry screen & API linkage",
+                  "Customer detail screen & API linkage",
+                  "Campaign inquiry, CSV registration, download screen & API linkage",
+                  "App sign-up linkage writing (CSV upload) screen & API linkage",
                   "Added environment variables",
-                  "Fixed an issue where navigation skipped some pages",
-                  "Modified the communication utility to branch endpoints and error handling by API option"
+                  "Fixed phenomenon where navigation function skips some pages",
+                  "Modified communication utility to branch communication endpoint and error handling according to ApiOption"
                 ]
               }
             ]
@@ -1149,8 +1149,8 @@
             "period": "2021.09 - 2022.03",
             "descriptions": [
               {
-                "subtitle": "Project Build & Feature Improvement",
-                "skills": "Java, Spring Boot, MySQL, Doma2, Thymeleaf, GitLab, Datadog, CI/CD"
+                "subtitle": "Project Construction & Feature Improvement",
+                "skills": "Java, SpringBoot, Mysql, Doma2, Thymeleaf, GitLab, DataDog, gitLab, CI/CD"
               },
               {
                 "subtitle": "Insurance Payment Webview Creation (My Page)",
@@ -1161,11 +1161,11 @@
                 ]
               },
               {
-                "subtitle": "Admin Site Integration",
+                "subtitle": "Admin Site Linkage",
                 "tasks": [
-                  "Wrote the insurance customer lookup API and tests (JUnit)",
-                  "Wrote the insurance customer detail API and tests (JUnit)",
-                  "Wrote the customer withdrawal API and tests (JUnit)"
+                  "Written Insurance Customer Inquiry API & Test Code (Junit)",
+                  "Written Insurance Customer Information Detail API & Test Code (Junit)",
+                  "Written Customer Withdrawal API & Test Code (Junit)"
                 ]
               },
               {
@@ -1177,8 +1177,8 @@
               {
                 "subtitle": "File Download Common Module Creation",
                 "tasks": [
-                  "Wrote a shared module for file download APIs (PDF, CSV, etc.)",
-                  "Wrote a shared S3 upload module"
+                  "Written common module used for file download API such as PDF, CSV",
+                  "Written S3 upload common module"
                 ]
               }
             ]
@@ -1189,7 +1189,7 @@
             "descriptions": [
               {
                 "subtitle": "Project Bug Fix & Feature Improvement",
-                "skills": "React, TypeScript, GitLab, CI/CD, Sass"
+                "skills": "React, TypeScript, GitLab, gitLab, CI/CD, sass"
               },
               {
                 "subtitle": "Existing Project Bug Fix"
@@ -1198,7 +1198,7 @@
                 "subtitle": "Refactoring",
                 "tasks": [
                   "Common component work (Deduplication, File Up/Download Common Component Creation)",
-                  "Code refactoring (extracted duplicated code into functions, renamed functions)",
+                  "Code Refactoring (Functionalization of duplicate code, Function renaming)",
                   "Commenting by function",
                   "Type modeling and type modeling of unspecified type (any) data"
                 ]
@@ -1270,11 +1270,11 @@
             ]
           },
           "childProtection": {
-            "title": "Child Protection Agency Build-out and Maintenance",
+            "title": "Child Protection Agency Construction and Maintenance",
             "period": "2017.08 - 2017.12",
             "descriptions": [
               {
-                "subtitle": "Child Protection Agency Build-out and Maintenance",
+                "subtitle": "Child Protection Agency Construction and Maintenance",
                 "tasks": [
                   "For a Child Protection Agency call-center relocation and the opening of new agencies, I moved equipment and built the required infrastructure."
                 ]
@@ -1310,7 +1310,7 @@
     ],
     "certifications": [
       {
-        "name": "Hybrid App and Web Developer Training Program",
+        "name": "Hybrid App and Web Developer Training Course",
         "date": "2020.03",
         "type": "Other",
         "details": [
@@ -1327,7 +1327,7 @@
       "title": "Personal Projects & Portfolio",
       "worxphere": {
         "title": "Worxphere Recruitment Pipeline Board",
-        "description": "August 2026 · A personal project with 1,000 fictional applicants, documenting decisions about confirmation, failure recovery, full-dataset search, and performance verification."
+        "description": "August 2026 · A personal assignment with 1,000 fictional applicants, documenting decisions about confirmation, failure recovery, full-dataset search, and performance verification."
       },
       "viewDescription": "Project details"
     }

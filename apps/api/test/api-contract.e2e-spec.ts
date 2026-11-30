@@ -233,6 +233,7 @@ describe('OpenAPI 의미 계약', () => {
         'variantGroup',
         'aiInvolvement',
         'curationNote',
+        'shortText',
       ],
       CareerFactCurationDto: ['evidenceLevel'],
       ResumeVersionSaveDto: [

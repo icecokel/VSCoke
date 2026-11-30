@@ -113,7 +113,7 @@ export class CareerDataController {
   @Patch('curation')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({
-    summary: '불렛·사실 분류 메타데이터 원자적 CAS 변경',
+    summary: '불렛·사실 분류 메타데이터와 불렛 짧은 문장 원자적 CAS 변경',
     description:
       '내용 revision·status·updated_at·사실 연결과 공개 출력은 바꾸지 않는다. 하나라도 curation_revision 불일치·삭제 원본·제약 위반이면 전체를 되돌린다.',
   })

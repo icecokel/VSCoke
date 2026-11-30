@@ -433,7 +433,7 @@ export class CareerDataService {
     });
   }
 
-  // 분류 값만 CAS로 바꾼다. 내용 revision·status·updated_at·사실 연결을 건드리지 않으므로
+  // 분류 값과 이력서용 짧은 문장만 CAS로 바꾼다. 내용 revision·status·updated_at·사실 연결을 건드리지 않으므로
   // 연쇄 검토 표시나 RAG 원문 동기화(syncBulletSources/withdrawSources)를 실행하지 않는다.
   curateData(input: CareerCurationDto): Promise<CareerCurationResultDto> {
     return this.write(async (manager) => {
@@ -447,6 +447,7 @@ export class CareerDataService {
             variant_group: row.variantGroup,
             ai_involvement: row.aiInvolvement,
             curation_note: row.curationNote,
+            short_text: row.shortText,
           }),
         );
       const facts: CareerCurationRowResultDto[] = [];

@@ -10,6 +10,7 @@ import { CreateResumeChatConversations1795000000000 } from '../src/migrations/17
 import { CreateSharedCareerData1795000000004 } from '../src/migrations/1795000000004-create-shared-career-data';
 import { AddResumeSoftDelete1795000000005 } from '../src/migrations/1795000000005-add-resume-soft-delete';
 import { AddCareerCuration1795000000006 } from '../src/migrations/1795000000006-add-career-curation';
+import { AddCareerBulletShortText1795250000001 } from '../src/migrations/1795250000001-add-career-bullet-short-text';
 import { CareerDataService } from '../src/career-data/career-data.service';
 import {
   CareerCurationDto,
@@ -27,6 +28,7 @@ const curationColumns = new Set([
   'variant_group',
   'ai_involvement',
   'curation_note',
+  'short_text',
   'curation_revision',
   'curated_at',
   'evidence_level',
@@ -56,11 +58,18 @@ describe('경력 분류 메타데이터 PostgreSQL 저장', () => {
   let db: DataSource;
   let writer: CareerDataService;
   let reader: ResumeService;
-  const migration = new AddCareerCuration1795000000006();
+  // down은 적용 역순으로 되돌린다.
+  const migrations = [
+    new AddCareerCuration1795000000006(),
+    new AddCareerBulletShortText1795250000001(),
+  ];
   const runMigration = async (direction: 'up' | 'down') => {
     const runner = db.createQueryRunner();
     try {
-      await migration[direction](runner);
+      for (const migration of direction === 'up'
+        ? migrations
+        : [...migrations].reverse())
+        await migration[direction](runner);
     } finally {
       await runner.release();
     }
@@ -169,6 +178,7 @@ describe('경력 분류 메타데이터 PostgreSQL 저장', () => {
     variantGroup: 'synthetic-group',
     aiInvolvement: 'directed',
     curationNote: '대표 항목',
+    shortText: '짧은 문장',
   });
   let preexisting: Awaited<ReturnType<typeof seed>>;
   let beforeMigration: Awaited<ReturnType<typeof tableState>>;
@@ -227,6 +237,7 @@ describe('경력 분류 메타데이터 PostgreSQL 저장', () => {
         variant_group: null,
         ai_involvement: null,
         curation_note: null,
+        short_text: null,
         curation_revision: 0,
         curated_at: null,
       });
@@ -238,6 +249,7 @@ describe('경력 분류 메타데이터 PostgreSQL 저장', () => {
       });
     const snapshot = await writer.getData();
     expect(snapshot.bullets[0]).toHaveProperty('variant_group', null);
+    expect(snapshot.bullets[0]).toHaveProperty('short_text', null);
     expect(snapshot.facts[0]).toHaveProperty('evidence_level', null);
   });
 
@@ -252,6 +264,8 @@ describe('경력 분류 메타데이터 PostgreSQL 저장', () => {
     ["ai_involvement='partial'", 'career_bullets'],
     ["curation_note=' '", 'career_bullets'],
     [`curation_note='${'a'.repeat(2001)}'`, 'career_bullets'],
+    ["short_text=' '", 'career_bullets'],
+    [`short_text='${'a'.repeat(501)}'`, 'career_bullets'],
     ['curation_revision=-1', 'career_bullets'],
     ["evidence_level='inference'", 'career_facts'],
     ['curation_revision=-1', 'career_facts'],
@@ -315,6 +329,7 @@ describe('경력 분류 메타데이터 PostgreSQL 저장', () => {
       variant_group: 'synthetic-group',
       ai_involvement: 'directed',
       curation_note: '대표 항목',
+      short_text: '짧은 문장',
       curation_revision: 1,
       status: 'ready',
       revision: 1,
@@ -440,19 +455,37 @@ describe('경력 분류 메타데이터 PostgreSQL 저장', () => {
       curation_revision: 1,
       tier: 'representative',
       variant_group: 'synthetic-group',
+      short_text: '짧은 문장',
+      text: 'Changed text',
     });
+    const updatedAt = bullet.updated_at;
     await writer.curateData(
       curation({
-        bullets: [{ ...bulletCuration(ids.bullets[0], 1), tier: null }],
+        bullets: [
+          {
+            ...bulletCuration(ids.bullets[0], 1),
+            tier: null,
+            shortText: null,
+          },
+        ],
         facts: [],
       }),
     );
     expect(
       await db.query(
-        'SELECT revision,curation_revision,tier FROM career_bullets WHERE id=$1',
+        'SELECT revision,curation_revision,tier,short_text,text,updated_at FROM career_bullets WHERE id=$1',
         [ids.bullets[0]],
       ),
-    ).toEqual([{ revision: 2, curation_revision: 2, tier: null }]);
+    ).toEqual([
+      {
+        revision: 2,
+        curation_revision: 2,
+        tier: null,
+        short_text: null,
+        text: 'Changed text',
+        updated_at: updatedAt,
+      },
+    ]);
   });
 
   it('경험 기간·제품만 PUT하면 경험 revision만 오르고 사실·불렛·공개 원문은 유지된다', async () => {

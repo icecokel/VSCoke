@@ -140,6 +140,7 @@ describe('경력 관리 입력과 인증', () => {
       variantGroup: 'oprimed-pre-push-gate',
       aiInvolvement: 'directed',
       curationNote: '대표 항목 근거',
+      shortText: '이력서용 짧은 문장',
     };
     const fact = {
       id: '6bb2635b-3510-51a8-8ded-0b9d3bbb3c76',
@@ -165,6 +166,7 @@ describe('경력 관리 입력과 인증', () => {
               variantGroup: null,
               aiInvolvement: null,
               curationNote: null,
+              shortText: null,
             },
           ],
           facts: [{ ...fact, evidenceLevel: null }],
@@ -182,6 +184,9 @@ describe('경력 관리 입력과 인증', () => {
       ['잘못된 AI 관여', { aiInvolvement: 'partial' }],
       ['공백 메모', { curationNote: '  ' }],
       ['2001자 메모', { curationNote: 'a'.repeat(2001) }],
+      ['공백 짧은 문장', { shortText: '  ' }],
+      ['501자 짧은 문장', { shortText: 'a'.repeat(501) }],
+      ['생략한 짧은 문장', { shortText: undefined }],
       ['음수 revision', { expectedCurationRevision: -1 }],
       ['생략한 등급', { tier: undefined }],
       ['내용 status 동봉', { status: 'ready' }],

@@ -545,6 +545,18 @@ export class CareerBulletCurationDto extends CareerCurationIdentityDto {
   @Matches(/\S/)
   @MaxLength(2000)
   curationNote: string | null;
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    maxLength: 500,
+    description:
+      '이력서에 싣는 짧은 문장. 상세 원문 text와 별개이며 null은 미작성',
+  })
+  @ValidateIf(isPresent)
+  @IsString()
+  @Matches(/\S/)
+  @MaxLength(500)
+  shortText: string | null;
 }
 export class CareerFactCurationDto extends CareerCurationIdentityDto {
   @ApiProperty({

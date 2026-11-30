@@ -291,7 +291,7 @@ export interface paths {
     options?: never;
     head?: never;
     /**
-     * 불렛·사실 분류 메타데이터 원자적 CAS 변경
+     * 불렛·사실 분류 메타데이터와 불렛 짧은 문장 원자적 CAS 변경
      * @description 내용 revision·status·updated_at·사실 연결과 공개 출력은 바꾸지 않는다. 하나라도 curation_revision 불일치·삭제 원본·제약 위반이면 전체를 되돌린다.
      */
     patch: operations["CareerDataController_curate"];
@@ -1312,6 +1312,8 @@ export interface components {
        */
       aiInvolvement: "none" | "assisted" | "directed" | null;
       curationNote: string | null;
+      /** @description 이력서에 싣는 짧은 문장. 상세 원문 text와 별개이며 null은 미작성 */
+      shortText: string | null;
     };
     CareerFactCurationDto: {
       /** Format: uuid */

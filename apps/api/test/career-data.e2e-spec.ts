@@ -195,6 +195,7 @@ describe('경력 관리 HTTP trust boundary', () => {
           variantGroup: null,
           aiInvolvement: 'assisted',
           curationNote: '하위 근거',
+          shortText: '짧은 문장',
         },
       ],
       facts: [
@@ -221,6 +222,7 @@ describe('경력 관리 HTTP trust boundary', () => {
     it.each([
       { ...curation, bullets: [{ ...curation.bullets[0], tier: 'top' }] },
       { ...curation, bullets: [{ ...curation.bullets[0], status: 'ready' }] },
+      { ...curation, bullets: [{ ...curation.bullets[0], shortText: ' ' }] },
       { ...curation, facts: [{ ...curation.facts[0], revision: 2 }] },
       { bullets: curation.bullets },
       { ...curation, bullets: [null] },

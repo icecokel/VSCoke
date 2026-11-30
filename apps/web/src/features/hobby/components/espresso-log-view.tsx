@@ -497,7 +497,7 @@ export const EspressoLogView = ({ bean }: EspressoLogViewProps) => {
             {t("backToList")}
           </CustomLink>
           <p className="text-xs font-semibold tracking-[0.18em] text-blue-200 uppercase">
-            Hobby / Espresso
+            {t("eyebrow")}
           </p>
           <div className="mt-3 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
             <div>

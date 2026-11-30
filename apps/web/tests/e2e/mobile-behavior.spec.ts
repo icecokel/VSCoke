@@ -6,6 +6,7 @@ import {
   SUPPORTED_LOCALES,
   verifyResumeSearchAnchors,
   type Locale,
+  formatMessage,
 } from "./test-helpers";
 import type { ResumeDocument } from "@/services/resume-service";
 import { getAllPosts } from "../../src/lib/blog";
@@ -102,7 +103,7 @@ test.describe("모바일 전용 동작", () => {
     const options = sidebar.getByRole("option");
     await expect(options.first()).toContainText(company);
     await expect(status).toHaveText(
-      messages.sidebar.searchResultCount.replace("{count}", String(await options.count())),
+      formatMessage(locale, messages.sidebar.searchResultCount, { count: await options.count() }),
     );
     await expect(retry).toHaveCount(0);
     expect(requests).toBe(2);

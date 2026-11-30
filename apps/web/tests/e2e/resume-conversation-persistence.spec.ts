@@ -4,7 +4,7 @@ import ko from "../../messages/ko-KR.json";
 import en from "../../messages/en-US.json";
 import ja from "../../messages/ja-JP.json";
 import type { ResumeRagSource } from "@/features/resume-rag/types";
-import { gotoWithRetry, mockResumeConversationStorage } from "./test-helpers";
+import { formatMessage, gotoWithRetry, mockResumeConversationStorage } from "./test-helpers";
 
 type ChatRequest = {
   question: string;
@@ -87,9 +87,11 @@ for (const channel of ["main", "resume"] as const) {
         exact: true,
       })
       .click();
-    const count = (
-      channel === "main" ? messages.home.mainChat.sources : messages.resumeRag.sources
-    ).replace("{count}", "5");
+    const count = formatMessage(
+      locale,
+      channel === "main" ? messages.home.mainChat.sources : messages.resumeRag.sources,
+      { count: 5 },
+    );
     await expect(page.getByText(count, { exact: true })).toBeVisible();
     if (channel === "main") {
       await expect(page.getByText(count, { exact: true }).locator("..")).not.toContainText(

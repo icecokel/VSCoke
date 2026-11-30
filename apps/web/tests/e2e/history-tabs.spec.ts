@@ -834,7 +834,7 @@ test.describe("히스토리 탭 상태머신", () => {
 
     const shareTab = page.locator(`div[id='${sharePath}']`).first();
     await expect(shareTab).toBeVisible();
-    await expect(shareTab).toContainText("share");
+    await expect(shareTab).toContainText(loadMessages(locale).historyTabs.share);
     await expect(shareTab).not.toContainText(shareId);
   });
 

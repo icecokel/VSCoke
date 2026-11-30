@@ -1,3 +1,4 @@
+import { getReadingMinutes } from "@/lib/blog-reading-time";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft, Clock3 } from "lucide-react";
@@ -31,7 +32,7 @@ export const BlogPostShell = async ({
   const jsonLd = createBlogPostJsonLd({ canonicalUrl, locale, post });
   const mobileShareButtonClassName =
     "size-11 touch-manipulation rounded-full border-transparent bg-transparent p-0 shadow-none hover:bg-muted dark:bg-transparent @xl/blog:h-10 @xl/blog:w-auto @xl/blog:rounded-md @xl/blog:border-border @xl/blog:bg-background @xl/blog:px-3 @xl/blog:shadow-xs @xl/blog:dark:bg-input/30";
-  const minutes = post.readingTime.match(/^(\d+) min read$/)?.[1];
+  const minutes = getReadingMinutes(post.readingTime);
   const category =
     post.category === "dev"
       ? t("development")
@@ -81,7 +82,7 @@ export const BlogPostShell = async ({
         <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
           <span className="inline-flex items-center gap-2">
             <Clock3 aria-hidden="true" className="size-4" />
-            {minutes ? t("readingTime", { minutes: Number(minutes) }) : post.readingTime}
+            {minutes ? t("readingTime", { minutes }) : post.readingTime}
           </span>
         </div>
         {post.tags.length > 0 && (

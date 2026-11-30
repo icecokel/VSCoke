@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
 const STORAGE_KEY = "vscoke-history";
@@ -12,10 +12,45 @@ interface IHistoryItem {
   isActive: boolean;
 }
 
+// 언어 경로 밖이라 번역 제공자가 없다. 곧바로 이동하는 짧은 화면이므로 세 언어 문구를 여기에 둔다.
+const NOT_FOUND_COPY = {
+  "ko-KR": {
+    title: "페이지를 찾을 수 없습니다.",
+    redirecting: "이동하는 중...",
+    home: "메인 페이지로 이동",
+  },
+  "en-US": { title: "Page not found.", redirecting: "Redirecting...", home: "Go to the main page" },
+  "ja-JP": {
+    title: "ページが見つかりません。",
+    redirecting: "移動しています...",
+    home: "メインページへ移動",
+  },
+} as const;
+
+type NotFoundLocale = keyof typeof NOT_FOUND_COPY;
+
+const detectLocale = (): NotFoundLocale => {
+  const cookieLocale = document.cookie.match(/(?:^|; )NEXT_LOCALE=([^;]+)/)?.[1];
+  const candidates = [cookieLocale, ...navigator.languages].filter(Boolean) as string[];
+  for (const candidate of candidates) {
+    const language = candidate.toLowerCase().slice(0, 2);
+    if (language === "en") return "en-US";
+    if (language === "ja") return "ja-JP";
+    if (language === "ko") return "ko-KR";
+  }
+  return "ko-KR";
+};
+
 export default function GlobalNotFound() {
   const pathname = usePathname();
   const router = useRouter();
   const hasProcessedRef = useRef(false);
+  const [locale, setLocale] = useState<NotFoundLocale>("ko-KR");
+  const copy = NOT_FOUND_COPY[locale];
+
+  useEffect(() => {
+    setLocale(detectLocale());
+  }, []);
 
   useEffect(() => {
     if (hasProcessedRef.current) return;
@@ -53,11 +88,14 @@ export default function GlobalNotFound() {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gray-900 text-white">
-      <h2 className="text-2xl font-bold mb-4">Page Not Found</h2>
-      <p className="text-gray-400 mb-6">Could not find requested resource</p>
-      <p className="text-gray-400 mb-4 text-sm">Redirecting...</p>
+      <h2 className="text-2xl font-bold mb-4" lang={locale}>
+        {copy.title}
+      </h2>
+      <p className="text-gray-400 mb-4 text-sm" lang={locale}>
+        {copy.redirecting}
+      </p>
       <Link href="/" className="text-blue-400 hover:text-blue-300 hover:underline">
-        Return Home
+        {copy.home}
       </Link>
     </div>
   );

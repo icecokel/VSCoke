@@ -1,5 +1,6 @@
 {
   "common": {
+    "notifications": "Notifications",
     "close": "Close",
     "language": "Language",
     "korean": "한국어",
@@ -38,6 +39,9 @@
     "preparingToast": "Preparing"
   },
   "sidebar": {
+    "toggle": "Toggle sidebar",
+    "resize": "Resize sidebar",
+    "resizeHint": "Drag to resize · Double-click to reset",
     "explorer": "Explorer",
     "mobileDescription": "Find and navigate to pages using the explorer and search.",
     "search": "Search",
@@ -157,12 +161,14 @@
     "hybridDesc": "To transition from infrastructure to software development, I studied Java and Spring-based web development, REST APIs, and the fundamentals of Android and iOS app development."
   },
   "blog": {
+    "stats": "Stats",
+    "totalPosts": "Total posts",
     "title": "Blog",
     "description": "Sharing development experiences and insights.",
     "backToList": "Back to List",
     "noPosts": "No posts available.",
     "dashboardTitle": "Dashboard",
-    "dashboardDescription": "Admin dashboard for blog posts",
+    "dashboardDescription": "Browse and search blog posts by category.",
     "dashboardSearchPlaceholder": "Search by title...",
     "dashboardCategory": "Category: {category}",
     "dashboardViewAll": "View all",
@@ -567,6 +573,10 @@
     "button": "Go to Main Page"
   },
   "historyTabs": {
+    "home": "Home",
+    "resumeQuestion": "Resume Questions",
+    "resumePreview": "Resume Preview",
+    "share": "Shared Result",
     "readmeTitle": "README.md",
     "readmeFrontendTitle": "README.md · FE",
     "readmeVariantTitle": "README.md · {variant}",
@@ -582,6 +592,7 @@
   },
   "hobby": {
     "recipes": {
+      "eyebrow": "Hobby / Recipes",
       "title": "Recipes",
       "description": "A personal recipe log with ingredients and cooking steps for dishes I make often.",
       "searchDescription": "Personal cooking recipes and ingredient notes",
@@ -601,6 +612,7 @@
       "noResults": "No matching results found."
     },
     "espresso": {
+      "eyebrow": "Hobby / Espresso",
       "title": "Bean Log",
       "description": "Track espresso extraction settings, taste changes, and next test direction by bean.",
       "searchDescription": "Espresso bean extraction settings and taste notes",

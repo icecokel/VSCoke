@@ -60,7 +60,7 @@ test.describe("비주얼 회귀", () => {
       } else if (pageCase.ready === "blog") {
         await expect(page.getByRole("heading", { level: 3, name: "블로그" })).toBeVisible();
       } else if (pageCase.ready === "dashboard") {
-        await expect(page.getByText("Stats")).toBeVisible();
+        await expect(page.getByText(ko.blog.stats, { exact: true })).toBeVisible();
       } else if (pageCase.ready === "game") {
         await expect(page.getByRole("heading", { name: "Game Center" })).toBeVisible();
         await expect(

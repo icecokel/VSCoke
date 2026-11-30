@@ -1,5 +1,6 @@
 {
   "common": {
+    "notifications": "알림",
     "close": "닫기",
     "language": "언어",
     "korean": "한국어",
@@ -38,6 +39,9 @@
     "preparingToast": "준비중입니다"
   },
   "sidebar": {
+    "toggle": "사이드바 열기·닫기",
+    "resize": "사이드바 너비 조절",
+    "resizeHint": "끌어서 너비 조절 · 두 번 눌러 기본 너비로",
     "explorer": "탐색기",
     "mobileDescription": "탐색기와 검색으로 페이지를 찾아 이동합니다.",
     "search": "검색",
@@ -157,12 +161,14 @@
     "hybridDesc": "인프라에서 개발 직무로 전환하기 위해 Java·Spring 기반 웹과 REST API, Android·iOS 앱 개발 기초를 학습했습니다."
   },
   "blog": {
+    "stats": "통계",
+    "totalPosts": "전체 글",
     "title": "블로그",
     "description": "개발 관련 글과 경험을 공유합니다.",
     "backToList": "목록으로",
     "noPosts": "포스트가 없습니다.",
     "dashboardTitle": "대시보드",
-    "dashboardDescription": "블로그 게시글 관리자 페이지",
+    "dashboardDescription": "블로그 글을 카테고리별로 보고 검색합니다.",
     "dashboardSearchPlaceholder": "제목으로 검색...",
     "dashboardCategory": "범주: {category}",
     "dashboardViewAll": "전체 보기",
@@ -567,6 +573,10 @@
     "button": "메인 페이지로 이동"
   },
   "historyTabs": {
+    "home": "홈",
+    "resumeQuestion": "이력 질문",
+    "resumePreview": "이력서 미리보기",
+    "share": "공유 결과",
     "readmeTitle": "README.md",
     "readmeFrontendTitle": "README.md · FE",
     "readmeVariantTitle": "README.md · {variant}",
@@ -582,6 +592,7 @@
   },
   "hobby": {
     "recipes": {
+      "eyebrow": "취미 / 레시피",
       "title": "레시피",
       "description": "자주 만드는 음식의 재료와 조리 순서를 정리한 개인 레시피 기록입니다.",
       "searchDescription": "개인 요리 레시피와 재료 기록",
@@ -601,6 +612,7 @@
       "noResults": "검색 결과가 없습니다."
     },
     "espresso": {
+      "eyebrow": "취미 / 에스프레소",
       "title": "원두 기록",
       "description": "원두별 에스프레소 추출 조건, 맛 변화, 다음 테스트 방향을 관리합니다.",
       "searchDescription": "에스프레소 원두별 추출 조건과 맛 기록",

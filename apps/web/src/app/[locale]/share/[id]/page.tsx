@@ -1,3 +1,4 @@
+import { getShareGameTitle } from "@/lib/share-game-title";
 import { getTranslations } from "next-intl/server";
 import { CustomLink } from "@/components/custom-link";
 import { getSkyDropMedal } from "@/utils/sky-drop-util";
@@ -28,7 +29,7 @@ export const generateMetadata = async ({ params }: Props): Promise<Metadata> => 
 
   const t = await getTranslations({ locale, namespace: "Game" });
 
-  const gameTitle = result.gameType === "SKY_DROP" ? t("skyDrop.title") : "Game";
+  const gameTitle = getShareGameTitle(result.gameType, t);
   const scoreTitle = `${gameTitle} - ${result.score}${t("scorePointSuffix")}`;
   const description = t("shareDescription", { gameName: gameTitle, score: result.score });
 

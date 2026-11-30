@@ -21,7 +21,7 @@ for (const [locale, messages] of [
       "//[",
       "/\\example.com/readme",
     ]) {
-      assert.equal(getHistoryTitle(path, t), "Home");
+      assert.equal(getHistoryTitle(path, t), messages.historyTabs.home);
       assert.equal(getHistoryTitle(path, t, { documentTitle: "Saved title" }), "Saved title");
       assert.equal(getHistoryTitle(path, t, { navigationTitle: "Link title" }), "Link title");
     }
@@ -56,8 +56,13 @@ for (const [locale, messages] of [
     assert.equal(getHistoryTitle(path, t), "career-document");
     assert.equal(getHistoryTitle(path, t, { navigationTitle: "Search title" }), "career-document");
     assert.equal(getHistoryTitle(path, t, { documentTitle: "Career document" }), "Career document");
-    assert.equal(getHistoryTitle("/resume/question", t), "question");
-    assert.equal(getHistoryTitle("/resume/preview", t), "preview");
+    assert.equal(getHistoryTitle("/resume/question", t), messages.historyTabs.resumeQuestion);
+    assert.equal(getHistoryTitle("/resume/preview", t), messages.historyTabs.resumePreview);
+    // 저장된 제목이 있어도 현재 언어의 이름을 쓴다.
+    assert.equal(
+      getHistoryTitle("/resume/preview", t, { documentTitle: "preview" }),
+      messages.historyTabs.resumePreview,
+    );
   });
 
   test(`${locale} 일반 문서는 URL로 색인 제목을 조회하고 저장된 제목을 보존한다`, () => {
@@ -89,9 +94,13 @@ for (const [locale, messages] of [
       getHistoryTitle("/package", t, { navigationTitle: "package.json" }),
       "package.json",
     );
-    assert.equal(getHistoryTitle("/", t, { documents }), "Home");
+    assert.equal(getHistoryTitle("/", t, { documents }), messages.historyTabs.home);
+    assert.equal(getHistoryTitle("/", t, { documentTitle: "Home" }), messages.historyTabs.home);
     assert.equal(getHistoryTitle("/unknown/path?query=1#section", t, { documents }), "path");
-    assert.equal(getHistoryTitle("/share/id?query=1#section", t, { documents }), "share");
+    assert.equal(
+      getHistoryTitle("/share/id?query=1#section", t, { documents }),
+      messages.historyTabs.share,
+    );
     assert.equal(getHistoryTitle("/readme?resume=fe", t, { documents }), "README.md · FE");
     assert.equal(
       getHistoryTitle("/resume/career-document", t, {

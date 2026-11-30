@@ -5,12 +5,16 @@ import Chip from "@/components/base-ui/chip";
 import Icon from "@/components/base-ui/icon";
 import { CustomLink } from "@/components/custom-link";
 import type { PostMeta } from "@/types/blog";
+import { getReadingMinutes } from "@/lib/blog-reading-time";
+import { useTranslations } from "next-intl";
 
 interface PostCardProps {
   post: PostMeta;
 }
 
 const PostCard = ({ post }: PostCardProps) => {
+  const t = useTranslations("blog.detail");
+  const minutes = getReadingMinutes(post.readingTime);
   return (
     <CustomLink href={`/blog/${post.slug}`} title={post.title}>
       <article className="bg-gray-800/50 rounded-lg p-5 hover:bg-gray-700/50 transition-colors border border-gray-700/50 hover:border-yellow-200/30">
@@ -32,7 +36,7 @@ const PostCard = ({ post }: PostCardProps) => {
           </span>
           <span className="flex items-center gap-1">
             <Icon kind="schedule" size={14} />
-            {post.readingTime}
+            {minutes ? t("readingTime", { minutes }) : post.readingTime}
           </span>
         </div>
       </article>

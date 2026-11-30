@@ -222,7 +222,7 @@ const Profile = ({ document }: { document: ResumeDocument }) => {
           {document.links.map((url, index) => (
             <div key={url} className="flex gap-2 mb-4 w-fit hover:text-yellow-200">
               {index === 1 ? (
-                <Image src={Github} width={24} height={24} alt="git-hub" />
+                <Image src={Github} width={24} height={24} alt="GitHub" />
               ) : (
                 <Icon kind={index === 0 ? "navigation" : "bookmark"} />
               )}

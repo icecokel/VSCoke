@@ -9,6 +9,7 @@ import {
   visit,
   waitForHistoryHydration,
   waitForHistoryPaths,
+  formatMessage,
 } from "./test-helpers";
 
 test.describe.configure({ mode: "serial" });
@@ -140,7 +141,13 @@ test.describe("키보드 전용 시나리오", () => {
         (process.env.PLAYWRIGHT_LOCALE as Locale | undefined) ?? "ko-KR",
       );
       await expect(status).toHaveCount(1);
-      await expect(status).toHaveText(messages.sidebar.searchResultCount.replace("{count}", "0"));
+      await expect(status).toHaveText(
+        formatMessage(
+          (process.env.PLAYWRIGHT_LOCALE as Locale | undefined) ?? "ko-KR",
+          messages.sidebar.searchResultCount,
+          { count: 0 },
+        ),
+      );
       await expect(
         page
           .locator("[data-slot='sidebar-content']")

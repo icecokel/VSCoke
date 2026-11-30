@@ -285,7 +285,7 @@ export const RecipeBrowser = ({ recipes, hasLoadedRecipes }: RecipeBrowserProps)
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 md:px-6 md:py-8">
         <header className="border-b border-gray-800 pb-5">
           <p className="text-xs font-semibold tracking-[0.18em] text-blue-200 uppercase">
-            Hobby / Recipes
+            {t("eyebrow")}
           </p>
           <div className="mt-3 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
             <div>

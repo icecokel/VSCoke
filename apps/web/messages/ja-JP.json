@@ -1,5 +1,6 @@
 {
   "common": {
+    "notifications": "通知",
     "close": "閉じる",
     "language": "言語",
     "korean": "한국어",
@@ -38,6 +39,9 @@
     "preparingToast": "準備中です"
   },
   "sidebar": {
+    "toggle": "サイドバーを開閉",
+    "resize": "サイドバーの幅を調整",
+    "resizeHint": "ドラッグで幅を調整 · ダブルクリックで元に戻す",
     "explorer": "エクスプローラー",
     "mobileDescription": "エクスプローラーと検索でページを探して移動します。",
     "search": "検索",
@@ -157,12 +161,14 @@
     "hybridDesc": "インフラ職から開発職へ転向するため、Java・SpringベースのWeb開発とREST API、Android・iOSアプリ開発の基礎を学びました。"
   },
   "blog": {
+    "stats": "統計",
+    "totalPosts": "全投稿",
     "title": "ブログ",
     "description": "開発に関する記事と経験を共有します。",
     "backToList": "一覧へ戻る",
     "noPosts": "投稿がありません。",
     "dashboardTitle": "ダッシュボード",
-    "dashboardDescription": "ブログ投稿の管理ページ",
+    "dashboardDescription": "ブログ記事をカテゴリ別に見て検索できます。",
     "dashboardSearchPlaceholder": "タイトルで検索...",
     "dashboardCategory": "カテゴリ: {category}",
     "dashboardViewAll": "すべて表示",
@@ -567,6 +573,10 @@
     "button": "メインページへ移動"
   },
   "historyTabs": {
+    "home": "ホーム",
+    "resumeQuestion": "経歴Q&A",
+    "resumePreview": "履歴書プレビュー",
+    "share": "共有結果",
     "readmeTitle": "README.md",
     "readmeFrontendTitle": "README.md · FE",
     "readmeVariantTitle": "README.md · {variant}",
@@ -582,6 +592,7 @@
   },
   "hobby": {
     "recipes": {
+      "eyebrow": "趣味 / レシピ",
       "title": "レシピ",
       "description": "よく作る料理の材料と調理手順をまとめた個人レシピ記録です。",
       "searchDescription": "個人の料理レシピと材料記録",
@@ -601,6 +612,7 @@
       "noResults": "検索結果がありません。"
     },
     "espresso": {
+      "eyebrow": "趣味 / エスプレッソ",
       "title": "豆の記録",
       "description": "豆ごとのエスプレッソ抽出条件、味の変化、次のテスト方針を管理します。",
       "searchDescription": "エスプレッソ豆ごとの抽出条件と味の記録",

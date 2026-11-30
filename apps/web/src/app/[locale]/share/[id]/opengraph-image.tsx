@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { getSkyDropMedal } from "@/utils/sky-drop-util";
 import { getGameResult } from "@/services/score-service";
 import { siteHost } from "@/lib/site-url";
+import { getShareGameTitle } from "@/lib/share-game-title";
 
 export const runtime = "edge";
 export const alt = "Game Result";
@@ -12,6 +13,7 @@ export const contentType = "image/png";
 const OGImage = async ({ params }: { params: Promise<{ id: string; locale: string }> }) => {
   const { id, locale } = await params;
   const result = await getGameResult(id);
+  const t = await getTranslations({ locale, namespace: "Game" });
 
   if (!result) {
     return new ImageResponse(
@@ -28,15 +30,14 @@ const OGImage = async ({ params }: { params: Promise<{ id: string; locale: strin
           fontSize: 48,
         }}
       >
-        Game Result Not Found
+        {t("resultNotFoundTitle")}
       </div>,
       { ...size },
     );
   }
 
   const isSkyDrop = (result.gameType as string) === "SKY_DROP";
-  const t = await getTranslations({ locale, namespace: "Game" });
-  const gameTitle = isSkyDrop ? t("skyDrop.title") : "GAME";
+  const gameTitle = getShareGameTitle(result.gameType as string, t);
   const medal = isSkyDrop ? getSkyDropMedal(result.score) : null;
 
   // Colors

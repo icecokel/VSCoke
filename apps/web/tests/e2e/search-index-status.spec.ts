@@ -1,6 +1,12 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
 import type { SearchItem } from "@/types/search";
-import { gotoWithRetry, loadMessages, SUPPORTED_LOCALES, type Locale } from "./test-helpers";
+import {
+  formatMessage,
+  gotoWithRetry,
+  loadMessages,
+  SUPPORTED_LOCALES,
+  type Locale,
+} from "./test-helpers";
 
 const openSearch = async (page: Page, locale: Locale = "ko-KR") => {
   await gotoWithRetry(page, `/${locale}`);
@@ -25,17 +31,21 @@ for (const locale of SUPPORTED_LOCALES) {
     await input.fill(company);
     const panel = page.locator("[data-slot='sidebar-content']");
     const status = panel.getByRole("status");
-    await expect(status).toHaveText(messages.sidebar.searchLoading.replace("{count}", "0"));
+    await expect(status).toHaveText(
+      formatMessage(locale, messages.sidebar.searchLoading, { count: 0 }),
+    );
     await expect(panel.getByText(messages.sidebar.searchNoResult, { exact: true })).toHaveCount(0);
     await expect.poll(() => Boolean(pending)).toBe(true);
     await pending!.fulfill({ response: await pending!.fetch() });
     const options = panel.getByRole("option");
     await expect(options.first()).toContainText(company);
     await expect(status).toHaveText(
-      messages.sidebar.searchResultCount.replace("{count}", String(await options.count())),
+      formatMessage(locale, messages.sidebar.searchResultCount, { count: await options.count() }),
     );
     await input.fill("no-matching-search-result-7391");
-    await expect(status).toHaveText(messages.sidebar.searchResultCount.replace("{count}", "0"));
+    await expect(status).toHaveText(
+      formatMessage(locale, messages.sidebar.searchResultCount, { count: 0 }),
+    );
     await expect(panel.getByText(messages.sidebar.searchNoResult, { exact: true })).toBeVisible();
   });
 }
@@ -82,7 +92,7 @@ for (const failedSource of ["resume", "hobby"] as const) {
     await input.fill(company);
     await panel.getByRole("button", { name: messages.sidebar.searchRetry }).click();
     await expect(status).toHaveText(
-      messages.sidebar.searchLoading.replace("{count}", String(healthyTitles.length)),
+      formatMessage("ko-KR", messages.sidebar.searchLoading, { count: healthyTitles.length }),
     );
     await expect(options).toHaveText(healthyTitles);
     await expect.poll(() => Boolean(retryRoute)).toBe(true);
@@ -91,7 +101,7 @@ for (const failedSource of ["resume", "hobby"] as const) {
     } else await retryRoute!.fulfill({ json: { data: [hobbyItem] } });
     await expect.poll(() => options.count()).toBeGreaterThan(healthyTitles.length);
     await expect(status).toHaveText(
-      messages.sidebar.searchResultCount.replace("{count}", String(await options.count())),
+      formatMessage("ko-KR", messages.sidebar.searchResultCount, { count: await options.count() }),
     );
     await expect(panel.getByRole("button", { name: messages.sidebar.searchRetry })).toHaveCount(0);
     expect(requests).toEqual({
@@ -152,13 +162,17 @@ test("한 소스가 로딩 중이고 다른 소스가 실패하면 두 상태를
   await input.fill("no-matching-search-result-7391");
   const panel = page.locator("[data-slot='sidebar-content']");
   const status = panel.getByRole("status");
-  await expect(status).toContainText(messages.sidebar.searchLoading.replace("{count}", "0"));
+  await expect(status).toContainText(
+    formatMessage("ko-KR", messages.sidebar.searchLoading, { count: 0 }),
+  );
   await expect(status).toContainText(messages.sidebar.searchLoadError);
   await expect(panel.getByText(messages.sidebar.searchNoResult, { exact: true })).toHaveCount(0);
   await expect(panel.getByRole("button", { name: messages.sidebar.searchRetry })).toBeVisible();
   await expect.poll(() => Boolean(pending)).toBe(true);
   await pending!.fulfill({ json: { data: [] } });
-  await expect(status).not.toContainText(messages.sidebar.searchLoading.replace("{count}", "0"));
+  await expect(status).not.toContainText(
+    formatMessage("ko-KR", messages.sidebar.searchLoading, { count: 0 }),
+  );
   await expect(status).toContainText(messages.sidebar.searchLoadError);
   await expect(panel.getByText(messages.sidebar.searchNoResult, { exact: true })).toHaveCount(0);
 });
@@ -186,7 +200,7 @@ test("이력서 변형 변경 뒤 이전 성공·실패 응답이 현재 색인�
   await expect(options).toHaveText(currentResults);
   const status = page.locator("[data-slot='sidebar-content']").getByRole("status");
   await expect(status).toHaveText(
-    messages.sidebar.searchResultCount.replace("{count}", String(currentResults.length)),
+    formatMessage("ko-KR", messages.sidebar.searchResultCount, { count: currentResults.length }),
   );
 });
 
@@ -220,7 +234,9 @@ for (const previousStatus of ["ready", "error"] as const) {
       await pending[0].fulfill({ response: await pending[0].fetch() });
       await expect(options.first()).toContainText(company);
       await expect(status).toHaveText(
-        messages.sidebar.searchResultCount.replace("{count}", String(await options.count())),
+        formatMessage("ko-KR", messages.sidebar.searchResultCount, {
+          count: await options.count(),
+        }),
       );
     } else {
       await pending[0].abort();
@@ -232,7 +248,9 @@ for (const previousStatus of ["ready", "error"] as const) {
     await page.goBack();
     await expect.poll(() => pending.length).toBe(3);
     expect(pending[2].request().url()).toBe(pending[0].request().url());
-    await expect(status).toHaveText(messages.sidebar.searchLoading.replace("{count}", "1"));
+    await expect(status).toHaveText(
+      formatMessage("ko-KR", messages.sidebar.searchLoading, { count: 1 }),
+    );
     await expect(options).toHaveCount(1);
     await expect(options.first()).toContainText(hobbyItem.title);
     await expect(panel.getByText(messages.sidebar.searchNoResult, { exact: true })).toHaveCount(0);
@@ -242,7 +260,7 @@ for (const previousStatus of ["ready", "error"] as const) {
     await pending[2].fulfill({ response: await pending[2].fetch() });
     await expect(options.first()).toContainText(company);
     await expect(status).toHaveText(
-      messages.sidebar.searchResultCount.replace("{count}", String(await options.count())),
+      formatMessage("ko-KR", messages.sidebar.searchResultCount, { count: await options.count() }),
     );
     await expect(options.filter({ hasText: hobbyItem.title })).toHaveCount(1);
   });

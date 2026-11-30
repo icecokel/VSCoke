@@ -23,7 +23,7 @@
     "openProject": "Open Project",
     "language": "Language",
     "help": "Help",
-    "preparing": "Preparing...",
+    "preparing": "Coming soon...",
     "favorites": "Favorites",
     "recentItems": "Recent Items",
     "applications": "Applications",
@@ -36,7 +36,7 @@
     "open": "Open",
     "selectProject": "Please select a project.",
     "openProjectHint": "Press Open to open the project or Git.",
-    "preparingToast": "Preparing"
+    "preparingToast": "Coming soon"
   },
   "sidebar": {
     "toggle": "Toggle sidebar",
@@ -46,11 +46,11 @@
     "mobileDescription": "Find and navigate to pages using the explorer and search.",
     "search": "Search",
     "searchDisabled": "Search is currently disabled.",
-    "searchPlaceholder": "Search blog, profile, games, and hobby...",
+    "searchPlaceholder": "Search blog, profile, games, and hobbies...",
     "searchRecommended": "Recommended",
     "searchResults": "Results",
-    "searchResultCount": "{count} results",
-    "searchLoading": "{count} results · Loading search index",
+    "searchResultCount": "{count, plural, one {# result} other {# results}}",
+    "searchLoading": "{count, plural, one {# result} other {# results}} · Loading search index",
     "searchLoadError": "Some search sources could not be loaded.",
     "searchRetry": "Try again",
     "searchNoResult": "No matching results found.",
@@ -72,24 +72,24 @@
     "suffix": "",
     "welcome": "Welcome to IceCokel Portfolio",
     "entertainment": "Entertainment",
-    "entertainmentDesc": "Check out various mini-games on the Game Dashboard.",
+    "entertainmentDesc": "Check out various mini-games in the Game Center.",
     "playGame": "Start",
     "headline": "Jump to the page you need right now.",
-    "subheadline": "Use this main page as a hub to explore resume, blog, and games in one place.",
+    "subheadline": "Use this main page as a hub to explore the resume, blog, and games in one place.",
     "primaryCta": "Open README",
     "secondaryCta": "Start Game",
     "quickLaunchTitle": "Quick Launch",
     "quickLaunchDescription": "Move directly to the sections you use most.",
     "cards": {
       "readmeTitle": "README",
-      "readmeDesc": "Check profile and career summary.",
+      "readmeDesc": "View the profile and career summary.",
       "blogDashboardTitle": "Blog Dashboard",
-      "blogDashboardDesc": "Review post list and search status.",
+      "blogDashboardDesc": "Review the post list and search status.",
       "gameTitle": "Game Center",
       "gameDesc": "Pick a mini-game and play instantly.",
       "open": "Open"
     },
-    "trustTitle": "Trust Signals",
+    "trustTitle": "At a Glance",
     "trustDescription": "Key numbers calculated from currently available resources.",
     "trust": {
       "experience": "Experience",
@@ -100,8 +100,8 @@
       "postSuffix": "",
       "gameSuffix": "",
       "experienceHint": "Hands-on work history",
-      "projectsHint": "Items listed in resume data",
-      "postsHint": "Published blog post count",
+      "projectsHint": "Projects listed on the resume",
+      "postsHint": "Published blog posts",
       "gamesHint": "Currently playable games"
     },
     "techTitle": "Core Tech Stack",
@@ -128,14 +128,14 @@
       "send": "Send question",
       "you": "You",
       "pending": "Preparing an answer.",
-      "sources": "{count} sources",
+      "sources": "{count, plural, one {# source} other {# sources}}",
       "rateLimit": {
         "remaining": "{count, plural, one {# question left} other {# questions left}}",
         "nextAvailable": "Next question restored at {time}"
       },
       "retry": "Try again",
       "failure": {
-        "invalid-request": "Questions must be 2 to 1,000 characters. This attempt did not use a question.",
+        "invalid-request": "Questions must be 2 to 1,000 characters. This didn't count toward your question limit.",
         "origin-blocked": "Chat is not available from this address.",
         "rate-limited": "You can ask up to 30 questions per hour.",
         "service-unavailable": "The answer service is temporarily unavailable.",
@@ -147,15 +147,15 @@
   "profile": {
     "notOnlyCoding": "Not just coding,",
     "developerName": "I'm Sangmin Lee, a developer.",
-    "proposal": "Make an Offer",
-    "proposalTitle": "Make an Offer",
+    "proposal": "Get in Touch",
+    "proposalTitle": "Get in Touch",
     "proposalDescription": "Get in touch by email or phone.",
     "sendEmail": "Send Email",
     "call": "Call",
     "copyPhone": "Copy Phone Number",
     "introduction": "About Me",
     "links": "Links",
-    "education": "External Activities",
+    "education": "Training & Activities",
     "viewCareer": "View Career",
     "hybridCourse": "Hybrid App and Web Developer Training Program",
     "hybridDesc": "To transition from infrastructure to software development, I studied Java and Spring-based web development, REST APIs, and the fundamentals of Android and iOS app development."
@@ -165,7 +165,7 @@
     "totalPosts": "Total posts",
     "title": "Blog",
     "description": "Sharing development experiences and insights.",
-    "backToList": "Back to List",
+    "backToList": "Back to list",
     "noPosts": "No posts available.",
     "dashboardTitle": "Dashboard",
     "dashboardDescription": "Browse and search blog posts by category.",
@@ -210,11 +210,11 @@
       "imageDescription": "Description: {alt}"
     },
     "benchmark": {
-      "title": "Explore the recorded results",
+      "title": "Performance comparison from recorded runs",
       "eyebrow": "BENCHMARK EXPLORER",
       "recorded": "Recorded measurements · Not a live run",
       "queryLabel": "Query type",
-      "filter": "Conditional query",
+      "filter": "Filtered query",
       "group": "Grouped aggregation",
       "join": "Joined aggregation",
       "filterDescription": "Find matching rows and calculate a summary",
@@ -234,7 +234,7 @@
       "stop": "Stop replay",
       "replayTitle": "Same condition, different finish times",
       "replayNote": "Both databases in this selection use the same ×{scale} scale. Replays last at least 2 seconds, so the scale varies by selection. This is not live latency or a concurrent benchmark; compare recorded values across ranges.",
-      "ready": "Ready · Play to compare completion times.",
+      "ready": "Ready · Press Replay comparison to see the difference in completion times.",
       "playing": "Replaying on an expanded time scale",
       "complete": "Replay complete",
       "reduced": "Reduced motion is enabled. Results are shown without animation.",
@@ -259,7 +259,7 @@
   "Game": {
     "submitScore": "Submit Score",
     "submitting": "Submitting...",
-    "loginAndSubmit": "Login & Submit Score",
+    "loginAndSubmit": "Sign in with Google & Submit",
     "submitted": "Submitted",
     "submitSuccess": "Score recorded successfully!",
     "submitFail": "Failed to submit score.",
@@ -270,30 +270,30 @@
     "gameOver": "GAME OVER",
     "loading": "Loading word...",
     "finalScore": "Final Score: ",
-    "restart": "CLICK TO RESTART",
+    "restart": "Play Again",
     "goBack": "Go Back",
     "exit": "Exit Game",
     "skyDropDesc": "A puzzle game where you match falling blocks to score points.",
     "pokeLoungeTitle": "Poke Lounge",
-    "pokeLoungeDesc": "Choose a starter and explore a lounge world with browser-based battles.",
+    "pokeLoungeDesc": "A Pokémon fan game: choose a starter and explore a lounge world and browser battles.",
     "time": "Time: ",
-    "share": "Show Off",
+    "share": "Share Score",
     "saveImage": "Save Image",
     "copied": "Copied to clipboard!",
     "shareMessages": {
       "0": "🔥 Scored {score} on {gameName}! Can you beat this?",
       "1": "Heh, scored {score} on {gameName}... I might be good at this? 🎮",
       "2": "Wow! Reached {score} on {gameName}! Best game ever! ✨",
-      "3": "{gameName} {score} points... Just a bit more for a high score! 😭",
+      "3": "Scored {score} on {gameName}... so close to a new record! 😭",
       "4": "Up for a game of {gameName}? My record is {score}! 👀"
     },
     "copyLink": "Copy Link",
-    "shareTitle": "Show Off My Score",
-    "shareDescription": "I scored {score} points! Can you beat my high score?",
+    "shareTitle": "Share My Score",
+    "shareDescription": "I scored {score} on {gameName}! Can you beat me?",
     "tryIt": "Try it out!",
     "playNow": "Play Now",
     "beatThisScore": "Beat this score!",
-    "viewOtherGames": "View other games",
+    "viewOtherGames": "View Other Games",
     "goToDashboard": "Go to Dashboard",
     "height": "Height",
     "tapToDrop": "Tap to Drop",
@@ -301,7 +301,7 @@
     "currentRank": "Current Rank",
     "rankSuffix": "",
     "wordleTitle": "Wordle",
-    "wordleDesc": "Guess the 5-letter hidden word in 6 tries.",
+    "wordleDesc": "Guess the hidden 5-letter English word in 6 tries.",
     "arcadeBasketball": {
       "title": "Arcade Basketball",
       "description": "Hold and release to sink as many shots as you can in 30 seconds.",
@@ -322,7 +322,7 @@
       "long": "Too long",
       "pause": "Pause",
       "paused": "Paused",
-      "pauseDescription": "Pick up with the time you have left.",
+      "pauseDescription": "Resume with the time you have left.",
       "resume": "Resume",
       "finished": "Time’s up",
       "best": "Best score",
@@ -335,16 +335,16 @@
       "rankColumn": "Rank",
       "playerColumn": "Player",
       "rankingLoginHint": "Sign in with Google to submit your score.",
-      "retry": "Retry",
+      "retry": "Reload",
       "rankResult": "Overall #{rank} · Personal best {best}",
-      "loginStorageError": "Your score could not be kept for sign-in. Allow browser storage and try again."
+      "loginStorageError": "Your score couldn't be saved before sign-in. Allow browser storage and try again."
     },
     "beatJev": {
       "arcade": {
         "opponent": "TODAY’S OPPONENT",
         "rounds": "Random games",
-        "wins": "Wins to win",
-        "games": "Minigames",
+        "wins": "To win",
+        "games": "Mini-games",
         "gamePool": "What will you play?",
         "firstToTwo": "FIRST TO 2",
         "versus": "VS"
@@ -402,7 +402,7 @@
       "vertical": "Vertical",
       "yourBox": "Your box",
       "jevBox": "JEV's box",
-      "roundNumber": "Round {number}",
+      "roundNumber": "Turn {number}",
       "waitingReveal": "Results appear after both choices",
       "enemySea": "Enemy sea · choose a target",
       "yourSea": "Your sea",
@@ -413,7 +413,7 @@
       "untried": "Not attacked",
       "ship": "Your ship",
       "sea": "Sea",
-      "guessesRemaining": "{count} guesses left",
+      "guessesRemaining": "{count, plural, one {# guess left} other {# guesses left}}",
       "guessNumber": "Guess {number}",
       "guessHint": "Exact {exact} · Color only {colorOnly}",
       "colorPosition": "Color {number}",
@@ -430,7 +430,7 @@
       "currentPoints": "This turn: {points} points",
       "roll": "Roll",
       "stop": "Stop and bank points",
-      "lastRoll": "{side}'s last roll: {value}",
+      "lastRoll": "Last roll ({side}): {value}",
       "bomb": "Bomb",
       "safe": "Safe",
       "hidden": "Hidden",
@@ -507,10 +507,10 @@
     "weeklyRank": "Weekly Rank",
     "bestScore": "Best Score",
     "overall": "Overall",
-    "newRecord": "NEW",
-    "leaderboardTitle": "TOP 3 RANKING",
-    "leaderboardLoading": "Loading ranking...",
-    "leaderboardEmpty": "No ranking records yet.",
+    "newRecord": "New record!",
+    "leaderboardTitle": "Top 3 Leaderboard",
+    "leaderboardLoading": "Loading leaderboard...",
+    "leaderboardEmpty": "No scores yet.",
     "unknownPlayer": "Anonymous Player",
     "wordleWonTitle": "Correct! 🎉",
     "wordleWonDescription": "You guessed the answer!",
@@ -532,16 +532,16 @@
       "keyboardHint": "Q · W · E or tap a column · Esc to pause",
       "pickHint": "Choose a column to pick up a block",
       "placeHint": "Choose another column · Tap the same one to cancel",
-      "column": "Column {number}, {count} blocks, key {key}",
+      "column": "Column {number}, {count, plural, one {# block} other {# blocks}}, key {key}",
       "limit": "Maximum {count} blocks",
       "pause": "Pause",
       "paused": "Take a break",
       "pausedHint": "Blocks and time are paused. Continue when you are ready.",
       "resume": "Continue",
-      "mute": "Mute sound",
-      "unmute": "Enable sound",
+      "mute": "Mute",
+      "unmute": "Unmute",
       "combo": "Combo ×{count}",
-      "loginTitle": "Sign in required",
+      "loginTitle": "Sign-in required",
       "loginDescription": "Save your score to share this result. Would you like to sign in and save it?",
       "cancel": "Cancel"
     }
@@ -567,8 +567,8 @@
   },
   "notFound": {
     "title": "Page Not Found.",
-    "descPrefix": "\"",
-    "descSuffix": "\" page not found.",
+    "descPrefix": "The page \"",
+    "descSuffix": "\" could not be found.",
     "guide": "Please click the file icon to navigate to another page or click the button below to go to the main page.",
     "button": "Go to Main Page"
   },
@@ -596,17 +596,17 @@
       "title": "Recipes",
       "description": "A personal recipe log with ingredients and cooking steps for dishes I make often.",
       "searchDescription": "Personal cooking recipes and ingredient notes",
-      "total": "{count} recipes",
-      "summary": "{ingredients} ingredients · {steps} steps",
+      "total": "{count, plural, one {# recipe} other {# recipes}}",
+      "summary": "{ingredients, plural, one {# ingredient} other {# ingredients}} · {steps, plural, one {# step} other {# steps}}",
       "detailAria": "View {name} details",
       "viewDetail": "View details",
       "backToList": "Back to list",
-      "source": "{source} source",
+      "source": "Original on {source}",
       "ingredients": "Ingredients",
       "steps": "Steps",
       "searchLabel": "Search recipes",
       "searchPlaceholder": "Search by name, ingredient, or tag",
-      "resultCount": "{count} results",
+      "resultCount": "{count, plural, one {# result} other {# results}}",
       "displayCount": "Showing {count}",
       "empty": "Recipes could not be loaded or no recipes have been added yet.",
       "noResults": "No matching results found."
@@ -614,18 +614,18 @@
     "espresso": {
       "eyebrow": "Hobby / Espresso",
       "title": "Bean Log",
-      "description": "Track espresso extraction settings, taste changes, and next test direction by bean.",
+      "description": "Track espresso extraction settings, taste changes, and what to try next for each bean.",
       "searchDescription": "Espresso bean extraction settings and taste notes",
-      "searchSummary": "{roaster} · {rounds} rounds",
+      "searchSummary": "{roaster} · {rounds, plural, one {# round} other {# rounds}}",
       "searchBeanFallback": "Bean",
-      "detailDescription": "A bean log that accumulates espresso extraction settings, taste changes, and next test direction.",
-      "total": "{count} beans",
+      "detailDescription": "A running log of extraction settings, taste changes, and next tests for this bean.",
+      "total": "{count, plural, one {# bean} other {# beans}}",
       "empty": "Bean records could not be loaded or no beans have been added yet.",
       "noLogs": "No extraction records yet.",
       "backToList": "Back to beans",
       "round": "Round",
       "roundLabel": "Round {number}",
-      "roundCount": "{count} rounds",
+      "roundCount": "{count, plural, one {# round} other {# rounds}}",
       "recentExtraction": "Recent extraction",
       "recentRecord": "Recent record",
       "viewRecords": "View extraction records",
@@ -687,7 +687,7 @@
     "empty": "Ask a question and the answer will appear here.",
     "emptyTitle": "What would you like to know?",
     "emptyDescription": "Start with a suggested question or type your own.",
-    "introTitle": "Check this resume quickly through questions",
+    "introTitle": "Explore this resume by asking questions",
     "introDescription": "Ask about role fit, key projects, technical strengths, and working style.",
     "topicsLabel": "What to check",
     "suggestionsLabel": "Suggested questions",
@@ -696,7 +696,7 @@
     "evidenceLabel": "Resume evidence referenced",
     "groundedBadge": "Based on resume evidence",
     "rateLimit": {
-      "remaining": "{count} questions left",
+      "remaining": "{count, plural, one {# question left} other {# questions left}}",
       "nextAvailable": "Next question restored at {time}"
     },
     "readmeEntry": {
@@ -710,9 +710,9 @@
       "readyHint": "The answer is ready. Open the question page to see the conversation.",
       "mobileTriggerLabel": "Open resume chat",
       "mobileHint": "Ask me anything about this resume!",
-      "retry": "Retry",
+      "retry": "Try again",
       "error": "Failed to request an answer.",
-      "invalidRequest": "Questions must be 2 to 1,000 characters. This attempt did not use a question."
+      "invalidRequest": "Questions must be 2 to 1,000 characters. This didn't count toward your question limit."
     },
     "suggestions": [
       "What did you work on at Oprimed?",
@@ -723,7 +723,7 @@
     "questionTopics": [
       {
         "title": "Role fit",
-        "description": "Check experience and strengths for the position.",
+        "description": "See relevant experience and strengths for the role.",
         "questions": [
           "Explain why you are a fit for frontend product development roles.",
           "What are your strengths across healthcare, commerce, and back-office work?",
@@ -732,7 +732,7 @@
       },
       {
         "title": "Key projects",
-        "description": "Check real problems solved and the role taken.",
+        "description": "See the problems solved and the role played.",
         "questions": [
           "Describe your most representative project and your role.",
           "Summarize the problem you solved and your contribution at Oprimed.",
@@ -741,7 +741,7 @@
       },
       {
         "title": "Technical strengths",
-        "description": "Check frontend, testing, and deployment experience.",
+        "description": "See frontend, testing, and deployment experience.",
         "questions": [
           "How have you used React and Next.js in real work?",
           "Describe your testing and deployment automation experience.",
@@ -750,7 +750,7 @@
       },
       {
         "title": "Working style",
-        "description": "Check planning, quality, automation, and collaboration.",
+        "description": "See approaches to planning, quality, automation, and collaboration.",
         "questions": [
           "How do you clarify ambiguous requirements?",
           "What have you done to improve quality and maintainability?",
@@ -759,32 +759,32 @@
       },
       {
         "title": "Expanded career evidence",
-        "description": "Check concrete evidence for performance, shared UI, data recovery, browser behavior, and product analytics.",
+        "description": "See concrete evidence for performance, shared UI, data recovery, browser behavior, and product analytics.",
         "questions": [
           "Explain the build-time image optimization and transfer-size reduction evidence.",
           "Explain the scope of the shared UI and design-token migration.",
           "How did you handle task-scoped caching and result restoration?",
-          "How did you apply GA4 behavioral analytics events at Code Crayon?",
+          "How did you apply GA4 behavioral analytics events at CodeCrayon?",
           "How did you handle Safari and WebKit differences in a mobile WebView?",
           "How did you prevent duplicate input and control state transitions during game result submission?"
         ]
       }
     ],
     "placeholder": "Ask about the resume.",
-    "loginPlaceholder": "Login to ask a question.",
-    "login": "Login with Google",
+    "loginPlaceholder": "Sign in to ask a question.",
+    "login": "Sign in with Google",
     "submit": "Ask",
     "submitting": "Asking",
-    "retry": "Retry",
-    "sources": "{count} sources",
+    "retry": "Try again",
+    "sources": "{count, plural, one {# source} other {# sources}}",
     "similarity": "{score}% match",
     "pending": {
-      "title": "Searching evidence and generating with Codex",
+      "title": "Searching evidence and generating an answer with Codex",
       "description": "The API is retrieving public resume evidence from the DB and generating an answer."
     },
-    "pendingHintLabel": "Resume notes",
+    "pendingHintLabel": "Experience & mindset",
     "pendingHints": [
-      "I worked on input screens, result screens, charts, and data revisit flows for a medical analytics product.",
+      "I worked on input screens, result screens, charts, and data re-fetch flows for a medical analytics product.",
       "I moved subtitle translation work from CLI scripts into a web tool operators could use.",
       "I built a mobile webview area for running events and game content without app releases.",
       "I turned repeated manual searches for copied content into a crawling-based checking tool.",
@@ -801,14 +801,14 @@
     "failure": {
       "invalid-request": {
         "title": "The question could not be sent",
-        "description": "Questions must be 2 to 1,000 characters. This attempt did not use a question."
+        "description": "Questions must be 2 to 1,000 characters. This didn't count toward your question limit."
       },
       "origin-blocked": {
         "title": "Request is not allowed",
         "description": "This question API only accepts requests sent from the official VSCoke production site."
       },
       "auth-required": {
-        "title": "Login required",
+        "title": "Sign-in required",
         "description": "Resume questions require an authenticated session."
       },
       "auth-expired": {
@@ -852,17 +852,17 @@
     "savePdf": "Save as PDF",
     "savingPdf": "Creating PDF",
     "savePdfFailed": "The PDF could not be created. Please try again.",
-    "downloadDialogTitle": "Include career descriptions?",
+    "downloadDialogTitle": "Include career details?",
     "downloadDialogDescription": "Choose what to include in the PDF.",
     "downloadResumeOnly": "Resume only",
-    "downloadWithCareerDetails": "Include career descriptions",
+    "downloadWithCareerDetails": "Include career details",
     "cancelDownload": "Cancel",
     "documentType": "CURRICULUM VITAE",
     "email": "Email",
     "phone": "Phone",
     "summary": "Summary",
     "experience": "Experience",
-    "totalExperience": "{value} total experience",
+    "totalExperience": "Total experience: {value}",
     "updatedAt": "Last updated · {date}",
     "experienceYearsMonths": "{years, plural, one {# year} other {# years}} {months, plural, one {# month} other {# months}}",
     "experienceYears": "{years, plural, one {# year} other {# years}}",
@@ -891,7 +891,7 @@
       "I care more about how a technical choice changes the user's and team's next task than about the technology itself."
     ],
     "totalExperience": "7 years 5 months",
-    "viewDescription": "Career Description",
+    "viewDescription": "Career Details",
     "backToResume": "Back to Resume",
     "careers": {
       "oprimed": {
@@ -939,7 +939,7 @@
         "company": "CodeCrayon",
         "period": "2023.05 - 2025.07 (2 years 3 months)",
         "employmentType": "Full-time",
-        "role": "Frontend Development",
+        "role": "Frontend Developer",
         "projects": {
           "commerceBackoffice": {
             "title": "Customer-Facing Commerce",
@@ -972,9 +972,9 @@
               {
                 "subtitle": "AI Use and Content Operations Tools",
                 "tasks": [
-                  "Moved the subtitle translation CLI into a web tool and integrated it into the Shortime backoffice to reduce repetitive translation across eight languages. Based on my recollection, one operator went from roughly three days per episode to processing six to eight episodes per day.",
+                  "I moved the subtitle translation CLI into a web tool and integrated it into the Shortime back office to reduce repetitive translation across eight languages. Based on my recollection, one operator went from roughly three days per episode to processing six to eight episodes per day.",
                   "To secure content that could improve user retention and test an SEO acquisition strategy using backlinks, I built a prototype that generates drafts for Sellectors product blog posts with AI.",
-                  "Brought candidate videos from three platforms into one screen to reduce repetitive searches. Operators reported that checks with a similar number of keywords fell from about 50 minutes to under 10 minutes."
+                  "I brought candidate videos from three platforms into one screen to reduce repetitive searches. Operators reported that checks with a similar number of keywords fell from about 50 minutes to under 10 minutes."
                 ]
               }
             ]
@@ -986,7 +986,7 @@
                 "subtitle": "WebView Products and Web Games",
                 "tasks": [
                   "The video platform needed content worth revisiting, but putting events and games in the app meant waiting for an app release for every change. I proposed and demonstrated a WebView Playground prototype, then led the setup of a dedicated frontend project after it was adopted. I later moved fortune and event content into it and expanded it with gift codes, lucky draws, and surveys.",
-                  "Users needed light content to enjoy beyond watching videos and a reason to return. Built FlyingPop and OpenSesame with Phaser, using existing bonuses for OpenSesame. Based on my recollection of database checks at the time, the games had roughly 2,000–3,000 weekly unique users.",
+                  "Users needed light content to enjoy beyond watching videos and a reason to return. I built FlyingPop and OpenSesame with Phaser, using existing bonuses for OpenSesame. Based on my recollection of database checks at the time, the games had roughly 2,000–3,000 weekly unique users.",
                   "I integrated the Flutter bridge and game APIs with app and backend teammates and handled ad completion, deep links, Safari audio, duplicate progression, and timeout issues."
                 ]
               }
@@ -1047,22 +1047,22 @@
             "descriptions": [
               {
                 "subtitle": "Admin site design improvement and refactoring",
-                "skills": "React, TypeScript, GitLab, gitLab, CI/CD, sass",
+                "skills": "React, TypeScript, GitLab, CI/CD, Sass",
                 "tasks": [
                   "Overhaul of project design",
-                  "Source refactoring (Functionalization of duplicate tasks)",
+                  "Source refactoring (extracted duplicated logic into functions)",
                   "Removal of unused CSS items"
                 ]
               }
             ]
           },
           "creatorFunding": {
-            "title": "AllofThem Creator Funding Project (Tentative)",
+            "title": "all of them Creator Funding Project (Tentative)",
             "period": "2022.07 - 2022.11",
             "descriptions": [
               {
                 "subtitle": "Platform service for internet broadcasting creators and their fans",
-                "skills": "Nextjs, TypeScript, Redux, React-query, gitLab, sass"
+                "skills": "Next.js, TypeScript, Redux, React Query, GitLab, Sass"
               },
               {
                 "subtitle": "Client Responsive Web & Admin Page",
@@ -1071,13 +1071,13 @@
             ]
           },
           "internalContribution": {
-            "title": "AllofThem Internal Contribution FE",
+            "title": "all of them Internal Contribution FE",
             "descriptions": [
               {
                 "subtitle": "React Base Project",
                 "tasks": [
                   "Environment variable work and example code writing",
-                  "Added global state management (ContextApi)",
+                  "Added global state management (Context API)",
                   "Removed common component dependency",
                   "Developed additional common components: Modal, Loader"
                 ]
@@ -1085,8 +1085,8 @@
               {
                 "subtitle": "Internal Documentation",
                 "tasks": [
-                  "Written React knowledge sharing document",
-                  "Written JavaScript & TypeScript knowledge sharing document"
+                  "Wrote a React knowledge-sharing document",
+                  "Wrote a JavaScript & TypeScript knowledge-sharing document"
                 ]
               }
             ]
@@ -1097,7 +1097,7 @@
             "descriptions": [
               {
                 "subtitle": "Responsive cancer insurance product modification dev and feature/design improvement",
-                "skills": "React, TypeScript, Redux, Redux-saga, gitLab CI/CD",
+                "skills": "React, TypeScript, Redux, Redux-Saga, GitLab CI/CD",
                 "tasks": [
                   "Responsive development based on PC, Tablet, Smartphone",
                   "Developed utility for auto-input of Katakana when Hiragana is entered",
@@ -1111,14 +1111,14 @@
             "period": "2021.11 - 2022.08",
             "descriptions": [
               {
-                "subtitle": "Phase 1: AIG Corporate Product Subscription Application Page Responsive Web Design & Construction",
+                "subtitle": "Phase 1: AIG Corporate Product Subscription Application Page Responsive Web Design & Build",
                 "skills": "React, TypeScript, Context API",
                 "tasks": ["Added global state management function to base project"]
               },
               {
                 "subtitle": "Phase 2: Payment function addition",
-                "tasks": ["Payment information input screen and payment API linkage"],
-                "detail": "Note: Serverless project (API Gateway, Lambda) only queryable by table unit, Callback hell issue occurred due to initial design problem, Resolved callback hell issue by processing API communication asynchronously"
+                "tasks": ["Payment information input screen and payment API integration"],
+                "detail": "Note: Serverless (API Gateway, Lambda) project where data could only be queried per table; an early design caused callback hell, which I resolved by making API calls properly asynchronous."
               }
             ]
           },
@@ -1128,18 +1128,18 @@
             "descriptions": [
               {
                 "subtitle": "Project Phase 2 Feature Addition & Improvement",
-                "skills": "React, TypeScript, GitLab, gitLab, CI/CD, sass"
+                "skills": "React, TypeScript, GitLab, CI/CD, Sass"
               },
               {
                 "subtitle": "Screen Design & Creation",
                 "tasks": [
-                  "Customer inquiry screen & API linkage",
-                  "Customer detail screen & API linkage",
-                  "Campaign inquiry, CSV registration, download screen & API linkage",
-                  "App sign-up linkage writing (CSV upload) screen & API linkage",
+                  "Customer lookup screen & API integration",
+                  "Customer detail screen & API integration",
+                  "Campaign lookup, CSV registration, and download screens & API integration",
+                  "App sign-up data registration (CSV upload) screen & API integration",
                   "Added environment variables",
-                  "Fixed phenomenon where navigation function skips some pages",
-                  "Modified communication utility to branch communication endpoint and error handling according to ApiOption"
+                  "Fixed an issue where navigation skipped some pages",
+                  "Modified the communication utility to branch endpoints and error handling by API option"
                 ]
               }
             ]
@@ -1149,8 +1149,8 @@
             "period": "2021.09 - 2022.03",
             "descriptions": [
               {
-                "subtitle": "Project Construction & Feature Improvement",
-                "skills": "Java, SpringBoot, Mysql, Doma2, Thymeleaf, GitLab, DataDog, gitLab, CI/CD"
+                "subtitle": "Project Build & Feature Improvement",
+                "skills": "Java, Spring Boot, MySQL, Doma2, Thymeleaf, GitLab, Datadog, CI/CD"
               },
               {
                 "subtitle": "Insurance Payment Webview Creation (My Page)",
@@ -1161,11 +1161,11 @@
                 ]
               },
               {
-                "subtitle": "Admin Site Linkage",
+                "subtitle": "Admin Site Integration",
                 "tasks": [
-                  "Written Insurance Customer Inquiry API & Test Code (Junit)",
-                  "Written Insurance Customer Information Detail API & Test Code (Junit)",
-                  "Written Customer Withdrawal API & Test Code (Junit)"
+                  "Wrote the insurance customer lookup API and tests (JUnit)",
+                  "Wrote the insurance customer detail API and tests (JUnit)",
+                  "Wrote the customer withdrawal API and tests (JUnit)"
                 ]
               },
               {
@@ -1177,8 +1177,8 @@
               {
                 "subtitle": "File Download Common Module Creation",
                 "tasks": [
-                  "Written common module used for file download API such as PDF, CSV",
-                  "Written S3 upload common module"
+                  "Wrote a shared module for file download APIs (PDF, CSV, etc.)",
+                  "Wrote a shared S3 upload module"
                 ]
               }
             ]
@@ -1189,7 +1189,7 @@
             "descriptions": [
               {
                 "subtitle": "Project Bug Fix & Feature Improvement",
-                "skills": "React, TypeScript, GitLab, gitLab, CI/CD, sass"
+                "skills": "React, TypeScript, GitLab, CI/CD, Sass"
               },
               {
                 "subtitle": "Existing Project Bug Fix"
@@ -1198,7 +1198,7 @@
                 "subtitle": "Refactoring",
                 "tasks": [
                   "Common component work (Deduplication, File Up/Download Common Component Creation)",
-                  "Code Refactoring (Functionalization of duplicate code, Function renaming)",
+                  "Code refactoring (extracted duplicated code into functions, renamed functions)",
                   "Commenting by function",
                   "Type modeling and type modeling of unspecified type (any) data"
                 ]
@@ -1270,11 +1270,11 @@
             ]
           },
           "childProtection": {
-            "title": "Child Protection Agency Construction and Maintenance",
+            "title": "Child Protection Agency Build-out and Maintenance",
             "period": "2017.08 - 2017.12",
             "descriptions": [
               {
-                "subtitle": "Child Protection Agency Construction and Maintenance",
+                "subtitle": "Child Protection Agency Build-out and Maintenance",
                 "tasks": [
                   "For a Child Protection Agency call-center relocation and the opening of new agencies, I moved equipment and built the required infrastructure."
                 ]
@@ -1310,7 +1310,7 @@
     ],
     "certifications": [
       {
-        "name": "Hybrid App and Web Developer Training Course",
+        "name": "Hybrid App and Web Developer Training Program",
         "date": "2020.03",
         "type": "Other",
         "details": [
@@ -1324,10 +1324,10 @@
       "https://vscoke.icecoke.kr/en-US/blog/dashboard"
     ],
     "personalProjects": {
-      "title": "Personal assignments & portfolio",
+      "title": "Personal Projects & Portfolio",
       "worxphere": {
         "title": "Worxphere Recruitment Pipeline Board",
-        "description": "August 2026 · A personal assignment with 1,000 fictional applicants, documenting decisions about confirmation, failure recovery, full-dataset search, and performance verification."
+        "description": "August 2026 · A personal project with 1,000 fictional applicants, documenting decisions about confirmation, failure recovery, full-dataset search, and performance verification."
       },
       "viewDescription": "Project details"
     }

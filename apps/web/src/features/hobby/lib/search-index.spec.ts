@@ -41,7 +41,7 @@ test("취미 검색 설명은 요청 locale의 요약 문구를 사용한다", (
     {
       locale: "ja-JP",
       messages: jaMessages,
-      expected: ["材料2件 · 手順3件", "豆 · 0ラウンド"],
+      expected: ["材料2種 · 3ステップ", "豆 · 0ラウンド"],
     },
   ] as const;
 

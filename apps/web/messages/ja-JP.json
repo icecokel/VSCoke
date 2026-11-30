@@ -15,7 +15,7 @@
   "errorTracking": {
     "title": "エラーが発生しました。",
     "description": "しばらくしてからもう一度お試しください。",
-    "reference": "エラー番号: {eventId}",
+    "reference": "エラー番号：{eventId}",
     "retry": "再試行"
   },
   "menu": {
@@ -99,7 +99,7 @@
       "projectSuffix": "件",
       "postSuffix": "件",
       "gameSuffix": "種",
-      "experienceHint": "実務経験基準",
+      "experienceHint": "実務経験ベース",
       "projectsHint": "履歴書に登録された項目数",
       "postsHint": "公開済みブログ記事数",
       "gamesHint": "プレイ可能なゲーム数"
@@ -124,14 +124,14 @@
         "career": "サイトのメニューと利用方法",
         "collaboration": "協業方法と業務経験"
       },
-      "placeholder": "プロジェクトやサイトの利用方法を質問してください",
+      "placeholder": "プロジェクトやサイトの使い方について質問してください",
       "send": "質問を送信",
       "you": "あなた",
       "pending": "回答を準備しています。",
       "sources": "出典 {count}件",
       "rateLimit": {
-        "remaining": "残り質問数 {count} 回",
-        "nextAvailable": "次の1回の復帰 {time}"
+        "remaining": "残り{count}回",
+        "nextAvailable": "{time}に1回分回復"
       },
       "retry": "再試行",
       "failure": {
@@ -147,8 +147,8 @@
   "profile": {
     "notOnlyCoding": "コードを書くことだけにとどまらない",
     "developerName": "開発者のイ・サンミンです。",
-    "proposal": "オファーする",
-    "proposalTitle": "オファーする",
+    "proposal": "オファー・ご連絡",
+    "proposalTitle": "ご提案・ご連絡",
     "proposalDescription": "メールまたは電話でお気軽にご連絡ください。",
     "sendEmail": "メールを送る",
     "call": "電話する",
@@ -170,10 +170,10 @@
     "dashboardTitle": "ダッシュボード",
     "dashboardDescription": "ブログ記事をカテゴリ別に見て検索できます。",
     "dashboardSearchPlaceholder": "タイトルで検索...",
-    "dashboardCategory": "カテゴリ: {category}",
+    "dashboardCategory": "カテゴリ：{category}",
     "dashboardViewAll": "すべて表示",
     "showAllTags": "+ すべてのタグを見る（{count}）",
-    "hideAllTags": "閉じる",
+    "hideAllTags": "折りたたむ",
     "speech": {
       "read": "音声で聞く",
       "pause": "一時停止",
@@ -185,7 +185,7 @@
       "speakingStatus": "ブログ記事を読み上げています。",
       "pausedStatus": "音声読み上げを一時停止しました。",
       "error": "音声読み上げを開始できませんでした。",
-      "compactRead": "聴く",
+      "compactRead": "聞く",
       "compactPause": "一時停止",
       "compactResume": "再開",
       "compactUnsupported": "音声非対応"
@@ -198,19 +198,19 @@
       "tags": "記事のタグ",
       "tools": "閲覧・共有ツール",
       "contents": "この記事の目次",
-      "backToTop": "先頭へ",
+      "backToTop": "トップへ戻る",
       "endOfArticle": "最後までお読みいただきありがとうございます。",
-      "progress": "読書の進捗",
+      "progress": "記事の読了率",
       "code": "コード",
       "copyCode": "コードをコピー",
       "copied": "コピーしました",
       "copyFailed": "コピーできませんでした。コードを選択してコピーしてください。",
       "legacyImageTitle": "以前の画像について",
       "imageUnavailable": "元の画像は現在提供していません。本文の説明をご参照ください。",
-      "imageDescription": "説明: {alt}"
+      "imageDescription": "説明：{alt}"
     },
     "benchmark": {
-      "title": "記録した測定結果を比較する",
+      "title": "記録で見る性能比較",
       "eyebrow": "BENCHMARK EXPLORER",
       "recorded": "測定記録 · リアルタイム実行ではありません",
       "queryLabel": "クエリの種類",
@@ -233,17 +233,17 @@
       "replay": "比較を再生",
       "stop": "再生を停止",
       "replayTitle": "同じ条件、異なる完了時点",
-      "replayNote": "選択した条件の両DBに同じ×{scale}を適用します。再生を最低2秒にするため条件ごとに倍率が変わります。実際の待機時間や同時実行の測定ではありません。範囲間の比較には実測値を使ってください。",
-      "ready": "再生待機 · 再生して完了時点の差を確認できます。",
+      "replayNote": "選択した条件の両DBに同じ×{scale}を適用します。短い区間も見えるよう再生を最低2秒に延ばすため、区間ごとに倍率が変わります。実際の待機時間や同時実行の測定ではありません。区間間の速度は上の実測値で比較してください。",
+      "ready": "再生待機 · 「比較を再生」を押して完了時点の差を確認してください。",
       "playing": "拡大した時間軸で再生中",
       "complete": "再生完了",
-      "reduced": "視差効果を減らす設定により、アニメーションなしで表示します。",
+      "reduced": "「動きを減らす」設定のため、アニメーションなしで結果を表示します。",
       "simulated": "可視化の進行率",
       "completeTrack": "完了",
       "runningTrack": "再生中",
-      "returned": "要約結果1行を返す",
-      "trendTitle": "全範囲の所要時間",
-      "trendLabel": "元データ範囲別の両データベースの中央値",
+      "returned": "要約結果1行を返却",
+      "trendTitle": "全範囲で見た所要時間の変化",
+      "trendLabel": "元データ範囲別に見た両データベースの中央値の変化",
       "trendNote": "横軸：測定区間を等間隔で配置 · 縦軸：0から始まる線形のms軸",
       "scope": "範囲は返却行数や実際のスキャン行数ではありません。すべてのクエリは要約1行を返しました。",
       "source": "出典 · ローカルテストベッドの比較文書",
@@ -264,26 +264,26 @@
     "submitSuccess": "スコアを正常に記録しました！",
     "submitFail": "スコアの記録に失敗しました。",
     "apiUnavailable": "サーバーに接続できません。ネットワークを確認して、しばらくしてからもう一度お試しください。",
-    "score": "スコア: ",
+    "score": "スコア：",
     "deadline": "デッドライン",
     "start": "開始",
     "gameOver": "ゲーム終了",
     "loading": "単語を読み込んでいます...",
-    "finalScore": "最終スコア: ",
+    "finalScore": "最終スコア：",
     "restart": "クリックして再スタート",
     "goBack": "戻る",
     "exit": "終了",
     "skyDropDesc": "落ちてくるブロックを合わせてスコアを獲得するパズルゲームです。",
     "pokeLoungeTitle": "Poke Lounge",
-    "pokeLoungeDesc": "スターターを選び、ラウンジの世界とブラウザバトルを探索するファンゲームです。",
-    "time": "時間: ",
+    "pokeLoungeDesc": "スターターを選び、ラウンジの世界とブラウザバトルを探索するポケモンのファンゲームです。",
+    "time": "時間：",
     "share": "自慢する",
     "saveImage": "画像を保存",
     "copied": "クリップボードにコピーしました！",
     "shareMessages": {
       "0": "🔥 {gameName}で{score}点！このスコアを超えられる？",
       "1": "ふふ、{gameName}で{score}点... けっこう得意かも？ 🎮",
-      "2": "やった！{gameName}で{score}点達成！人生ゲームに認定！ ✨",
+      "2": "やった！{gameName}で{score}点達成！人生最高のゲームに認定！ ✨",
       "3": "{gameName}で{score}点... もう少しで新記録だったのに！ 😭",
       "4": "一緒に{gameName}やります？私の記録は{score}点です！ 👀"
     },
@@ -304,22 +304,22 @@
     "wordleDesc": "6回のチャンスで5文字の英単語を当てるゲームです。",
     "arcadeBasketball": {
       "title": "Arcade Basketball",
-      "description": "長押しして離すタイミングを合わせ、30秒で何本決められるか挑戦しよう。",
+      "description": "長押しして離すタイミングを合わせ、30秒間でゴールを決めましょう。",
       "start": "ゲーム開始",
       "score": "スコア",
       "remainingTime": "残り時間",
       "power": "シュートパワー",
       "instruction": "長押しして、離すとシュート",
       "keyboardInstruction": "スペースキーまたはEnterキーを押して離すとシュートできます。",
-      "pickInstruction": "左右どちらかのボールを押して取る",
+      "pickInstruction": "左右どちらかのボールを押して取ってください",
       "pickLeft": "左のボールを取る",
       "pickRight": "右のボールを取る",
       "waitingForBall": "ボールが戻るのを待っています",
       "pickKeyboard": "左右の矢印キーでもボールを取れます。",
       "shoot": "シュートする",
       "basket": "ナイスシュート！",
-      "short": "短すぎる",
-      "long": "長すぎる",
+      "short": "届かない",
+      "long": "飛びすぎ",
       "pause": "一時停止",
       "paused": "一時停止",
       "pauseDescription": "残り時間からゲームを再開できます。",
@@ -328,16 +328,16 @@
       "best": "ベストスコア",
       "restart": "もう一度",
       "lobbyRules": "ボールを取り、タイミングを合わせてシュート。\n30秒でベストスコアに挑戦。",
-      "lobbyControls": "タッチ · マウス · キーボード",
+      "lobbyControls": "タッチ・マウス・キーボード",
       "rankingTitle": "ランキング",
       "topTen": "TOP 10",
       "rankingHint": "プレイヤーごとのベストスコア",
       "rankColumn": "順位",
       "playerColumn": "プレイヤー",
-      "rankingLoginHint": "Googleログイン後、スコアを登録できます。",
+      "rankingLoginHint": "Googleでログインすると、スコアをランキングに登録できます。",
       "retry": "再読み込み",
       "rankResult": "全体{rank}位 · ベスト{best}点",
-      "loginStorageError": "ログイン用にスコアを保存できません。ブラウザーの保存を許可して再試行してください。"
+      "loginStorageError": "スコアを一時保存できません。ブラウザのストレージを許可してから、もう一度お試しください。"
     },
     "beatJev": {
       "arcade": {
@@ -352,7 +352,7 @@
       "title": "Beat JEV",
       "cardDescription": "ランダムなゲーム3種でJEVと対戦。先に2勝すれば勝利です。",
       "eyebrow": "JEV ARCADE",
-      "backToGames": "ゲームセンター",
+      "backToGames": "Game Center",
       "challengeTitle": "挑戦者を待っています",
       "intro": "ランダムな3ゲームで先に2勝したら勝利。戦略で挑むか、運に任せるか。",
       "gameMix": "戦略・推理6種 / 運4種 / 引き分けは再戦",
@@ -405,13 +405,13 @@
       "roundNumber": "{number}ターン",
       "waitingReveal": "両者が選択後に結果を公開",
       "enemySea": "相手の海 · 攻撃先を選択",
-      "yourSea": "自分の海",
+      "yourSea": "あなたの海",
       "seaCell": "{row}行{column}列、{result}",
       "hit": "命中",
       "sunk": "撃沈",
       "miss": "はずれ",
       "untried": "未攻撃",
-      "ship": "自分の船",
+      "ship": "あなたの船",
       "sea": "海",
       "guessesRemaining": "残り{count}回",
       "guessNumber": "{number}回目の予想",
@@ -435,7 +435,7 @@
       "safe": "安全",
       "hidden": "伏せたマス",
       "cardPosition": "{number}番目のカード、{state}",
-      "yourCard": "自分が選んだカード",
+      "yourCard": "あなたが選んだカード",
       "jevCard": "JEVが選んだカード",
       "revealedCards": "公開カード：あなた{player} · JEV{jev}",
       "colors": { "rose": "赤", "amber": "黄", "teal": "青緑", "violet": "紫" },
@@ -445,18 +445,18 @@
         "full-house": "フルハウス",
         "small-straight": "スモールストレート",
         "large-straight": "ラージストレート",
-        "yacht": "ヤッツィー"
+        "yacht": "ヨット"
       },
       "games": {
         "connect-four": {
           "title": "ミニ四目並べ",
           "kind": "戦略",
-          "rules": "5×5盤の列を選びます。縦・横・斜めに先に4個つなげた方が勝ちです。"
+          "rules": "5×5の盤で列を選んでコマを落とします。縦・横・斜めのいずれかで先に4つ並べた方が勝ちです。"
         },
         "othello": {
           "title": "オセロ",
           "kind": "戦略",
-          "rules": "8×8の盤で相手の石を挟んで裏返します。青緑の点が置けるマスです。置けない場合はパスし、両者とも置けなくなったら石が多い方の勝ちです。"
+          "rules": "8×8の盤で相手の石を挟んで裏返します。印の付いたマスに置けます。置けない場合はパスし、両者とも置けなくなったら石が多い方の勝ちです。"
         },
         "dots-and-boxes": {
           "title": "点と箱",
@@ -466,7 +466,7 @@
         "isolation": {
           "title": "孤立ゲーム",
           "kind": "戦略",
-          "rules": "上下左右に1マス移動します。離れたマスは通れなくなります。JEVを動けなくした方が勝ちです。"
+          "rules": "上下左右に1マス移動します。離れたマスは通れなくなります。相手を動けなくした方が勝ちです。"
         },
         "battleship": {
           "title": "ミニ海戦",
@@ -476,16 +476,16 @@
         "codebreaker": {
           "title": "色の暗号解読",
           "kind": "推理",
-          "rules": "4色で3つの組み合わせを作ります。位置と色のヒントを使い、6回以内にJEVより早く正解しましょう。"
+          "rules": "4色から3マスの組み合わせを作ります。位置と色のヒントで暗号を絞り込み、6回以内にJEVより先に当てましょう。"
         },
         "yacht-dice": {
-          "title": "ヤッツィーダイス",
-          "kind": "運 · 判断",
+          "title": "ヨットダイス",
+          "kind": "運・判断",
           "rules": "5個のサイコロを最大3回振り、毎ターン未使用の項目に得点を記録します。3ターンの合計で勝負します。"
         },
         "dice-stop": {
           "title": "サイコロストップ",
-          "kind": "運 · 判断",
+          "kind": "運・判断",
           "rules": "出た目を今回の得点に足します。1を出す前に止めて確保しましょう。1が出ると今回の得点は失われます。"
         },
         "bomb-dodge": {
@@ -505,7 +505,7 @@
     "loadFailed": "単語の読み込みに失敗しました。",
     "errorOccurred": "エラーが発生しました。",
     "weeklyRank": "週間順位",
-    "bestScore": "最高スコア",
+    "bestScore": "ベストスコア",
     "overall": "全体",
     "newRecord": "新記録",
     "leaderboardTitle": "TOP 3 ランキング",
@@ -514,7 +514,7 @@
     "unknownPlayer": "匿名プレイヤー",
     "wordleWonTitle": "正解です！ 🎉",
     "wordleWonDescription": "答えを当てました！",
-    "wordleLostTitle": "惜しいです 😭",
+    "wordleLostTitle": "残念！ 😭",
     "wordleLostDescription": "答えは{answer}でした。",
     "wordleTileEmpty": "空欄",
     "wordleTileTyping": "{letter}、入力中",
@@ -531,24 +531,24 @@
       "rules": "列を押して一番下のブロックを持ち上げ、別の列に置きます。同じ色を3つそろえると消えます。",
       "keyboardHint": "Q・W・E または列をタップ · Escで一時停止",
       "pickHint": "移動するブロックの列を選んでください",
-      "placeHint": "別の列に置きます · 同じ列でキャンセル",
+      "placeHint": "別の列に置いてください · 同じ列を押すとキャンセル",
       "column": "{number}列目、ブロック{count}個、{key}キー",
       "limit": "最大{count}個",
       "pause": "一時停止",
       "paused": "ひと休み",
       "pausedHint": "ブロックと時間は止まっています。準備ができたら再開してください。",
       "resume": "再開する",
-      "mute": "音を消す",
-      "unmute": "音を出す",
+      "mute": "サウンドをオフ",
+      "unmute": "サウンドをオン",
       "combo": "コンボ ×{count}",
       "loginTitle": "ログインが必要です",
-      "loginDescription": "結果を共有するにはスコアの保存が必要です。ログインして保存しますか？",
+      "loginDescription": "結果を共有するにはスコアの記録が必要です。ログインして記録しますか？",
       "cancel": "キャンセル"
     }
   },
   "Share": {
     "title": "VSCokeを共有",
-    "description": "このリンクを確認してみてください！",
+    "description": "このリンクをぜひ見てみてください！",
     "share": "共有",
     "qr": "QRを見る",
     "qrTitle": "QRコードで共有",
@@ -597,11 +597,11 @@
       "description": "よく作る料理の材料と調理手順をまとめた個人レシピ記録です。",
       "searchDescription": "個人の料理レシピと材料記録",
       "total": "全{count}件のレシピ",
-      "summary": "材料{ingredients}件 · 手順{steps}件",
+      "summary": "材料{ingredients}種 · {steps}ステップ",
       "detailAria": "{name}の詳細を見る",
       "viewDetail": "詳細を見る",
       "backToList": "一覧へ戻る",
-      "source": "{source} 原文",
+      "source": "{source}の元レシピ",
       "ingredients": "材料",
       "steps": "作り方",
       "searchLabel": "レシピ検索",
@@ -619,10 +619,10 @@
       "searchSummary": "{roaster} · {rounds}ラウンド",
       "searchBeanFallback": "豆",
       "detailDescription": "エスプレッソの抽出条件、味の変化、次のテスト方針を蓄積した豆の記録です。",
-      "total": "全{count}件の豆",
+      "total": "全{count}種類の豆",
       "empty": "豆の記録を読み込めなかったか、まだ登録された豆がありません。",
       "noLogs": "抽出記録はまだありません。",
-      "backToList": "コーヒー豆一覧に戻る",
+      "backToList": "豆の一覧へ戻る",
       "round": "ラウンド",
       "roundLabel": "ラウンド {number}",
       "roundCount": "{count}ラウンド",
@@ -633,7 +633,7 @@
       "currentBasisSettings": "現在基準のセッティング",
       "nextTestSettings": "次回テストのセッティング",
       "adjustmentGuide": "調整ガイド",
-      "history": "履歴",
+      "history": "ヒストリー",
       "defaultEquipment": "基本機材",
       "currentConditions": "現在の条件",
       "latestExtractionSettings": "直近の抽出セッティング",
@@ -652,7 +652,7 @@
       "extractionSetting": "抽出セッティング",
       "extractionProgress": "抽出手順",
       "grind": "挽き目 {value}",
-      "roasterFallback": "Roaster",
+      "roasterFallback": "ロースター",
       "range": {
         "minSuffix": "以上",
         "maxSuffix": "以下"
@@ -682,8 +682,8 @@
     }
   },
   "resumeRag": {
-    "title": "履歴質問",
-    "subtitle": "DBに取り込まれた履歴根拠に基づいて回答します。",
+    "title": "経歴Q&A",
+    "subtitle": "DBに登録された経歴データを根拠に回答します。",
     "empty": "質問を入力すると回答がここに表示されます。",
     "emptyTitle": "何が気になりますか？",
     "emptyDescription": "下の質問から始めるか、直接入力してください。",
@@ -693,19 +693,19 @@
     "suggestionsLabel": "おすすめ質問",
     "composerLabel": "質問入力",
     "sourceLabel": "根拠",
-    "evidenceLabel": "参照した履歴根拠",
-    "groundedBadge": "履歴根拠に基づく回答",
+    "evidenceLabel": "参照した履歴書の根拠",
+    "groundedBadge": "履歴書の内容に基づく回答",
     "rateLimit": {
-      "remaining": "残り質問数 {count} 回",
-      "nextAvailable": "次の1回の復帰 {time}"
+      "remaining": "残り{count}回",
+      "nextAvailable": "{time}に1回分回復"
     },
     "readmeEntry": {
       "title": "READMEを読みながら気になる点がありますか？",
-      "description": "履歴根拠を探して回答を準備します。",
+      "description": "履歴書の根拠を探して回答を準備します。",
       "placeholder": "READMEを読みながら気になる点を質問してください。",
       "submit": "回答を準備",
       "submitting": "準備中",
-      "submittingHint": "履歴根拠を探して回答を準備しています。",
+      "submittingHint": "経歴の根拠を探して回答を準備しています。",
       "ready": "回答を見る",
       "readyHint": "回答の準備ができました。質問ページで会話を確認してください。",
       "mobileTriggerLabel": "履歴書チャットを開く",
@@ -716,7 +716,7 @@
     },
     "suggestions": [
       "Oprimedではどんな業務をしましたか？",
-      "医療ドメイン経験を説明してください",
+      "医療ドメイン経験を説明してください。",
       "CI/CDとデプロイ経験はどうですか？",
       "フロントエンドの強みは何ですか？"
     ],
@@ -752,13 +752,13 @@
         "title": "働き方",
         "description": "企画、品質、自動化、協業の進め方を確認します。",
         "questions": [
-          "要件が曖昧なとき、どのように整理しますか？",
+          "要件が曖昧なとき、どのように整理しましたか？",
           "品質と保守性を高めるために行ったことは何ですか？",
           "繰り返し作業を自動化した事例を教えてください。"
         ]
       },
       {
-        "title": "追加されたキャリア根拠",
+        "title": "補強された経歴の根拠",
         "description": "パフォーマンス、共通UI、データ復元、ブラウザ対応、プロダクト分析の具体的な根拠を確認します。",
         "questions": [
           "ビルド時の画像最適化と転送量削減の根拠を説明してください。",
@@ -770,7 +770,7 @@
         ]
       }
     ],
-    "placeholder": "履歴について質問してください。",
+    "placeholder": "経歴について質問してください。",
     "loginPlaceholder": "ログイン後に質問できます。",
     "login": "Googleでログイン",
     "submit": "質問する",
@@ -780,7 +780,7 @@
     "similarity": "類似度 {score}%",
     "pending": {
       "title": "根拠検索とCodex応答を生成中",
-      "description": "DBに取り込まれた公開履歴根拠を探し、回答を生成しています。"
+      "description": "DBに登録された公開経歴の根拠を探し、回答を生成しています。"
     },
     "pendingHintLabel": "経歴と考え",
     "pendingHints": [
@@ -796,7 +796,7 @@
     ],
     "noEvidence": {
       "title": "根拠不足",
-      "description": "検索された公開履歴根拠が不足しているため、信頼度を低く表示します。"
+      "description": "検索された公開経歴の根拠が不足しているため、回答の信頼度を低く表示します。"
     },
     "failure": {
       "invalid-request": {
@@ -809,7 +809,7 @@
       },
       "auth-required": {
         "title": "ログインが必要です",
-        "description": "履歴質問には認証済みセッションが必要です。"
+        "description": "経歴Q&Aはログインしたユーザーのみ利用できます。"
       },
       "auth-expired": {
         "title": "認証が期限切れです",
@@ -817,7 +817,7 @@
       },
       "service-unavailable": {
         "title": "回答生成の準備が完了していません",
-        "description": "Codex app-server、埋め込み設定、またはベクトル索引の状態を確認してください。"
+        "description": "Codex app-server、埋め込み設定、またはベクトルインデックスの状態を確認してください。"
       },
       "rate-limited": {
         "title": "リクエスト上限に達しました",
@@ -825,7 +825,7 @@
       },
       "contract": {
         "title": "予期しない応答形式です",
-        "description": "API応答契約が画面の期待する形式と一致していません。"
+        "description": "APIの応答形式が画面の想定と一致しません。"
       },
       "request": {
         "title": "回答リクエストに失敗しました",
@@ -862,7 +862,7 @@
     "phone": "電話番号",
     "summary": "概要",
     "experience": "職務経歴",
-    "totalExperience": "経験 {value}",
+    "totalExperience": "総経験年数 {value}",
     "updatedAt": "最終更新 · {date}",
     "experienceYearsMonths": "{years}年{months}か月",
     "experienceYears": "{years}年",
@@ -972,7 +972,7 @@
               {
                 "subtitle": "AI活用とコンテンツ運用ツール",
                 "tasks": [
-                  "8言語への字幕翻訳を繰り返す負担を減らすため、CLIをWebツールに移し、Shortimeのバックオフィスに組み込みました。本人の回想では、1人で1話に約3日かかっていた作業が1日6〜8話を処理する水準になりました。",
+                  "8言語への字幕翻訳を繰り返す負担を減らすため、CLIをWebツールに移し、Shortimeのバックオフィスに組み込みました。本人の振り返りでは、1人で1話に約3日かかっていた作業が1日6〜8話を処理する水準になりました。",
                   "ユーザーリテンションを高めるコンテンツを確保し、バックリンクを活用したSEO流入戦略を検証するため、Sellectorsの商品ブログ下書きをAIで生成するプロトタイプを制作しました。",
                   "3つの動画プラットフォームを繰り返し検索する時間を減らすため、候補動画を一画面に集約しました。同程度のキーワード数で約50分の確認が10分以内になったという運用担当者のフィードバックを得ました。"
                 ]
@@ -986,7 +986,7 @@
                 "subtitle": "WebViewプロダクトとWebゲーム",
                 "tasks": [
                   "動画プラットフォームには繰り返し訪問するコンテンツが必要でしたが、イベントやゲームをアプリへ入れると変更のたびにアプリ配布を待つ必要がありました。WebView Playgroundを提案してプロトタイプで実演し、採用後は専用フロントエンドプロジェクトの構築を主導しました。その後、占い・イベントを移し、ギフトコード・ラッキードロー・アンケートへ拡張しました。",
-                  "動画視聴以外にも気軽に楽しめ、再訪するきっかけとなるコンテンツが必要でした。PhaserでFlyingPopと既存ボーナスを使うOpenSesameを開発しました。当時のDB確認に関する本人の回想では、両ゲームの週間ユニーク利用者は約2,000〜3,000人でした。",
+                  "動画視聴以外にも気軽に楽しめ、再訪するきっかけとなるコンテンツが必要でした。PhaserでFlyingPopとボーナスを使うOpenSesameを開発しました。当時のDB確認に関する本人の振り返りでは、両ゲームの週間ユニーク利用者は約2,000〜3,000人でした。",
                   "アプリ・バックエンド担当者とFlutter bridge・ゲームAPIを連携し、広告完了・ディープリンク・Safari音声・重複進行・timeout問題を処理しました。"
                 ]
               }
@@ -1003,7 +1003,7 @@
                 "tasks": [
                   "検索キーワードベースのクローリングツールと結果確認画面を作りました。",
                   "同程度のキーワード数で、確認時間が約50分から10分以内になったという運用担当者のフィードバックを得ました。",
-                  "ブラウザ直接クローリングでボットブロックを受ける区間は、Node.jsベースの処理へ分離しました。"
+                  "ブラウザからの直接クローリングでボット判定によりブロックされる処理は、Node.jsベースの処理へ分離しました。"
                 ]
               }
             ]
@@ -1023,7 +1023,7 @@
                 "subtitle": "共通加入導線と性能改善",
                 "tasks": [
                   "複数の顧客ページで同じ保険加入モーダルを再利用できるよう、共通CDN SDKを作りました。API keyと表示オプションは設定として受け取り、商品別の画面アセットはplanIdパスへ分離しました。",
-                  "加入画面で白い画面とローダーが約5秒表示されていたため、初期取得をPromise.allでまとめ、顧客情報の取得を前倒ししました。さらに担当フローをNext.jsへ移し、初期データをSSRで処理しました。Lighthouse LCP 1.2秒と日本現地での進入時間1.2〜1.5秒を確認した後に配布しました。"
+                  "加入画面で白い画面とローダーが約5秒表示されていたため、初期取得をPromise.allでまとめ、顧客情報の取得を前倒ししました。さらに担当フローをNext.jsへ移し、初期データをSSRで処理しました。Lighthouse LCP 1.2秒と日本国内での表示時間1.2〜1.5秒を確認した後にリリースしました。"
                 ]
               }
             ]
@@ -1036,7 +1036,7 @@
                 "skills": "React, Next.js, TypeScript, Redux, Context API, Java, Spring Boot, Doma2, MySQL, Redis, GraphQL, DynamoDB, S3, Sass, GitLab CI/CD",
                 "tasks": [
                   "ユーザーが保険料確認から申込完了までオンラインで続けられるよう、職業ベースの保険料算定、加入者情報・告知、カード決済を接続しました。加入手順の長い別のがん・入院保険には中断保存・復元を適用し、復元時にはカード情報を初期化しました。",
-                  "運用者が保険顧客・取引・加入履歴と契約・代理店情報を照会し、ファイル業務を処理できるよう、管理システムと別のバックオフィスを開発しました。検索・詳細画面とSpringバックエンド、CSVファイルのS3保存モジュール、支店・募集人・契約・決済・保険料請求書照会とファイルアップロードを担当しました。"
+                  "運用者が保険顧客・取引・加入履歴と契約・代理店情報を照会し、ファイル業務を処理できるよう、管理システムおよび別個のバックオフィスを開発しました。検索・詳細画面とSpringバックエンド、CSVファイルのS3保存モジュール、支店・募集人・契約・決済・保険料請求書照会とファイルアップロードを担当しました。"
                 ]
               }
             ]
@@ -1111,14 +1111,14 @@
             "period": "2021.11 - 2022.08",
             "descriptions": [
               {
-                "subtitle": "Phase 1: AIG企業向け商品加入申込ページのレスポンシブWeb設計および構築",
+                "subtitle": "Phase 1：AIG企業向け商品加入申込ページのレスポンシブWeb設計および構築",
                 "skills": "React, TypeScript, Context API",
                 "tasks": ["ベースプロジェクトにグローバル状態管理機能を追加"]
               },
               {
-                "subtitle": "Phase 2: 決済機能追加",
+                "subtitle": "Phase 2：決済機能追加",
                 "tasks": ["決済情報入力画面および決済API連携"],
-                "detail": "特記事項: サーバーレスプロジェクト（API Gateway, Lambda）でテーブル単位の照会のみ可能。初期設計の問題でコールバック地獄が発生したため、API通信の非同期処理を改善"
+                "detail": "特記事項：サーバーレスプロジェクト（API Gateway, Lambda）でテーブル単位の照会のみ可能。初期設計の問題でコールバック地獄が発生したため、API通信の非同期処理を改善"
               }
             ]
           },

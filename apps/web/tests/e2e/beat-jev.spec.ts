@@ -430,7 +430,7 @@ test("JEV 오류 후 최신 상태를 재조회하고 같은 매치를 이어간
       sentRevisions.push(request.postDataJSON().revision);
       continueCalls += 1;
       if (continueCalls === 1) {
-        await route.fulfill({ status: 503, json: { message: "JEV unavailable" } });
+        await route.fulfill({ status: 503, json: { message: "JEV API에 연결할 수 없습니다." } });
         return;
       }
       current = {
@@ -450,7 +450,11 @@ test("JEV 오류 후 최신 상태를 재조회하고 같은 매치를 이어간
   await gotoWithRetry(page, `/${locale}/game/beat-jev`);
   await page.getByRole("button", { name: ui.startMatch }).click();
   await page.getByRole("button", { name: formatMessage(ui.columnAction, { number: 1 }) }).click();
-  await expect(page.getByRole("alert").filter({ hasText: ui.requestFailed })).toBeVisible();
+  const alert = page.getByRole("alert").filter({ hasText: ui.requestFailed });
+  await expect(alert).toBeVisible();
+  // 서버의 한국어 메시지 대신 현재 언어의 안내를 보여준다.
+  await expect(alert).toContainText(ui.jevUnavailable);
+  await expect(alert).not.toContainText("JEV API에 연결할 수 없습니다.");
   await page.getByRole("button", { name: ui.retry }).click();
   await expect(page.getByText(ui.roundWon)).toBeVisible();
   expect(sentRevisions).toEqual([0, 1, 1]);

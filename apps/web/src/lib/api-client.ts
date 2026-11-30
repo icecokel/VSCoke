@@ -122,7 +122,7 @@ export const apiClient = {
       }
       throw new ApiError(
         response.status,
-        errorData?.message || `API 요청 실패 (${response.status})`,
+        errorData?.message || `API request failed (${response.status})`,
         errorData,
         response.headers,
         response.headers.get("X-Request-Id") ?? requestId,

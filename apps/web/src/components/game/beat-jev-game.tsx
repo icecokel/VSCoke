@@ -40,6 +40,11 @@ export const BeatJevGame = () => {
   const [isLoaded, setLoaded] = useState(false);
   const [busy, setBusy] = useState<"start" | "action" | "jev" | "next" | "refresh" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // 기본 실패 문구와 상세 문구가 같으면 한 번만 보여준다.
+  const errorText =
+    error === null || error === t("requestFailed")
+      ? t("requestFailed")
+      : `${t("requestFailed")}: ${error}`;
   const inFlight = useRef(false);
   const previousMatch = useRef<MatchSnapshot | null>(null);
 
@@ -248,9 +253,7 @@ export const BeatJevGame = () => {
                 </Button>
                 {error && (
                   <div role="alert" className={styles.error}>
-                    <p>
-                      {t("requestFailed")}: {error}
-                    </p>
+                    <p>{errorText}</p>
                     <Button
                       type="button"
                       variant="outline"
@@ -422,9 +425,7 @@ export const BeatJevGame = () => {
                   </div>
                   {error && (
                     <div role="alert" className={styles.error}>
-                      <p>
-                        {t("requestFailed")}: {error}
-                      </p>
+                      <p>{errorText}</p>
                       <Button
                         type="button"
                         variant="outline"

@@ -130,7 +130,7 @@ const OGImage = async ({ params }: { params: Promise<{ id: string; locale: strin
           display: "flex",
         }}
       >
-        도전해보세요!
+        {t("tryIt")}
       </div>
 
       {/* 브랜딩 */}

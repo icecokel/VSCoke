@@ -2,7 +2,7 @@
 set -euo pipefail
 umask 077
 
-# Docker runtime과 같은 고정 lockfile로 별도 production 의존성 트리를 만든다.
+# 고정 lockfile로 별도 production 의존성 트리를 만든다.
 release="${1:?릴리스 출력 경로가 필요합니다.}"
 test ! -e "$release"
 test -f apps/api/dist/src/main.js

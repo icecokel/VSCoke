@@ -92,4 +92,3 @@ next-env.d.ts
 # OCI 배포 작업의 로컬 자격 증명·검증 임시 파일
 /.local/
 api.env
-postgres.env

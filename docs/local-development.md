@@ -156,17 +156,8 @@ NEXT_PUBLIC_API_URL=http://localhost:3001 pnpm dev:web
 
 ## 운영 DB 확인
 
-운영 DB는 Mac mini의 Docker Compose 안 PostgreSQL 컨테이너이며 호스트에 포트를 publish하지 않는다.
-운영 DB 확인은 Mac mini에서 compose를 통해 수행한다.
-
-```bash
-cd /Users/smlee/projects/vscoke-api
-docker compose exec postgres psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"
-```
-
-`$POSTGRES_USER`, `$POSTGRES_DB`는 postgres 컨테이너 환경에서 해석되므로 호스트 셸에 값을 두지 않는다.
-이전 Ubuntu host DB용 Cloudflare Access TCP tunnel(`pnpm --filter @vscoke/api db:tunnel`)은 Ubuntu host
-PostgreSQL이 남아 있는 동안 비교 용도로만 사용한다.
+운영 DB는 OCI 서버의 네이티브 PostgreSQL이며 `127.0.0.1:5432`에서만 받는다. 조회 절차는
+[운영 런북](./operations-runbook.md)을 따른다.
 
 배포 보존·health 도구 패키징·테스트 옵션의 회귀 검사는 `pnpm test:tooling`으로 실행한다.
 이 검사는 임시 파일·loopback HTTP·CLI 설정 조회를 사용하고 운영 배포를 실행하지 않는다.

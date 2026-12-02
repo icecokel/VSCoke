@@ -1,15 +1,7 @@
 import assert from "node:assert/strict";
 import { execFile, execFileSync } from "node:child_process";
 import { once } from "node:events";
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  statSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -26,11 +18,8 @@ const write = (path: string, content: string): void => {
   writeFileSync(path, content);
 };
 
-test("운영 환경은 Secret으로 교체되고 비밀값과 셸 문자를 그대로 자식 프로세스에 전달한다", async () => {
+test("운영 환경 Secret은 검증되고 비밀값과 셸 문자를 그대로 자식 프로세스에 전달한다", async () => {
   const fixture = mkdtempSync(join(tmpdir(), "vscoke-env-contract-"));
-  const target = join(fixture, "api.env");
-  const postgresTarget = join(fixture, "postgres.env");
-  const composeTarget = join(fixture, ".env");
   const script = join(root, "scripts/api-deploy-env.mjs");
   const password = "fixture 'password' $HOME $(touch unexpected) `touch unexpected`";
   const content = [
@@ -47,13 +36,9 @@ test("운영 환경은 Secret으로 교체되고 비밀값과 셸 문자를 그�
   const env = {
     ...process.env,
     GITHUB_ACTIONS: "false",
-    API_DEPLOY_DIR: fixture,
     API_ENV_PRODUCTION: content,
   };
   try {
-    write(target, "old-server-env");
-    write(postgresTarget, "old-postgres-env");
-    write(composeTarget, "old-compose-env");
     await run(process.execPath, [script, "check"], { env });
     for (const invalid of [
       "",
@@ -62,32 +47,16 @@ test("운영 환경은 Secret으로 교체되고 비밀값과 셸 문자를 그�
       content.replace("DB_PASSWORD=", "MISSING_PASSWORD="),
       `${content}\nENABLE_DEV_AUTH_BYPASS=true`,
       `${content}\nDEV_AUTH_TOKEN=fixture-dev-token`,
-      content.replace("DB_DATABASE=fixture", 'DB_DATABASE="fix\nture"'),
     ]) {
       await assert.rejects(
-        run(process.execPath, [script, "write"], {
+        run(process.execPath, [script, "check"], {
           env: { ...env, API_ENV_PRODUCTION: invalid },
         }),
       );
-      assert.equal(readFileSync(target, "utf8"), "old-server-env");
-      assert.equal(readFileSync(postgresTarget, "utf8"), "old-postgres-env");
-      assert.equal(readFileSync(composeTarget, "utf8"), "old-compose-env");
     }
-    const applied = await run(process.execPath, [script, "write"], { env });
-    assert.equal(applied.stdout, "");
-    assert.equal(readFileSync(target, "utf8"), content);
-    assert.equal(statSync(target).mode & 0o777, 0o600);
-    // compose raw env_file은 따옴표를 벗기지 않으므로 값을 그대로 한 줄씩 쓴다.
-    assert.equal(
-      readFileSync(postgresTarget, "utf8"),
-      `POSTGRES_USER=fixture\nPOSTGRES_PASSWORD=${password}\nPOSTGRES_DB=fixture\n`,
-    );
-    assert.equal(statSync(postgresTarget).mode & 0o777, 0o600);
-    // compose는 비밀값이 아닌 PORT만 보간한다. Secret에 PORT가 없으면 3000이다.
-    assert.equal(readFileSync(composeTarget, "utf8"), "PORT=3000\n");
-    // 컨테이너는 api.env를 /app/.env로 mount해 읽으므로 같은 배치를 재현한다.
+    // 릴리스의 .env는 write-native가 만든 api.env를 가리키므로 같은 배치를 재현한다.
     const app = join(fixture, "app");
-    write(join(app, ".env"), readFileSync(target, "utf8"));
+    write(join(app, ".env"), content);
     const child = await run(
       process.execPath,
       [

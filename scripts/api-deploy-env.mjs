@@ -3,15 +3,8 @@ import { readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { isAbsolute, join } from "node:path";
 import { parseEnv } from "node:util";
 
-// 배포 디렉터리에 생성하는 파일. api.env는 API 컨테이너에 /app/.env로 mount되는 운영 secret 전체,
-// postgres.env는 compose postgres 서비스가 raw 형식으로 읽는 DB 초기화 값, .env는 compose가
-// 보간하는 비밀 아닌 값(PORT)만 담아 secret이 compose 보간을 거치지 않게 한다.
+// 배포 디렉터리에 생성하는 운영 env. 각 릴리스의 .env가 이 파일을 가리킨다.
 const apiEnvFile = "api.env";
-const postgresEnvKeys = {
-  POSTGRES_USER: "DB_USERNAME",
-  POSTGRES_PASSWORD: "DB_PASSWORD",
-  POSTGRES_DB: "DB_DATABASE",
-};
 
 const validate = content => {
   if (!content?.trim()) throw new Error("API_ENV_PRODUCTION Secret이 필요합니다.");
@@ -31,10 +24,6 @@ const validate = content => {
   if (env.ENABLE_DEV_AUTH_BYPASS === "true" || env.DEV_AUTH_TOKEN || env.LOCAL_TEST_AUTH_TOKEN) {
     throw new Error("운영 환경에 개발 인증 토큰 또는 우회를 설정할 수 없습니다.");
   }
-  for (const key of Object.values(postgresEnvKeys)) {
-    // raw 형식 env 파일은 한 줄에 한 값이므로 줄바꿈이 있으면 DB 초기화 값이 달라진다.
-    if (/[\r\n]/.test(env[key])) throw new Error(`DB 값에 줄바꿈을 넣을 수 없습니다: ${key}`);
-  }
   return env;
 };
 
@@ -50,23 +39,10 @@ const writeFileAtomically = (target, content) => {
 
 try {
   const [action, ...args] = process.argv.slice(2);
-  if (action === "check" || action === "write" || action === "write-native") {
+  if (action === "check" || action === "write-native") {
     const content = process.env.API_ENV_PRODUCTION;
-    const env = validate(content);
-    if (action === "write") {
-      if (!process.env.API_DEPLOY_DIR) throw new Error("API_DEPLOY_DIR가 필요합니다.");
-      writeFileAtomically(join(process.env.API_DEPLOY_DIR, apiEnvFile), content);
-      writeFileAtomically(
-        join(process.env.API_DEPLOY_DIR, "postgres.env"),
-        Object.entries(postgresEnvKeys)
-          .map(([target, source]) => `${target}=${env[source]}\n`)
-          .join(""),
-      );
-      writeFileAtomically(
-        join(process.env.API_DEPLOY_DIR, ".env"),
-        `PORT=${env.PORT?.trim() || "3000"}\n`,
-      );
-    } else if (action === "write-native") {
+    validate(content);
+    if (action === "write-native") {
       const directory = process.env.API_DEPLOY_DIR;
       if (!directory || !isAbsolute(directory) || /[\r\n"\\]/.test(directory)) {
         throw new Error("API_DEPLOY_DIR에 안전한 절대 경로가 필요합니다.");
@@ -108,9 +84,7 @@ try {
     if (child.error) throw new Error("운영 명령을 실행할 수 없습니다.");
     process.exitCode = child.status ?? 1;
   } else {
-    throw new Error(
-      "사용법: api-deploy-env.mjs check | write | write-native | run <command> [args]",
-    );
+    throw new Error("사용법: api-deploy-env.mjs check | write-native | run <command> [args]");
   }
 } catch (error) {
   // 파일/프로세스 예외에는 비밀값이 포함될 수 있으므로 검증 오류 외에는 원문을 남기지 않는다.

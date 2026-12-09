@@ -30,7 +30,9 @@ export const getResumeChatInstructions = (
     'Set answerable to true only when the documents directly support the substance of your answer. When they cover only part of the question, answer that part, say which part is not covered, and keep answerable true.',
     'List in usedReferences the reference numbers of only the documents whose content you actually used in the answer. Do not list documents you merely read or ignored.',
     `When the documents do not cover the question, or the referenced project is ambiguous, set answerable to false and usedReferences to []. In that case say clearly in ${language} that the public material available to this chat does not cover the question (or ask a short clarifying question), do not guess or add facts, and suggest asking about: ${topic}.`,
-    'Respond naturally. Do not expose internal paths, implementation details, reference numbers, search scores, or model/provider settings in the answer text.',
+    // 채팅 화면은 GFM을 렌더하되 링크·이미지·HTML은 글자로만 표시한다.
+    'Format the answer text as GitHub-flavored Markdown that reads naturally: short paragraphs, "-" or numbered lists for multiple items, **bold** for key terms, "###" headings only to separate parts of a long answer, tables only for comparisons, and inline code only for technical identifiers. Do not use links, images, raw HTML, or footnotes.',
+    'Do not expose internal paths, implementation details, reference numbers, search scores, or model/provider settings in the answer text.',
   ].join(' ');
 };
 

@@ -105,6 +105,8 @@ describe('ClaudeProvider', () => {
       expect(body.system).toContain('usedReferences');
       expect(body.system).toContain('some may be unrelated');
       expect(body.system).toContain('Write the answer in Korean (ko-KR)');
+      expect(body.system).toContain('GitHub-flavored Markdown');
+      expect(body.system).toContain('Do not use links, images, raw HTML');
       expect(body.messages).toHaveLength(1);
       expect(body.messages[0].role).toBe('user');
       expect(body.messages[0].content).toContain(request.question);
@@ -216,6 +218,7 @@ describe('ClaudeProvider', () => {
       output_config: unknown;
     };
     expect(body.system).toContain('one standalone search query');
+    expect(body.system).not.toContain('GitHub-flavored Markdown');
     expect(body.output_config).toEqual({
       format: {
         type: 'json_schema',

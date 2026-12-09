@@ -6,7 +6,8 @@ import { randomUUID } from "node:crypto";
 import type { APIRequestContext, Route } from "@playwright/test";
 import path from "node:path";
 import { expect, Page } from "@playwright/test";
-import { isValidElement, type ReactNode } from "react";
+import { createElement, Fragment } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { renderChatAnswer } from "../../src/lib/chat-answer";
 import { createTranslator } from "next-intl";
 
@@ -462,16 +463,19 @@ export const verifyResumeSearchAnchors = async (
   await expect(tabs).toHaveCount(tabCount);
 };
 
-const reactNodeText = (node: ReactNode): string => {
-  if (node === null || node === undefined || typeof node === "boolean") return "";
-  if (typeof node === "string" || typeof node === "number") return String(node);
-  if (Array.isArray(node)) return node.map(reactNodeText).join("");
-  if (isValidElement<{ children?: ReactNode }>(node)) return reactNodeText(node.props.children);
-  return "";
+const htmlEntities: Record<string, string> = {
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  "#x27": "'",
+  amp: "&",
 };
 
-/** 채팅 화면이 답변의 강조·목록을 렌더한 뒤 보이는 텍스트. 원문 마크다운과 화면 텍스트를 비교할 때 쓴다. */
-export const chatAnswerText = (answer: string): string => reactNodeText(renderChatAnswer(answer));
+/** 채팅 화면이 답변 마크다운을 렌더한 뒤 보이는 텍스트. 원문 마크다운과 화면 텍스트를 비교할 때 쓴다. */
+export const chatAnswerText = (answer: string): string =>
+  renderToStaticMarkup(createElement(Fragment, null, renderChatAnswer(answer)))
+    .replace(/<[^>]*>/g, "")
+    .replace(/&(lt|gt|quot|#x27|amp);/g, (_, entity: string) => htmlEntities[entity]);
 
 // 복수형 같은 ICU 문법이 들어간 문구도 화면과 같은 방식으로 만든다. 단순 치환은 plural을 풀지 못한다.
 export const formatMessage = (

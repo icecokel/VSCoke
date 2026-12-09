@@ -1,97 +1,42 @@
-import { createElement, type ReactNode } from "react";
+import { createElement, Fragment, type ReactNode } from "react";
+import Markdown, { type Components } from "react-markdown";
+import remarkBreaks from "remark-breaks";
+import remarkGfm from "remark-gfm";
 
-type AnswerBlock = {
-  kind: "p" | "ul" | "ol" | "literal";
-  lines: string[];
-  start?: number;
+const answerClassName = [
+  "space-y-3 [&_h3]:text-base [&_h3]:font-semibold [&_h4]:font-semibold [&_strong]:font-semibold",
+  "[&_ol]:list-decimal [&_ol]:space-y-1 [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5",
+  "[&_li_ol]:mt-1 [&_li_ul]:mt-1 [&_li>p+p]:mt-2",
+  "[&_blockquote]:border-l-2 [&_blockquote]:border-gray-600 [&_blockquote]:pl-3 [&_blockquote]:text-gray-300",
+  "[&_code]:rounded [&_code]:bg-white/10 [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.9em]",
+  "[&_pre]:overflow-x-auto [&_pre]:rounded-md [&_pre]:bg-black/40 [&_pre]:p-3 [&_pre]:text-xs [&_pre]:leading-5",
+  "[&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:text-[1em] [&_hr]:border-gray-700",
+  "[&_table]:w-full [&_table]:border-collapse [&_table]:text-left [&_table]:text-[0.9em]",
+  "[&_td]:border-b [&_td]:border-gray-800 [&_td]:px-2 [&_td]:py-1 [&_td]:align-top",
+  "[&_th]:border-b [&_th]:border-gray-600 [&_th]:px-2 [&_th]:py-1 [&_th]:font-semibold",
+].join(" ");
+
+// AI 답변은 신뢰할 수 없는 입력이다. 원시 HTML은 react-markdown이 글자로 바꾸고, 링크·이미지는
+// 근거 없이 만들어진 주소일 수 있어 주소를 버리고 글자만 남긴다. 채팅 안에서 페이지 제목 계층을
+// 흐리지 않도록 마크다운 제목은 h3·h4로 낮춘다.
+const components: Components = {
+  h1: ({ children }) => createElement("h3", null, children),
+  // 각주 제목은 react-markdown이 sr-only 클래스로 숨기므로 클래스를 유지한다.
+  h2: ({ children, className }) => createElement("h3", { className }, children),
+  h3: ({ children }) => createElement("h4", null, children),
+  h5: ({ children }) => createElement("h4", null, children),
+  h6: ({ children }) => createElement("h4", null, children),
+  table: ({ children }) =>
+    createElement("div", { className: "overflow-x-auto" }, createElement("table", null, children)),
+  a: ({ children }) => createElement(Fragment, null, children),
+  img: ({ alt }) => createElement(Fragment, null, alt),
+  // GFM 작업 목록의 체크박스는 답변에서 조작할 대상이 아니다.
+  input: () => null,
 };
 
-const renderEmphasis = (text: string, offset: number): ReactNode[] =>
-  text
-    .split(/(\*\*.+?\*\*)/g)
-    .map((part, index) =>
-      index % 2 === 1
-        ? createElement(
-            "strong",
-            { key: `${offset}-${index}`, className: "font-semibold" },
-            part.slice(2, -2),
-          )
-        : part,
-    );
-
-const renderInline = (text: string): ReactNode[] => {
-  const nodes: ReactNode[] = [];
-  let offset = 0;
-  // 미지원 구문을 먼저 분리해 내부의 별표까지 강조로 해석하지 않는다.
-  const literals =
-    /^ {0,3}#{1,6}(?:[ \t][^\n]*|$)|(`+)[\s\S]*?\1(?!`)|`+[\s\S]*$|!?\[[^\]\n]*\](?:\((?:[^()\n]|\([^()\n]*\))*\)|\[[^\]\n]*\])|<\/?[a-z][a-z\d-]*(?=[\s/>]|$)[^>\n]*(?:>|$)|\b[a-z][a-z\d+.-]*:\/\/[^\s<>]+/gim;
-  for (const match of text.matchAll(literals)) {
-    nodes.push(...renderEmphasis(text.slice(offset, match.index), offset), match[0]);
-    offset = match.index + match[0].length;
-  }
-  nodes.push(...renderEmphasis(text.slice(offset), offset));
-  return nodes;
-};
-
-export const renderChatAnswer = (content: string): ReactNode[] => {
-  const blocks: AnswerBlock[] = [];
-  let current: AnswerBlock | undefined;
-  let fence: string | undefined;
-
-  for (const line of content.split(/\r?\n/)) {
-    if (fence && current) {
-      current.lines.push(line);
-      const closing = /^ {0,3}(`{3,}|~{3,})[ \t]*$/.exec(line)?.[1];
-      if (closing?.[0] === fence[0] && closing.length >= fence.length) {
-        fence = undefined;
-        current = undefined;
-      }
-      continue;
-    }
-
-    const opening = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
-    if (opening) {
-      fence = opening;
-      current = { kind: "literal", lines: [line] };
-      blocks.push(current);
-      continue;
-    }
-
-    if (line.trim() === "") {
-      current = undefined;
-      continue;
-    }
-
-    const match = /^(?:[-*•] |(\d+)\. )(.*)$/.exec(line);
-    const kind = match ? (match[1] === undefined ? "ul" : "ol") : "p";
-    if (!current || current.kind !== kind) {
-      current = { kind, lines: [], start: kind === "ol" ? Number(match?.[1]) : undefined };
-      blocks.push(current);
-    }
-    current.lines.push(match ? match[2] : line);
-  }
-
-  return blocks.map((block, index) =>
-    block.kind === "p" || block.kind === "literal"
-      ? createElement(
-          "p",
-          { key: index, className: "whitespace-pre-wrap" },
-          block.kind === "literal" ? block.lines.join("\n") : renderInline(block.lines.join("\n")),
-        )
-      : createElement(
-          block.kind,
-          {
-            key: index,
-            className: `${block.kind === "ul" ? "list-disc" : "list-decimal"} space-y-1 pl-5`,
-            start: block.start,
-          },
-          block.lines.map((line, lineIndex) =>
-            createElement(
-              "li",
-              { key: lineIndex, className: "whitespace-pre-wrap" },
-              renderInline(line),
-            ),
-          ),
-        ),
+export const renderChatAnswer = (content: string): ReactNode =>
+  createElement(
+    "div",
+    { className: answerClassName },
+    createElement(Markdown, { remarkPlugins: [remarkGfm, remarkBreaks], components }, content),
   );
-};

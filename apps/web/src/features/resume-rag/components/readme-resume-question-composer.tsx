@@ -277,7 +277,7 @@ export const ReadmeResumeQuestionComposer = ({ resumeKey }: { resumeKey: string 
                 aria-describedby={lengthMessageId}
                 rows={1}
                 disabled={isSubmitting}
-                className="max-h-28 min-h-10 flex-1 resize-none border-0 bg-transparent px-2 py-2 text-sm text-gray-900 shadow-none placeholder:text-gray-500 focus-visible:border-transparent focus-visible:ring-0 dark:bg-white"
+                className="max-h-28 min-h-10 flex-1 resize-none field-sizing-content border-0 bg-transparent px-2 py-2 text-sm text-gray-900 shadow-none placeholder:text-gray-500 focus-visible:border-transparent focus-visible:ring-0 dark:bg-white"
               />
               {isReady ? (
                 <Button

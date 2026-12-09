@@ -286,6 +286,19 @@ test.describe("이력서 조회", () => {
     expect(panelBox).not.toBeNull();
     expect(linkBox!.y + linkBox!.height).toBeLessThan(panelBox!.y);
   });
+  test("고정 채팅 패널의 입력 안내가 언어별로 잘리지 않는다", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const locale of ["ko-KR", "en-US", "ja-JP"]) {
+      await gotoWithRetry(page, `/${locale}/readme`);
+      const input = page.getByTestId("resume-rag-chat-composer").getByRole("textbox");
+      await expect(input).toHaveValue("");
+      const { scrollHeight, clientHeight } = await input.evaluate(element => ({
+        scrollHeight: element.scrollHeight,
+        clientHeight: element.clientHeight,
+      }));
+      expect(scrollHeight, locale).toBeLessThanOrEqual(clientHeight);
+    }
+  });
   for (const locale of ["ko-KR", "en-US", "ja-JP"]) {
     test(`${locale} 이력서와 검색 색인을 조회한다`, async ({ page, request }) => {
       const response = await request.get(`${apiUrl}/resume?locale=${locale}`);

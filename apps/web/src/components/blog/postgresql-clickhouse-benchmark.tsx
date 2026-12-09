@@ -5,8 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { usePathname } from "@/i18n/navigation";
-import { useSearchParams } from "next/navigation";
+import { useCurrentLocation } from "@/hooks/use-current-location";
 import { getBlogDocumentKey } from "@/lib/blog-reading-state";
 import {
   benchmarkDatabaseNames,
@@ -349,9 +348,8 @@ export const PostgreSqlClickHouseBenchmark = () => {
   const t = useTranslations("blog.benchmark");
   const locale = useLocale();
   const id = useId();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const storageKey = `vscoke-blog-benchmark:${getBlogDocumentKey(`${pathname}?${searchParams}`)}`;
+  const { pathname, query: locationQuery } = useCurrentLocation();
+  const storageKey = `vscoke-blog-benchmark:${getBlogDocumentKey(`${pathname}?${locationQuery}`)}`;
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const isReady = loadedKey === storageKey;
   const [query, setQuery] = useState<BenchmarkQuery>("group");

@@ -26,8 +26,16 @@ import { MobileSidebarTrigger } from "@/components/mobile-sidebar-trigger";
 import { useTranslations } from "next-intl";
 
 export const HistoryTabs = ({ children }: TParentNode) => {
-  const { history, change, remove, setHistory, isHydrated, currentPath, syncCurrentPath } =
-    useHistory();
+  const {
+    history,
+    change,
+    remove,
+    setHistory,
+    isHydrated,
+    isLocationReady,
+    currentPath,
+    syncCurrentPath,
+  } = useHistory();
   const documents = useStaticSearchIndex();
   const router = useRouter();
   const t = useTranslations("historyTabs");
@@ -35,7 +43,7 @@ export const HistoryTabs = ({ children }: TParentNode) => {
     getHistoryTitle(path, t, { documentTitle: title, documents });
   const tabRailRef = useRef<HTMLDivElement>(null);
   const activeTabPath = history.find(item => item.isActive)?.path;
-  useBlogReadingPosition(currentPath);
+  useBlogReadingPosition(isLocationReady ? currentPath : null);
 
   const handleClickTab = change;
 

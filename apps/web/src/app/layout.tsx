@@ -1,17 +1,6 @@
 import type { Metadata } from "next";
-import { Noto_Sans_KR } from "next/font/google";
-import { getLocale } from "next-intl/server";
-import { GoogleAnalytics } from "@/components/google-analytics";
-import { GoogleTagManager } from "@/components/google-tag-manager";
-import { UsageTracker } from "@/components/usage-tracker";
-import { ErrorTracker } from "@/components/error-tracker";
 import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
-
-const notoSansKr = Noto_Sans_KR({
-  subsets: ["latin"],
-  weight: ["100", "400", "700", "900"],
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -52,26 +41,8 @@ export const metadata: Metadata = {
   },
 };
 
-// ... existing code ...
-
-const RootLayout = async ({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) => {
-  const locale = await getLocale();
-
-  return (
-    <html lang={locale} className={`${notoSansKr.className} dark`}>
-      <body>
-        <ErrorTracker />
-        <UsageTracker />
-        <GoogleAnalytics measurementId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID} />
-        <GoogleTagManager containerId={process.env.NEXT_PUBLIC_GTM_ID} />
-        {children}
-      </body>
-    </html>
-  );
-};
+// <html lang>은 요청 언어를 알아야 한다. 여기서 헤더로 언어를 읽으면 모든 페이지가 요청마다
+// 렌더링되므로, 문서 뼈대는 경로에서 언어를 받는 [locale] 레이아웃과 not-found가 RootDocument로 그린다.
+const RootLayout = ({ children }: Readonly<{ children: React.ReactNode }>) => children;
 
 export default RootLayout;

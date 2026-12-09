@@ -1,11 +1,16 @@
 import { getAllPosts } from "@/lib/blog";
 import DashboardSearch from "./dashboard-search";
 import BaseText from "@/components/base-ui/text";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 
-export const generateMetadata = async (): Promise<Metadata> => {
-  const t = await getTranslations("blog");
+interface LocalePageProps {
+  params: Promise<{ locale: string }>;
+}
+
+export const generateMetadata = async ({ params }: LocalePageProps): Promise<Metadata> => {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "blog" });
 
   return {
     title: t("dashboardTitle"),
@@ -17,7 +22,9 @@ export const generateMetadata = async (): Promise<Metadata> => {
   };
 };
 
-const BlogDashboardPage = async () => {
+const BlogDashboardPage = async ({ params }: LocalePageProps) => {
+  // 요청 헤더로 언어를 찾으면 정적 생성이 되지 않는다.
+  setRequestLocale((await params).locale);
   const t = await getTranslations("blog");
   const posts = getAllPosts();
 

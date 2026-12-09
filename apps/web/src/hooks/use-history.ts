@@ -2,8 +2,8 @@
 
 import { IHistoryItem } from "@/contexts/history-context";
 import { useHistoryContext } from "@/contexts/history-context";
-import { usePathname, useRouter } from "@/i18n/navigation";
-import { useSearchParams } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
+import { useCurrentLocation } from "./use-current-location";
 import { getHistoryPath, getHistoryTabKey } from "@/lib/history-path";
 import { getHistoryTitle } from "@/lib/history-title";
 import { useTranslations } from "next-intl";
@@ -14,9 +14,7 @@ export const useHistory = () => {
     useHistoryContext();
   const router = useRouter();
   const t = useTranslations("historyTabs");
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const query = searchParams.toString();
+  const { pathname, query, isReady: isLocationReady } = useCurrentLocation();
   const currentPath = getHistoryPath(`${pathname}${query ? `?${query}` : ""}`);
 
   const add = ({ path, title }: { path: string; title?: string }) => {
@@ -76,7 +74,9 @@ export const useHistory = () => {
     add,
     remove,
     change,
-    isHydrated,
+    // query를 모르는 동안 현재 경로로 탭을 바꾸면 query가 빠진 탭이 생긴다.
+    isHydrated: isHydrated && isLocationReady,
+    isLocationReady,
     recoverFromNotFound,
     syncCurrentPath,
   };

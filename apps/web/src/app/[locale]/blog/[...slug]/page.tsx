@@ -1,7 +1,7 @@
 import { getAllPosts, getPostBySlug } from "@/lib/blog";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BlogPostShell } from "@/components/blog/blog-post-shell";
 import { siteUrl } from "@/lib/site-url";
 
@@ -63,6 +63,8 @@ export const generateMetadata = async ({ params }: BlogPostPageProps): Promise<M
 
 const BlogPostPage = async ({ params }: BlogPostPageProps) => {
   const { slug, locale } = await params;
+  // 요청 헤더로 언어를 찾으면 정적 생성이 되지 않는다.
+  setRequestLocale(locale);
   const slugPath = slug.join("/");
   const post = getPostBySlug(slugPath);
   const t = await getTranslations("blog");

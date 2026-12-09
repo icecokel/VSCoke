@@ -9,7 +9,8 @@ import {
   saveBlogReadingProgress,
 } from "@/lib/blog-reading-state";
 
-export const useBlogReadingPosition = (path: string): void => {
+/** path가 null이면 현재 주소를 아직 모르는 것이므로 복원 표시를 쓰지 않고 기다린다. */
+export const useBlogReadingPosition = (path: string | null): void => {
   const isInitialNavigation = useRef(true);
 
   useEffect(() => {
@@ -21,6 +22,7 @@ export const useBlogReadingPosition = (path: string): void => {
   }, []);
 
   useEffect(() => {
+    if (path === null) return;
     const key = getBlogDocumentKey(path);
     const isReturn = consumeBlogReadingRestore(key);
     const isHistoryNavigation = performance

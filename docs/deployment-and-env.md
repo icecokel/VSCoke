@@ -36,6 +36,8 @@ Vercel 프로젝트는 monorepo 루트가 아니라 웹 앱 디렉터리를 루�
 - Install Command는 Vercel의 pnpm monorepo 감지를 우선 사용하고, 문제가 있을 때만 override한다.
 - Vercel Root Directory가 저장소 루트(`/`)로 남아 있으면 루트 `pnpm build`가 실행되어 API 빌드까지 포함될 수 있다.
 - 웹 배포용 GitHub Actions는 만들지 않는다. 웹은 Vercel Git integration이 담당한다.
+- 함수 리전은 `apps/web/vercel.json`에서 서울(`icn1`)로 고정한다. API와 주 사용자가 한국에 있어, 기본 리전(`iad1`)에서는 요청마다 렌더링하는 페이지가 태평양을 두 번 건넌다.
+- 홈·블로그·게임 화면은 빌드할 때 정적 HTML로 생성한다. 레이아웃이나 이 화면들이 요청 헤더·쿠키를 읽으면 전부 요청마다 렌더링으로 바뀌므로, `pnpm build`가 끝에서 `apps/web/scripts/check-static-routes.mjs`로 정적 생성 여부를 검사한다. 이력서·취미 화면은 API 데이터를 요청마다 읽는다.
 - Preview 배포도 같은 Vercel 프로젝트에서 처리한다. Preview가 API를 호출해야 하면 `NEXT_PUBLIC_API_URL`을 preview 환경에도 설정한다.
 - Vercel 환경 변수 변경은 기존 배포에 소급 적용되지 않는다. 값을 바꾼 뒤에는 새 deployment를 생성한다.
 - 웹 `package.json`의 `engines.node`로 Node.js `24.x`를 선택한다. 기존 배포는 재배포 전까지 바뀌지 않으며, 관리형 런타임의 실제 보안 패치 버전은 배포 후 확인한다.

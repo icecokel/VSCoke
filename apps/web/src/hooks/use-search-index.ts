@@ -1,12 +1,12 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
 import { getResumeKey, resumePath } from "@/features/resume/lib/resume-selection";
 import { useContext, useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { SearchPostsContext } from "@/contexts/app-provider";
 import type { SearchItem } from "@/types/search";
 import { useBeatJevAvailability } from "./use-beat-jev-availability";
+import { useCurrentLocation } from "./use-current-location";
 
 const isNonEmptyString = (value: unknown): value is string => {
   return typeof value === "string" && value.trim().length > 0;
@@ -74,7 +74,7 @@ const useRemoteSearchIndex = (url: string): RemoteSearchIndex => {
 };
 
 export const useStaticSearchIndex = (): SearchItem[] => {
-  const selection = useSearchParams().getAll("resume");
+  const selection = new URLSearchParams(useCurrentLocation().query).getAll("resume");
   const resumeKey = getResumeKey(selection.length > 1 ? selection : selection[0]);
   const posts = useContext(SearchPostsContext);
   const tBlog = useTranslations("blog");
@@ -248,7 +248,7 @@ export const useSearchIndex = (): SearchIndex => {
   const staticItems = useStaticSearchIndex();
   const isJevEnabled = useBeatJevAvailability();
   const locale = useLocale();
-  const selection = useSearchParams().getAll("resume");
+  const selection = new URLSearchParams(useCurrentLocation().query).getAll("resume");
   const resumeKey = getResumeKey(selection.length > 1 ? selection : selection[0]);
   const hobby = useRemoteSearchIndex(
     `/api/hobby-search-index?locale=${encodeURIComponent(locale)}`,

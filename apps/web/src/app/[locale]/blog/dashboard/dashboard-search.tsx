@@ -7,7 +7,7 @@ import BaseText from "@/components/base-ui/text";
 import { PostMeta } from "@/types/blog";
 import { useBoolean } from "@/hooks/use-boolean";
 import { useLocale, useTranslations } from "next-intl";
-import { useSearchParams } from "next/navigation";
+import { useCurrentLocation } from "@/hooks/use-current-location";
 import { CustomLink } from "@/components/custom-link";
 
 interface DashboardSearchProps {
@@ -16,8 +16,7 @@ interface DashboardSearchProps {
 
 export default function DashboardSearch({ posts }: DashboardSearchProps) {
   const t = useTranslations("blog");
-  const searchParams = useSearchParams();
-  const requestedCategory = searchParams.get("category");
+  const requestedCategory = new URLSearchParams(useCurrentLocation().query).get("category");
   const category = posts.some(post => post.category === requestedCategory)
     ? requestedCategory
     : null;

@@ -1,6 +1,9 @@
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { CurrentLocationSync } from "@/components/current-location-sync";
+import { RootDocument } from "@/components/root-document";
 import { Toaster } from "@/components/ui/sonner";
 import Menubar from "@/components/menubar/menubar";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
@@ -75,35 +78,40 @@ const LocaleLayout = async ({ children, params }: Props) => {
   const searchPosts = getAllPosts();
 
   return (
-    <NextIntlClientProvider messages={messages}>
-      <LoaderProvider>
-        <HistoryProvider>
-          <GameProvider>
-            <AppProvider explorer={explorer} searchPosts={searchPosts}>
-              <Loader />
-              <Toaster position="top-center" richColors />
-              <div className="flex flex-col h-screen overflow-hidden">
-                <Menubar />
-                {/* overflow-hidden은 문서 복원 시 프로그램 스크롤로 탭 줄까지 밀어낼 수 있다. */}
-                <div className="min-h-0 flex-1 overflow-clip">
-                  {/* 메뉴바 아래 남은 높이만 쓴다. 기본 min-h-svh는 뷰포트 전체를 차지해 게임 화면 하단이 잘렸다. */}
-                  <SidebarProvider defaultOpen={false} className="h-full min-h-0">
-                    <AppSidebar />
-                    <SidebarInset>
-                      <div className="flex flex-col h-full overflow-hidden">
-                        <div className="flex-1 overflow-auto bg-gray-900">
-                          <HistoryTabs>{children}</HistoryTabs>
+    <RootDocument locale={locale}>
+      <NextIntlClientProvider messages={messages}>
+        <Suspense fallback={null}>
+          <CurrentLocationSync />
+        </Suspense>
+        <LoaderProvider>
+          <HistoryProvider>
+            <GameProvider>
+              <AppProvider explorer={explorer} searchPosts={searchPosts}>
+                <Loader />
+                <Toaster position="top-center" richColors />
+                <div className="flex flex-col h-screen overflow-hidden">
+                  <Menubar />
+                  {/* overflow-hidden은 문서 복원 시 프로그램 스크롤로 탭 줄까지 밀어낼 수 있다. */}
+                  <div className="min-h-0 flex-1 overflow-clip">
+                    {/* 메뉴바 아래 남은 높이만 쓴다. 기본 min-h-svh는 뷰포트 전체를 차지해 게임 화면 하단이 잘렸다. */}
+                    <SidebarProvider defaultOpen={false} className="h-full min-h-0">
+                      <AppSidebar />
+                      <SidebarInset>
+                        <div className="flex flex-col h-full overflow-hidden">
+                          <div className="flex-1 overflow-auto bg-gray-900">
+                            <HistoryTabs>{children}</HistoryTabs>
+                          </div>
                         </div>
-                      </div>
-                    </SidebarInset>
-                  </SidebarProvider>
+                      </SidebarInset>
+                    </SidebarProvider>
+                  </div>
                 </div>
-              </div>
-            </AppProvider>
-          </GameProvider>
-        </HistoryProvider>
-      </LoaderProvider>
-    </NextIntlClientProvider>
+              </AppProvider>
+            </GameProvider>
+          </HistoryProvider>
+        </LoaderProvider>
+      </NextIntlClientProvider>
+    </RootDocument>
   );
 };
 

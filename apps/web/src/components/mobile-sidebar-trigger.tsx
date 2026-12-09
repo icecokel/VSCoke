@@ -30,7 +30,9 @@ export const MobileSidebarTrigger = () => {
           id="mobile-sidebar-trigger"
           onClick={() => setOpenMobile(true)}
           size="icon"
-          className="size-11"
+          variant="ghost"
+          // 상단 줄 안에 자리 잡은 버튼이라 떠 있는 버튼처럼 채우지 않고 줄의 아이콘으로 보이게 한다.
+          className="size-11 text-gray-300 hover:bg-gray-700 hover:text-white focus-visible:ring-2 focus-visible:ring-blue-300 active:bg-gray-700 dark:hover:bg-gray-700"
           data-testid="sidebar-trigger-mobile"
         >
           <PanelLeftIcon className="size-6" />

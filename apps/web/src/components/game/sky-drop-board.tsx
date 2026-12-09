@@ -12,18 +12,21 @@ interface SkyDropBoardProps {
   onSelect: (column: number) => void;
 }
 
-const blockStyle = (
-  column: number,
-  row: number,
-  block: SkyDropBlock,
-): CSSProperties & { "--idle-delay": string } => ({
+const blockStyle = (column: number, row: number, block: SkyDropBlock): CSSProperties => ({
   left: `calc(${column} * (100% + 8px) / 3)`,
   top: `${(row / 13) * 100}%`,
   backgroundColor: GameConstants.BLOCK_PALETTE[block.color],
-  "--idle-delay": `${(block.id % 13) * -410}ms`,
 });
 
 const surpriseDurationMs = 650;
+
+// 평소 표정은 한 번에 한 블록만, 이 간격마다 차례를 바꿔 한 번씩 짓는다. 모든 블록이 계속
+// 움직이면 산만하고, 블록 수의 세 배만큼 애니메이션이 프레임마다 스타일을 다시 계산한다.
+const glanceTurnMs = 5000;
+
+// 경과 시간만으로 차례를 정해 일시정지·복원 뒤에도 같은 블록이 이어서 표정을 짓는다.
+const glanceOrder = (blockId: number, turn: number): number =>
+  Math.imul((blockId + 1) ^ Math.imul(turn + 1, 0x9e3779b1), 0x85ebca6b) >>> 0;
 
 export const SkyDropBoard = ({ state, onSelect }: SkyDropBoardProps) => {
   const t = useTranslations("Game.skyDrop");
@@ -41,6 +44,14 @@ export const SkyDropBoard = ({ state, onSelect }: SkyDropBoardProps) => {
       held: true,
     });
   }
+  const glanceTurn = Math.floor(state.elapsedMs / glanceTurnMs);
+  const glancingBlock = blocks.reduce<(typeof blocks)[number] | undefined>(
+    (chosen, block) =>
+      !chosen || glanceOrder(block.id, glanceTurn) < glanceOrder(chosen.id, glanceTurn)
+        ? block
+        : chosen,
+    undefined,
+  );
 
   return (
     <div
@@ -87,6 +98,7 @@ export const SkyDropBoard = ({ state, onSelect }: SkyDropBoardProps) => {
                   ? "surprised"
                   : "idle"
               }
+              data-glancing={block.id === glancingBlock?.id}
               className={`${styles.tile} ${styles.block} ${block.held ? styles.held : ""}`}
               style={blockStyle(block.column, block.row, block)}
             >

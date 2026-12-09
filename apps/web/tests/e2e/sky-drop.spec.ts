@@ -128,15 +128,23 @@ test("새 줄과 맞닿은 블록이 놀라고 일시정지 후 표정이 돌아
   await start(page);
   const blocks = page.getByTestId("sky-drop-block");
   const surprised = blocks.and(page.locator('[data-expression="surprised"]'));
+  const glancing = blocks.and(page.locator('[data-glancing="true"]'));
+  // 평소 표정(눈·입) 애니메이션의 재생 상태. 블록 등장·놀람 애니메이션은 제외한다.
   const animationStates = () =>
     page.getByTestId("sky-drop-board").evaluate(board =>
       board
         .getAnimations({ subtree: true })
-        .filter(animation => animation.effect?.getTiming().iterations === Infinity)
+        .filter(
+          animation =>
+            animation instanceof CSSAnimation && /glance|smile|yawn/.test(animation.animationName),
+        )
         .map(animation => animation.playState),
     );
 
+  // 평소 표정은 한 번에 한 블록만 짓는다.
+  await expect(glancing).toHaveCount(1);
   await expect.poll(animationStates).toContain("running");
+  expect((await animationStates()).length).toBeLessThanOrEqual(3);
   await expect(surprised).toHaveCount(0);
   await page.clock.runFor(3100);
   await expect(surprised).toHaveCount(3);
@@ -150,6 +158,9 @@ test("새 줄과 맞닿은 블록이 놀라고 일시정지 후 표정이 돌아
   await page.keyboard.press("Escape");
   await page.clock.runFor(700);
   await expect(surprised).toHaveCount(0);
+  // 다음 차례(5초)로 넘어가면 다른 블록이 표정을 짓기 시작한다.
+  await page.clock.runFor(1500);
+  await expect(glancing).toHaveCount(1);
   await expect.poll(animationStates).toContain("running");
 });
 

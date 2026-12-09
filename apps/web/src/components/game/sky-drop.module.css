@@ -323,16 +323,22 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .tile[data-expression="idle"] .face::before,
-  .tile[data-expression="idle"] .face::after {
-    animation: glance var(--idle-duration, 5.8s) ease-in-out var(--idle-delay) infinite;
+  /* 차례가 온 블록 하나만 표정을 한 번 짓는다. 성격별 --idle-duration으로 빠르기가 다르다. */
+  .tile[data-expression="idle"][data-glancing="true"] .face::before,
+  .tile[data-expression="idle"][data-glancing="true"] .face::after {
+    animation: glance calc(0.7 * var(--idle-duration, 5.8s)) ease-in-out;
   }
 
-  .tile[data-expression="idle"] .mouth {
-    animation: smile var(--idle-duration, 5.8s) ease-in-out var(--idle-delay) infinite;
+  .tile[data-expression="idle"][data-glancing="true"] .mouth {
+    animation: smile calc(0.7 * var(--idle-duration, 5.8s)) ease-in-out;
   }
 
+  /* 졸린 얼굴은 입을 작게 다물고 있다가 차례가 오면 하품한다. */
   .tile[data-expression="idle"] .face[data-personality="sleepy"] .mouth {
+    scale: 1 0.55;
+  }
+
+  .tile[data-expression="idle"][data-glancing="true"] .face[data-personality="sleepy"] .mouth {
     animation-name: yawn;
   }
 
@@ -352,50 +358,48 @@
 
 @keyframes glance {
   0%,
-  27%,
-  32%,
-  73%,
+  7%,
+  63%,
   100% {
     transform: none;
   }
-  30% {
+  4% {
     transform: scaleY(0.16);
   }
-  45%,
-  64% {
+  25%,
+  51% {
     transform: translateX(var(--eye-sweep, 32%)) scaleY(0.8);
   }
-  83%,
-  93% {
+  77%,
+  90% {
     transform: translateX(calc(-0.8 * var(--eye-sweep, 32%)));
   }
 }
 
 @keyframes smile {
   0%,
-  32%,
-  73%,
+  7%,
+  63%,
   100% {
     scale: 1;
   }
-  45%,
-  64% {
+  25%,
+  51% {
     scale: 0.8 0.38;
   }
-  83%,
-  93% {
+  77%,
+  90% {
     scale: 1.25 var(--smile-height, 1.1);
   }
 }
 
 @keyframes yawn {
   0%,
-  73%,
   100% {
     scale: 1 0.55;
   }
-  34%,
-  56% {
+  47%,
+  77% {
     scale: 1.2 1.55;
   }
 }

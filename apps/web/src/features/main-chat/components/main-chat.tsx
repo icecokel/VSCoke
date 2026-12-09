@@ -21,7 +21,7 @@ import {
 } from "@/lib/chat-composer";
 import { readStoredChatRateLimit, storeChatRateLimit } from "@/lib/chat-rate-limit-storage";
 import { groupChatSources, getChatSourceLabel, getChatSourceLink } from "@/lib/chat-sources";
-import { renderChatAnswer } from "@/lib/chat-answer";
+import { ChatAnswer, preloadChatAnswer } from "@/components/chat/chat-answer";
 import { CustomLink } from "@/components/custom-link";
 import type { MainChatSource } from "../types";
 import { askMainChat, readMainChatRateLimitFromError } from "../lib/main-chat-service";
@@ -148,6 +148,7 @@ export const MainChat = () => {
     setQuestion("");
 
     try {
+      preloadChatAnswer();
       const result = await conversation.send(trimmedQuestion, askMainChat);
       void trackUsageEvent("chat_completed", "main_chat", {
         path,
@@ -273,7 +274,7 @@ export const MainChat = () => {
                   <article key={message.id} className="max-w-3xl border-l border-blue-300/60 pl-4">
                     <p className="text-xs font-medium text-blue-200">VSCOKE</p>
                     <div className="mt-2 space-y-3 text-sm leading-7 break-words text-gray-200 md:text-base">
-                      {renderChatAnswer(message.content)}
+                      <ChatAnswer content={message.content} />
                     </div>
                     <MainChatSources sources={message.sources} />
                   </article>

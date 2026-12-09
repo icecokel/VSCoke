@@ -1,6 +1,6 @@
 "use client";
 
-import { renderChatAnswer } from "@/lib/chat-answer";
+import { ChatAnswer, preloadChatAnswer } from "@/components/chat/chat-answer";
 import { ResumeConversationToolbar } from "./resume-conversation-toolbar";
 import {
   useResumeConversation,
@@ -559,6 +559,7 @@ export const ResumeQuestionChat = ({ initialChatId, resumeKey }: ResumeQuestionC
     });
 
     try {
+      preloadChatAnswer();
       const response = await conversation.send(trimmedQuestion, askResumeRag);
       setRateLimit(response.rateLimit);
       setMessages(prev => [
@@ -661,7 +662,7 @@ export const ResumeQuestionChat = ({ initialChatId, resumeKey }: ResumeQuestionC
                     </span>
                   </div>
                   <div className="space-y-3 px-3 py-3 text-sm leading-6 break-words">
-                    {renderChatAnswer(message.content)}
+                    <ChatAnswer content={message.content} />
                   </div>
                   <div className="px-3 pb-3">
                     <GroundingNotice grounded={message.grounded} />

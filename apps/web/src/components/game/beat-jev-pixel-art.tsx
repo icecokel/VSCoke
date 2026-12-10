@@ -4,28 +4,28 @@ import styles from "./beat-jev-game.module.css";
 export const PixelJev = ({ className = "" }: { className?: string }) => (
   <svg viewBox="0 0 24 28" className={className} shapeRendering="crispEdges" aria-hidden="true">
     <path
-      fill="#10160f"
+      fill="#05040f"
       d="M11 0h2v4h-2zM5 4h14v2h2v2h2v12h-2v2h-2v2H5v-2H3v-2H1V8h2V6h2zM4 24h6v4H2v-2h2zM14 24h6v2h2v2h-8z"
     />
-    <path fill="#c8f56a" d="M11 0h2v2h-2zM1 10h2v8H1zM21 10h2v8h-2zM7 24h3v2H7zM14 24h3v2h-3z" />
-    <path fill="#ecebd5" d="M5 6h14v2h2v12h-2v2H5v-2H3V8h2z" />
-    <path fill="#a7b39a" d="M5 20h14v2H5zM19 8h2v12h-2zM5 6h14v2H5z" />
-    <path fill="#253323" d="M5 10h14v8H5z" />
-    <g className={styles.eyes} fill="#c8f56a">
+    <path fill="#ff5d7a" d="M11 0h2v2h-2zM1 10h2v8H1zM21 10h2v8h-2zM7 24h3v2H7zM14 24h3v2h-3z" />
+    <path fill="#f6f1dc" d="M5 6h14v2h2v12h-2v2H5v-2H3V8h2z" />
+    <path fill="#a9a4d6" d="M5 20h14v2H5zM19 8h2v12h-2zM5 6h14v2H5z" />
+    <path fill="#1b1840" d="M5 10h14v8H5z" />
+    <g className={styles.eyes} fill="#ffd23f">
       <path d="M7 12h3v3H7zM14 12h3v3h-3z" />
     </g>
-    <path fill="#10160f" d="M9 19h6v1H9z" />
-    <path fill="#fffef0" d="M5 8h2v2H5zM17 8h2v2h-2z" />
+    <path fill="#05040f" d="M9 19h6v1H9z" />
+    <path fill="#ffffff" d="M5 8h2v2H5zM17 8h2v2h-2z" />
   </svg>
 );
 
 export const PixelPlayer = ({ className = "" }: { className?: string }) => (
   <svg viewBox="0 0 24 28" className={className} shapeRendering="crispEdges" aria-hidden="true">
-    <path fill="#10160f" d="M7 2h10v2h2v2h2v12h-2v4h2v6h-8v-4h-2v4H3v-6h2v-4H3V6h2V4h2z" />
-    <path fill="#c8f56a" d="M7 4h10v2h2v4H5V6h2zM5 18h14v4h-2v4h-4v-4h-2v4H7v-4H5z" />
-    <path fill="#ecebd5" d="M5 10h14v6h-2v2H7v-2H5z" />
-    <path fill="#10160f" d="M7 11h2v2H7zM15 11h2v2h-2zM10 15h4v1h-4z" />
-    <path fill="#7b9650" d="M5 8h14v2H5zM7 22h4v2H7zM13 22h4v2h-4z" />
+    <path fill="#05040f" d="M7 2h10v2h2v2h2v12h-2v4h2v6h-8v-4h-2v4H3v-6h2v-4H3V6h2V4h2z" />
+    <path fill="#45e0ff" d="M7 4h10v2h2v4H5V6h2zM5 18h14v4h-2v4h-4v-4h-2v4H7v-4H5z" />
+    <path fill="#f6f1dc" d="M5 10h14v6h-2v2H7v-2H5z" />
+    <path fill="#05040f" d="M7 11h2v2H7zM15 11h2v2h-2zM10 15h4v1h-4z" />
+    <path fill="#1f9fc4" d="M5 8h14v2H5zM7 22h4v2H7zM13 22h4v2h-4z" />
   </svg>
 );
 

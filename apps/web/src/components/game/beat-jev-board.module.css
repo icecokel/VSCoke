@@ -1,76 +1,85 @@
+/* 보드의 말·칸. 색은 beat-jev-game.module.css의 .arcade 변수를 쓴다. */
 .cell,
 .othelloCell {
-  border: 2px solid var(--border);
-  background: #293527;
+  border: 2px solid var(--arcade-line);
+  background: var(--arcade-tile);
   color: var(--arcade-paper);
   box-shadow:
-    inset 2px 2px 0 #38452e,
-    2px 2px 0 var(--arcade-ink);
+    inset 2px 2px 0 rgb(255 255 255 / 0.1),
+    inset -2px -2px 0 rgb(0 0 0 / 0.25);
 }
 
 .othelloCell {
   display: flex;
-  aspect-ratio: 1;
   min-width: 0;
+  aspect-ratio: 1;
   align-items: center;
   justify-content: center;
-  background: #2d3e26;
 }
 
 .othelloCell[data-legal] {
-  border-color: #829b56;
-  background: #3b4e2d;
+  border-color: var(--arcade-accent);
+  background: #3b3688;
 }
 
 .cell[data-blocked] {
-  background: #161d15;
-  color: #647356;
-  box-shadow: inset 2px 2px 0 #10160f;
+  border-color: #26234f;
+  background: var(--arcade-ink);
+  color: var(--arcade-line);
+  box-shadow: none;
 }
 
-.cell[data-ship],
+.cell[data-ship] {
+  border-color: var(--arcade-player);
+  background: color-mix(in srgb, var(--arcade-player) 24%, var(--arcade-tile));
+  color: var(--arcade-player);
+}
+
 .cell[data-result="safe"] {
-  background: #35482a;
-  color: var(--arcade-accent);
+  border-color: var(--arcade-safe);
+  background: color-mix(in srgb, var(--arcade-safe) 20%, var(--arcade-tile));
+  color: var(--arcade-safe);
 }
 
 .cell[data-result="bomb"] {
-  background: #4e2e23;
-  border-color: #de856b;
-  color: #ffb5a3;
+  border-color: var(--arcade-jev);
+  background: #4a1436;
+  color: var(--arcade-jev);
 }
 .playable {
   cursor: pointer;
 }
 .playable:hover {
   border-color: var(--arcade-accent);
-  background: #3b4e2d;
+  background: #3b3688;
 }
 .playable:focus-visible {
-  outline: 2px solid var(--arcade-accent);
-  outline-offset: 3px;
+  outline: 3px solid var(--arcade-accent);
+  outline-offset: 2px;
 }
 .emptyCell {
   width: 4px;
   height: 4px;
-  background: #61734c;
+  background: var(--arcade-line);
 }
 .legalDot {
-  width: 18%;
-  height: 18%;
+  width: 22%;
+  height: 22%;
   background: var(--arcade-accent);
 }
+/* 말: 나는 시안, 제브는 핑크. 포커스를 받지 않는 요소라 모서리를 잘라도 된다. */
 .piece {
   display: grid;
-  place-items: center;
   flex-shrink: 0;
-  font-size: 10px;
-  font-weight: 700;
+  place-items: center;
+  background: var(--arcade-jev);
   color: var(--arcade-ink);
-  background: var(--arcade-paper);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
   box-shadow:
-    inset -3px -3px 0 #a7b39a,
-    inset 3px 3px 0 #fffef0;
+    inset -3px -3px 0 #c23655,
+    inset 3px 3px 0 #ffa3b4;
   clip-path: polygon(
     25% 0,
     75% 0,
@@ -95,30 +104,82 @@
   );
 }
 .piece[data-owner="PLAYER"] {
-  background: var(--arcade-accent);
+  background: var(--arcade-player);
   box-shadow:
-    inset -3px -3px 0 #819f45,
-    inset 3px 3px 0 #e1ffa4;
+    inset -3px -3px 0 #1f9fc4,
+    inset 3px 3px 0 #b9f4ff;
+}
+.box {
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+.box[data-owner="PLAYER"] {
+  background: color-mix(in srgb, var(--arcade-player) 32%, transparent);
+  color: var(--arcade-player);
+}
+.box[data-owner="JEV"] {
+  background: color-mix(in srgb, var(--arcade-jev) 32%, transparent);
+  color: var(--arcade-jev);
+}
+.scorePanel {
+  padding: 12px 16px;
+  border: 3px solid var(--arcade-jev);
+  background: color-mix(in srgb, var(--arcade-jev) 14%, var(--arcade-panel));
+}
+.scorePanel[data-owner="PLAYER"] {
+  border-color: var(--arcade-player);
+  background: color-mix(in srgb, var(--arcade-player) 14%, var(--arcade-panel));
+}
+/* 사이트 테마에 없는 색이라 칩 색을 직접 정한다. */
+.codeChip {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  place-items: center;
+  border: 2px solid var(--arcade-ink);
+  background: var(--arcade-line);
+  color: var(--arcade-ink);
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: inset -2px -2px 0 rgb(0 0 0 / 0.25);
+}
+.codeChip[data-color="rose"] {
+  background: #ff6b8b;
+}
+.codeChip[data-color="amber"] {
+  background: #ffc531;
+}
+.codeChip[data-color="teal"] {
+  background: #3fd9c8;
+}
+.codeChip[data-color="violet"] {
+  background: #a98bff;
 }
 .yachtDie,
 .largeDie {
-  color: #253323;
-  border: 2px solid var(--arcade-ink);
+  border: 3px solid var(--arcade-ink);
   background: var(--arcade-paper);
+  color: var(--arcade-ink);
   box-shadow:
-    inset -4px -4px 0 #a7b39a,
-    3px 3px 0 var(--arcade-ink);
+    inset -4px -4px 0 #bdb8a2,
+    0 4px 0 var(--arcade-ink);
+}
+.yachtDie:focus-visible {
+  outline: 3px solid var(--arcade-accent);
+  outline-offset: 3px;
 }
 .yachtDie[data-held] {
   background: var(--arcade-accent);
   box-shadow:
-    inset -4px -4px 0 #819f45,
-    3px 3px 0 var(--arcade-ink);
+    inset -4px -4px 0 var(--arcade-accent-dark),
+    0 4px 0 var(--arcade-ink);
 }
 .dieMotion {
+  display: grid;
   width: 100%;
   height: 100%;
-  display: grid;
   place-items: center;
 }
 .blindCard {
@@ -126,26 +187,32 @@
   display: grid;
   aspect-ratio: 2 / 3;
   place-items: center;
-  border: 2px solid #65784b;
-  background: #2d3e26;
+  border: 3px solid var(--arcade-paper);
+  background: var(--arcade-tile);
   color: var(--arcade-accent);
   font-size: 24px;
-  box-shadow: 3px 3px 0 var(--arcade-ink);
+  box-shadow: 0 4px 0 var(--arcade-ink);
 }
 .blindCard::before {
-  content: "";
   position: absolute;
-  inset: 5px;
-  border: 1px dashed #65784b;
+  inset: 4px;
+  border: 2px dashed var(--arcade-line);
+  content: "";
   pointer-events: none;
 }
+.blindCard:disabled:not([data-selected]) {
+  border-color: var(--arcade-line);
+}
 .blindCard[data-selected] {
-  background: var(--arcade-accent);
-  border-color: var(--arcade-accent);
+  border-color: var(--arcade-ink);
+  background: var(--arcade-jev);
   color: var(--arcade-ink);
 }
+.blindCard[data-selected][data-owner="PLAYER"] {
+  background: var(--arcade-player);
+}
 .blindCard[data-selected]::before {
-  border-color: #819f45;
+  border-color: rgb(5 4 15 / 0.35);
 }
 
 .connectDrop {

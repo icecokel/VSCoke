@@ -435,540 +435,707 @@
     U+D77C-D77D, U+D781, U+D788-D789, U+D78C, U+D790, U+D798-D799, U+D79B, U+D79D;
 }
 
+/*
+ * 오락실 대전 게임 화면. 나는 시안, 제브는 핑크, 행동·강조는 노랑으로 구분한다.
+ * 글꼴은 12px 격자라 글자 크기는 12px의 배수(12·18·24·36·48…)만 쓴다.
+ */
 .arcade {
-  --arcade-accent: #c8f56a;
-  --arcade-ink: #10160f;
-  --arcade-paper: #ecebd5;
-  --arcade-muted: #a7b39a;
-  --background: #202a20;
+  --arcade-accent: #ffd23f;
+  --arcade-accent-light: #fff3b0;
+  --arcade-accent-dark: #c8962a;
+  --arcade-player: #45e0ff;
+  --arcade-jev: #ff5d7a;
+  --arcade-safe: #6ef0a0;
+  --arcade-ink: #05040f;
+  --arcade-paper: #f6f1dc;
+  --arcade-muted: #aaa5dc;
+  --arcade-bg: #100e26;
+  --arcade-screen: #0a091c;
+  --arcade-panel: #1c1946;
+  --arcade-tile: #2a2666;
+  --arcade-line: #4a45a0;
+  --background: var(--arcade-bg);
   --foreground: var(--arcade-paper);
-  --card: #293527;
-  --border: #45533b;
-  --muted: #263123;
+  --card: var(--arcade-panel);
+  --border: var(--arcade-line);
+  --muted: var(--arcade-tile);
   --muted-foreground: var(--arcade-muted);
   --primary: var(--arcade-accent);
   --primary-foreground: var(--arcade-ink);
-  --accent: #34452a;
+  --accent: var(--arcade-tile);
   --accent-foreground: var(--arcade-paper);
   --ring: var(--arcade-accent);
   min-height: 100%;
-  padding: 24px 36px 56px;
-  background-color: #1b241a;
-  background-image: radial-gradient(#38412c 0.8px, transparent 0.8px);
-  background-size: 12px 12px;
+  padding: 24px 32px 64px;
+  background-color: var(--arcade-bg);
+  background-image:
+    repeating-linear-gradient(to bottom, transparent 0 3px, rgb(0 0 0 / 0.2) 3px 4px),
+    radial-gradient(ellipse 90% 520px at 50% 0, #2c2575, transparent);
   color: var(--arcade-paper);
   font-family: "Jev Pixel", monospace;
-  font-size: 14px;
-  line-height: 1.65;
+  font-size: 12px;
+  line-height: 2;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   isolation: isolate;
 }
 
 .container {
-  max-width: 1100px;
+  max-width: 1040px;
   margin: 0 auto;
 }
+
 .header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding-bottom: 20px;
-  border-bottom: 2px solid var(--border);
+  padding-bottom: 16px;
+  border-bottom: 3px solid var(--arcade-line);
 }
 .brand {
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 12px;
-  letter-spacing: 2px;
-}
-.brandMark {
-  display: grid;
-  width: 28px;
-  height: 28px;
-  place-items: center;
-  color: var(--arcade-ink);
-  background: var(--arcade-accent);
-  font-size: 22px;
+  color: var(--arcade-accent);
   font-weight: 700;
+  letter-spacing: 3px;
 }
+/* 동전 */
+.brandMark {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  background: var(--arcade-accent);
+  box-shadow:
+    inset -4px -4px 0 var(--arcade-accent-dark),
+    inset 4px 4px 0 var(--arcade-accent-light);
+}
+.brandMark::after {
+  position: absolute;
+  inset: 8px 10px;
+  background: var(--arcade-ink);
+  content: "";
+}
+
 .arcade [data-slot="button"] {
+  min-height: 44px;
   border-radius: 0;
   font: inherit;
-  min-height: 42px;
-  transition:
-    background-color 120ms,
-    transform 120ms;
+  transition: background-color 120ms;
 }
 .arcade [data-slot="button"]:focus-visible {
-  outline: 2px solid var(--arcade-paper);
-  outline-offset: 4px;
-}
-.arcade [data-slot="button"]:active:not(:disabled) {
-  transform: translate(2px, 2px);
+  outline: 3px solid var(--arcade-accent);
+  outline-offset: 3px;
 }
 .arcade .back {
-  color: var(--arcade-muted);
   padding: 8px 0 8px 12px;
-  font-size: 12px;
+  color: var(--arcade-muted);
 }
+.arcade .back:hover {
+  background: transparent;
+  color: var(--arcade-paper);
+}
+
 .loading {
-  min-height: 360px;
   display: grid;
+  min-height: 360px;
   place-items: center;
   color: var(--arcade-accent);
 }
-.hero {
+
+/* 타이틀 화면 */
+.titleScreen {
   display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  align-items: center;
-  gap: 32px;
-  padding: 56px 20px 48px;
-}
-.heroCopy {
-  animation: arcade-enter 300ms steps(4, end) both;
+  justify-items: center;
+  padding: 44px 0 40px;
+  text-align: center;
 }
 .kicker {
   color: var(--arcade-accent);
-  font-size: 11px;
+  letter-spacing: 2px;
+}
+.logo {
+  margin-top: 8px;
+  color: var(--arcade-accent);
+  font-size: 96px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 4px;
+  text-shadow:
+    4px 4px 0 var(--arcade-jev),
+    8px 8px 0 var(--arcade-ink);
+  text-transform: uppercase;
+  word-break: keep-all;
+}
+.versusStage {
+  position: relative;
+  display: grid;
+  width: min(100%, 600px);
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  justify-items: center;
+  margin-top: 36px;
+  padding-bottom: 28px;
+}
+/* 무대 바닥 */
+.versusStage::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 28px;
+  border-top: 4px solid var(--arcade-paper);
+  background:
+    repeating-linear-gradient(90deg, var(--arcade-line) 0 4px, transparent 4px 40px),
+    linear-gradient(var(--arcade-tile), transparent);
+  content: "";
+}
+.fighter {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding-bottom: 12px;
+}
+.fighterSprite {
+  display: block;
+  width: 144px;
+  height: 168px;
+}
+.fighterName {
+  min-width: 72px;
+  padding: 0 12px;
+  background: var(--arcade-player);
+  color: var(--arcade-ink);
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+.fighter[data-side="jev"] .fighterName {
+  background: var(--arcade-jev);
+}
+.fighterTag {
+  padding: 0 10px;
+  border: 2px solid var(--arcade-jev);
+  color: var(--arcade-jev);
   letter-spacing: 1px;
 }
-.heroTitle {
-  max-width: 7.5ch;
-  margin: 20px 0 24px;
-  font-size: clamp(44px, 5vw, 72px);
-  line-height: 1.32;
-  letter-spacing: -2px;
-  font-weight: 700;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-  text-shadow: 4px 4px 0 var(--arcade-ink);
+.versusMark {
+  align-self: center;
+  padding: 0 8px;
+  color: var(--arcade-paper);
+  font-size: 48px;
+  line-height: 1;
+  text-shadow: 4px 4px 0 var(--arcade-jev);
+}
+.eyes {
+  transform-origin: center 13px;
 }
 .intro {
-  max-width: 390px;
+  max-width: 420px;
+  margin-top: 28px;
   color: var(--arcade-muted);
-  line-height: 1.9;
 }
-.arcade .start {
-  display: inline-flex;
-  margin-top: 32px;
-  min-width: 238px;
-  min-height: 58px;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 12px 22px;
-  border: 2px solid var(--arcade-ink);
+.arcade .start,
+.arcade .primaryButton {
+  border: 3px solid var(--arcade-ink);
   background: var(--arcade-accent);
   color: var(--arcade-ink);
   font-weight: 700;
   box-shadow:
-    4px 4px 0 var(--arcade-ink),
-    5px 5px 0 #596d3a;
+    inset -4px -4px 0 var(--arcade-accent-dark),
+    inset 4px 4px 0 var(--arcade-accent-light),
+    0 6px 0 var(--arcade-ink);
 }
 .arcade .start:hover,
 .arcade .primaryButton:hover {
-  background: #daff8c;
+  background: #ffe27a;
 }
-.startArrow {
-  font-size: 22px;
+.arcade .start:active:not(:disabled),
+.arcade .primaryButton:active:not(:disabled) {
+  box-shadow:
+    inset -4px -4px 0 var(--arcade-accent-dark),
+    inset 4px 4px 0 var(--arcade-accent-light),
+    0 2px 0 var(--arcade-ink);
+  translate: 0 4px;
 }
-.heroArt {
-  position: relative;
-  display: flex;
-  min-height: 370px;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  animation: arcade-enter 400ms steps(4, end) both;
-}
-.enemyLabel {
-  align-self: center;
-  padding: 4px 12px;
-  border: 1px solid #52623e;
-  color: var(--arcade-muted);
-  font-size: 10px;
-  letter-spacing: 2px;
-}
-.mascot {
-  position: relative;
-  z-index: 1;
-  margin: 30px 0 -8px;
-  animation: sprite-idle 3s steps(2, end) infinite;
-}
-.heroSprite {
-  display: block;
-  width: 192px;
-  height: 224px;
-  image-rendering: pixelated;
-}
-.eyes {
-  transform-origin: center 13px;
-  animation: sprite-blink 5s steps(1, end) infinite;
-}
-.platform {
-  width: 256px;
-  height: 24px;
-  background: #36482c;
-  border-top: 8px solid var(--arcade-accent);
-  box-shadow: 0 8px 0 #10160f;
-  clip-path: polygon(
-    8px 0,
-    calc(100% - 8px) 0,
-    calc(100% - 8px) 8px,
-    100% 8px,
-    100% 16px,
-    calc(100% - 16px) 16px,
-    calc(100% - 16px) 100%,
-    16px 100%,
-    16px 16px,
-    0 16px,
-    0 8px,
-    8px 8px
-  );
-}
-.enemyName {
-  margin-top: 22px;
+.arcade .start {
+  min-width: 288px;
+  min-height: 68px;
+  gap: 16px;
+  margin-top: 24px;
+  padding: 12px 32px;
   font-size: 24px;
-  font-weight: 700;
-  letter-spacing: 8px;
 }
-.sparkOne,
-.sparkTwo {
-  position: absolute;
-  color: #6b8550;
-  font-size: 32px;
-}
-.sparkOne {
-  left: 12%;
-  top: 32%;
-}
-.sparkTwo {
-  right: 6%;
-  top: 58%;
-  font-size: 20px;
-}
+
 .matchRecipe {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  border-top: 2px solid var(--border);
-  border-bottom: 2px solid var(--border);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
 }
 .matchRecipe > div {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 16px;
-  padding: 20px 12px;
-}
-.matchRecipe > div + div {
-  border-left: 2px solid var(--border);
+  gap: 12px;
+  padding: 14px 12px;
+  border: 3px solid var(--arcade-line);
+  background: var(--arcade-panel);
+  box-shadow: 4px 4px 0 var(--arcade-ink);
 }
 .matchRecipe strong {
   color: var(--arcade-accent);
-  font-size: 30px;
+  font-size: 36px;
   line-height: 1;
 }
-.matchRecipe span {
-  font-size: 12px;
+
+/* 창: 밝은 제목 줄과 본문 */
+.catalog,
+.history {
+  border: 3px solid var(--arcade-paper);
+  background: var(--arcade-panel);
+  box-shadow: 6px 6px 0 var(--arcade-ink);
 }
 .catalog {
-  padding: 32px 0 0;
+  margin-top: 28px;
 }
 .catalogHeader {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
-  align-items: center;
-  margin-bottom: 24px;
+  padding: 6px 16px;
+  background: var(--arcade-paper);
+  color: var(--arcade-ink);
 }
-.catalogHeader h2 {
-  font-size: 14px;
+.catalogHeader h2,
+.history h3 {
   font-weight: 700;
 }
 .catalogHeader p {
-  color: var(--arcade-muted);
-  font-size: 10px;
+  color: #4a4580;
 }
 .gamePool {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  column-gap: 20px;
-  row-gap: 20px;
+  gap: 12px;
+  padding: 16px;
 }
 .gamePool li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 11px;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 14px 6px 10px;
+  border: 2px solid var(--arcade-line);
+  background: var(--arcade-tile);
+  box-shadow: inset 2px 2px 0 rgb(255 255 255 / 0.08);
+  line-height: 1.5;
+  text-align: center;
 }
 .poolIcon {
+  width: 36px;
+  height: 36px;
   flex-shrink: 0;
-  width: 25px;
-  height: 25px;
   color: var(--arcade-accent);
 }
+
+/* 대결 화면 */
 .matchTitle {
-  margin: 20px 0;
+  margin: 20px 0 16px;
+  color: var(--arcade-accent);
   font-size: 24px;
   font-weight: 700;
+  letter-spacing: 2px;
+  text-shadow:
+    2px 2px 0 var(--arcade-jev),
+    4px 4px 0 var(--arcade-ink);
+  text-transform: uppercase;
 }
 .scoreHud {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 20px;
-  padding: 24px 30px;
-  background: var(--arcade-ink);
-  border: 2px solid var(--border);
-  box-shadow: 4px 4px 0 var(--arcade-ink);
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  border: 3px solid var(--arcade-paper);
+  background: var(--arcade-screen);
+  box-shadow: 6px 6px 0 var(--arcade-ink);
 }
 .contender {
+  --side: var(--arcade-player);
   display: flex;
+  min-width: 0;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
+  padding: 14px 18px;
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--side) 26%, transparent),
+    transparent 85%
+  );
+}
+.contender[data-side="jev"] {
+  --side: var(--arcade-jev);
+  flex-direction: row-reverse;
+  background: linear-gradient(
+    to left,
+    color-mix(in srgb, var(--side) 26%, transparent),
+    transparent 85%
+  );
+}
+.portrait,
+.speaker {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  border: 3px solid var(--side);
+  background: var(--arcade-panel);
+}
+.portrait {
+  width: 68px;
+  height: 68px;
 }
 .avatar {
-  flex-shrink: 0;
   width: 48px;
   height: 56px;
 }
 .playerName {
   display: block;
-  font-size: 13px;
-}
-.playerScore {
-  margin-left: auto;
-  color: var(--arcade-accent);
-  font-size: 44px;
-  line-height: 1;
-  animation: score-pop 220ms steps(3, end);
-}
-.opponent {
-  flex-direction: row-reverse;
-}
-.opponent .playerScore {
-  margin-left: 0;
-  margin-right: auto;
-  color: var(--arcade-paper);
+  color: var(--side);
+  font-weight: 700;
+  letter-spacing: 2px;
 }
 .opponent .playerName {
   text-align: right;
 }
 .winMarks {
   display: flex;
-  gap: 5px;
-  margin-top: 10px;
+  gap: 6px;
+  margin-top: 6px;
 }
+.opponent .winMarks {
+  justify-content: flex-end;
+}
+/* 승리 램프 */
 .winMarks i {
-  width: 12px;
-  height: 8px;
-  background: #35412c;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--arcade-line);
+  background: var(--arcade-panel);
 }
 .winMarks i[data-earned] {
+  border-color: var(--arcade-paper);
   background: var(--arcade-accent);
 }
-.opponent .winMarks i[data-earned] {
-  background: var(--arcade-paper);
+.playerScore {
+  margin-left: auto;
+  color: var(--side);
+  font-size: 48px;
+  line-height: 1;
+  text-shadow: 3px 3px 0 var(--arcade-ink);
+}
+.opponent .playerScore {
+  margin-right: auto;
+  margin-left: 0;
 }
 .versus {
+  display: grid;
+  place-content: center;
   padding: 0 20px;
+  background: var(--arcade-paper);
+  color: var(--arcade-ink);
   text-align: center;
 }
 .versus span {
   display: block;
-  color: var(--arcade-muted);
-  font-size: 10px;
+  line-height: 1.5;
 }
 .versus b {
-  color: #60714b;
   font-size: 24px;
+  line-height: 1.25;
 }
+
 .rounds {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
   margin-top: 22px;
-  gap: 8px;
 }
 .rounds li {
   display: flex;
+  min-height: 52px;
   align-items: center;
-  gap: 8px;
-  min-height: 54px;
-  padding: 10px 14px;
-  border-bottom: 2px solid var(--border);
+  gap: 10px;
+  padding: 6px 12px;
+  border: 3px solid var(--arcade-line);
+  background: var(--arcade-panel);
   color: var(--arcade-muted);
-  font-size: 12px;
 }
 .rounds li[data-active] {
-  background: #2d3b23;
-  color: var(--arcade-accent);
   border-color: var(--arcade-accent);
+  background: var(--arcade-tile);
+  color: var(--arcade-accent);
+  box-shadow: 4px 4px 0 var(--arcade-ink);
 }
 .roundIndex {
-  font-size: 10px;
-  opacity: 0.65;
+  padding: 0 6px;
+  background: var(--arcade-line);
+  color: var(--arcade-paper);
+  line-height: 1.5;
+}
+.rounds li[data-active] .roundIndex {
+  background: var(--arcade-accent);
+  color: var(--arcade-ink);
 }
 .roundIcon,
 .roundUnknown {
   width: 24px;
   height: 24px;
   flex-shrink: 0;
+  font-size: 24px;
+  line-height: 1;
   text-align: center;
-  font-size: 20px;
 }
+
 .workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 224px;
-  gap: 32px;
-  padding-top: 32px;
-  animation: arcade-enter 240ms steps(4, end) both;
+  grid-template-areas:
+    "game status"
+    "game aside";
+  grid-template-columns: minmax(0, 1fr) 288px;
+  grid-template-rows: auto 1fr;
+  gap: 20px 28px;
+  padding-top: 28px;
+}
+.statusPanel {
+  display: grid;
+  min-width: 0;
+  grid-area: status;
+  align-content: start;
+  gap: 18px;
 }
 .gameSection {
   min-width: 0;
+  grid-area: game;
 }
+.aside {
+  display: grid;
+  min-width: 0;
+  grid-area: aside;
+  align-content: start;
+  justify-items: start;
+  gap: 12px;
+}
+
+/* 대화창: 말하는 쪽 얼굴과 상태 */
+.status {
+  --side: var(--arcade-player);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border: 3px solid var(--arcade-paper);
+  background: var(--arcade-panel);
+  box-shadow: 6px 6px 0 var(--arcade-ink);
+}
+.status[data-speaker="jev"] {
+  --side: var(--arcade-jev);
+}
+.speaker {
+  width: 60px;
+  height: 60px;
+  background: var(--arcade-screen);
+}
+.speakerSprite {
+  width: 36px;
+  height: 42px;
+}
+.status .kicker {
+  color: var(--side);
+  line-height: 1.5;
+}
+.statusText {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.status[data-result="PLAYER"] .statusText {
+  color: var(--arcade-accent);
+}
+.status[data-result="JEV"] .statusText {
+  color: var(--arcade-jev);
+}
+.busy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  color: var(--arcade-muted);
+}
+.arcade .primaryButton {
+  width: 100%;
+  min-height: 56px;
+  gap: 12px;
+  font-size: 18px;
+}
+
 .gameHeading {
   display: flex;
   align-items: center;
   gap: 14px;
 }
 .currentIcon {
-  width: 40px;
-  height: 40px;
-  color: var(--arcade-accent);
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  padding: 6px;
+  background: var(--arcade-accent);
+  color: var(--arcade-ink);
+}
+.gameHeading .kicker {
+  line-height: 1.5;
 }
 .gameHeading h2 {
-  margin-top: 4px;
   font-size: 24px;
   font-weight: 700;
-  line-height: 1.4;
+  line-height: 1.5;
 }
 .gameRules {
-  margin: 16px 0 20px;
+  margin: 14px 0 18px;
+  padding-left: 14px;
+  border-left: 4px solid var(--arcade-line);
   color: var(--arcade-muted);
-  font-size: 12px;
-  line-height: 1.9;
 }
+/* 모니터 */
 .boardStage {
   position: relative;
-  border: 2px solid #536044;
-  border-top: 6px solid #536044;
-  padding: 26px;
-  background: #202a20;
-  box-shadow: 4px 4px 0 var(--arcade-ink);
+  padding: 36px 24px 28px;
+  border: 3px solid var(--arcade-paper);
+  background: var(--arcade-screen);
+  box-shadow: 6px 6px 0 var(--arcade-ink);
 }
 .boardStage::before {
-  content: "";
   position: absolute;
-  left: 10px;
-  top: -4px;
+  top: 12px;
+  left: 14px;
   width: 6px;
-  height: 2px;
-  background: var(--arcade-accent);
+  height: 6px;
+  background: var(--arcade-jev);
   box-shadow:
-    10px 0 var(--arcade-accent),
-    20px 0 var(--arcade-accent);
+    12px 0 var(--arcade-accent),
+    24px 0 var(--arcade-player);
+  content: "";
 }
 .boardStage [data-slot="button"] {
-  border: 2px solid var(--border);
-  box-shadow: 2px 2px 0 var(--arcade-ink);
-  white-space: normal;
   height: auto;
+  border: 3px solid var(--arcade-ink);
+  box-shadow: 0 4px 0 var(--arcade-ink);
+  white-space: normal;
 }
-.boardStage [data-variant="default"] {
-  border-color: var(--arcade-accent);
+.boardStage [data-slot="button"]:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--arcade-ink);
+  translate: 0 3px;
 }
-.aside {
-  padding-left: 24px;
-  border-left: 2px solid var(--border);
-  min-width: 0;
-}
-.aside > * + * {
-  margin-top: 24px;
-}
-.statusText {
-  margin-top: 10px;
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1.6;
-  animation: arcade-enter 180ms steps(3, end);
-}
-.status[data-result="PLAYER"] .statusText {
-  color: var(--arcade-accent);
-}
-.status[data-result="JEV"] .statusText {
-  color: #f4b099;
-}
-.busy {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--arcade-muted);
-  margin-top: 12px;
-  font-size: 11px;
-}
-.arcade .primaryButton {
-  width: 100%;
-  min-height: 48px;
-  color: var(--arcade-ink);
+.boardStage [data-slot="button"][data-variant="default"] {
   background: var(--arcade-accent);
-  border: 2px solid var(--arcade-ink);
-  box-shadow: 3px 3px 0 var(--arcade-ink);
+  color: var(--arcade-ink);
   font-weight: 700;
 }
-.rules {
-  color: var(--arcade-muted);
-  font-size: 12px;
+.boardStage [data-slot="button"][data-variant="default"]:hover {
+  background: #ffe27a;
 }
-.rules summary {
-  cursor: pointer;
+.boardStage [data-slot="button"][data-variant="outline"] {
+  background: var(--arcade-tile);
   color: var(--arcade-paper);
-  padding-bottom: 10px;
-  border-bottom: 1px dashed var(--border);
 }
-.rules p {
-  margin-top: 12px;
+.boardStage [data-slot="button"][data-variant="outline"]:hover {
+  background: var(--arcade-line);
 }
+.boardStage [data-slot="button"]:disabled {
+  opacity: 0.45;
+}
+
 .history h3 {
-  font-size: 12px;
-  margin-bottom: 12px;
+  padding: 2px 12px;
+  background: var(--arcade-paper);
+  color: var(--arcade-ink);
+}
+.history {
+  width: 100%;
 }
 .history li {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  border-top: 1px solid var(--border);
-  padding: 10px 0;
-  color: var(--arcade-muted);
-  font-size: 11px;
+  padding: 6px 12px;
 }
-.history [data-won] {
+.history li + li {
+  border-top: 2px solid var(--arcade-line);
+}
+.history [data-result="PLAYER"] {
   color: var(--arcade-accent);
+}
+.history [data-result="JEV"] {
+  color: var(--arcade-jev);
+}
+.history [data-result="DRAW"] {
+  color: var(--arcade-muted);
 }
 .arcade .refresh {
   padding: 8px 0;
   color: var(--arcade-muted);
-  font-size: 11px;
+}
+.arcade .refresh:hover {
+  background: transparent;
+  color: var(--arcade-paper);
 }
 .error {
-  margin-top: 24px;
-  color: #ffb5a3;
-  font-size: 12px;
+  padding: 12px 14px;
+  border: 3px solid var(--arcade-jev);
+  background: #3a1230;
+  color: #ffd0d8;
   overflow-wrap: anywhere;
 }
-.error [data-slot="button"] {
-  margin-top: 12px;
-  color: var(--arcade-paper);
+.titleScreen .error {
+  max-width: 420px;
+  margin-top: 24px;
+}
+.arcade .error [data-slot="button"] {
+  margin-top: 10px;
+  border: 3px solid var(--arcade-ink);
+  background: var(--arcade-paper);
+  color: var(--arcade-ink);
 }
 .dieFace {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(3, 1fr);
   width: 65%;
   height: 65%;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
   gap: 12%;
 }
 .dieFace i[data-pip] {
   background: currentColor;
+}
+
+/* 움직임은 동작 줄이기를 켜지 않은 사용자에게만, 5초 안에 끝나게 한다. */
+@media (prefers-reduced-motion: no-preference) {
+  .titleScreen,
+  .workspace {
+    animation: arcade-enter 240ms steps(4, end) both;
+  }
+  .fighter[data-side="jev"] .fighterSprite {
+    animation: sprite-idle 1.2s steps(2, end) 4;
+  }
+  .eyes {
+    animation: sprite-blink 2.4s steps(1, end) 2;
+  }
+  .start > span:first-child {
+    animation: arcade-blink 0.8s steps(1, end) 5;
+  }
+  .playerScore {
+    animation: score-pop 220ms steps(3, end);
+  }
+  .statusText {
+    animation: arcade-enter 180ms steps(3, end);
+  }
 }
 
 @keyframes arcade-enter {
@@ -987,7 +1154,7 @@
     transform: translateY(0);
   }
   50% {
-    transform: translateY(-8px);
+    transform: translateY(-6px);
   }
 }
 @keyframes sprite-blink {
@@ -1002,6 +1169,15 @@
     transform: scaleY(0.15);
   }
 }
+@keyframes arcade-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
 @keyframes score-pop {
   from {
     transform: translateY(-4px);
@@ -1013,292 +1189,215 @@
 
 @media (max-width: 900px) {
   .arcade {
-    padding: 20px 24px 48px;
+    padding: 20px 24px 56px;
   }
-  .hero {
-    padding: 40px 0;
-    gap: 12px;
-  }
-  .heroTitle {
-    font-size: 56px;
-  }
-  .heroSprite {
-    width: 144px;
-    height: 168px;
-  }
-  .platform {
-    width: 208px;
-  }
-  .heroArt {
-    min-height: 300px;
+  .logo {
+    font-size: 72px;
   }
   .gamePool {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    padding: 12px;
   }
   .workspace {
-    grid-template-columns: minmax(0, 1fr) 180px;
-    gap: 24px;
-  }
-  .aside {
-    padding-left: 20px;
+    grid-template-columns: minmax(0, 1fr) 240px;
+    gap: 20px;
   }
   .boardStage {
-    padding: 20px;
+    padding: 36px 16px 24px;
+  }
+}
+
+@media (max-width: 720px) {
+  .workspace {
+    grid-template-areas:
+      "status"
+      "game"
+      "aside";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
   }
 }
 
 @media (max-width: 600px) {
   .arcade {
-    padding: 16px 16px 60px;
+    padding: 16px 16px 64px;
   }
   .header {
     gap: 8px;
-    padding-bottom: 14px;
+    padding-bottom: 12px;
   }
   .brand {
     gap: 8px;
-    letter-spacing: 1px;
-    font-size: 10px;
+    letter-spacing: 2px;
   }
-  .brandMark {
-    width: 22px;
-    height: 22px;
-    font-size: 18px;
-  }
-  .arcade .back {
-    gap: 6px;
-    font-size: 10px;
-  }
-  .hero {
-    grid-template-columns: 1fr;
-    gap: 0;
+  .titleScreen {
     padding: 28px 0 32px;
-    position: relative;
   }
-  .heroCopy {
-    z-index: 1;
+  .logo {
+    font-size: 48px;
+    letter-spacing: 2px;
+    text-shadow:
+      3px 3px 0 var(--arcade-jev),
+      6px 6px 0 var(--arcade-ink);
   }
-  .heroTitle {
-    font-size: 46px;
-    margin: 16px 0;
+  .versusStage {
+    margin-top: 28px;
+    padding-bottom: 24px;
   }
-  .kicker {
-    font-size: 10px;
+  .versusStage::after {
+    height: 24px;
   }
-  .intro {
-    max-width: 100%;
-    font-size: 12px;
-    margin-top: 20px;
-  }
-  .heroArt {
-    position: absolute;
-    top: 66px;
-    right: 0;
-    min-height: 0;
-    width: 120px;
-  }
-  .heroSprite {
+  .fighterSprite {
     width: 96px;
     height: 112px;
   }
-  .enemyLabel {
-    display: none;
+  .versusMark {
+    font-size: 36px;
   }
-  .mascot {
-    margin: 0 0 -4px;
-  }
-  .platform {
-    width: 120px;
-    height: 16px;
-    border-top-width: 4px;
-  }
-  .enemyName {
-    display: none;
-  }
-  .sparkOne,
-  .sparkTwo {
-    display: none;
+  .intro {
+    margin-top: 24px;
   }
   .arcade .start {
-    margin-top: 24px;
     width: 100%;
-    min-height: 52px;
+    min-width: 0;
+    min-height: 64px;
+  }
+  .matchRecipe {
+    gap: 8px;
   }
   .matchRecipe > div {
     flex-direction: column;
-    gap: 8px;
-    padding: 18px 4px;
+    gap: 6px;
+    padding: 12px 4px;
+    line-height: 1.5;
+    text-align: center;
   }
   .matchRecipe strong {
     font-size: 24px;
   }
-  .matchRecipe span {
-    font-size: 10px;
-  }
   .catalogHeader {
-    align-items: start;
     flex-direction: column;
-    gap: 8px;
-  }
-  .catalogHeader p {
-    font-size: 10px;
+    align-items: start;
+    gap: 0;
   }
   .gamePool {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px 12px;
   }
   .gamePool li {
-    font-size: 10px;
+    display: flex;
+    align-items: center;
+    justify-items: start;
+    gap: 10px;
+    padding: 8px 10px;
+    text-align: left;
+  }
+  .poolIcon {
+    width: 24px;
+    height: 24px;
   }
   .matchTitle {
-    font-size: 22px;
-  }
-  .scoreHud {
-    padding: 16px 12px;
-    gap: 8px;
+    margin: 16px 0 12px;
   }
   .contender {
-    gap: 8px;
     flex-wrap: wrap;
+    gap: 6px 10px;
+    padding: 10px;
+  }
+  .portrait {
+    width: 44px;
+    height: 44px;
   }
   .avatar {
-    width: 30px;
-    height: 35px;
-  }
-  .playerName {
-    font-size: 10px;
+    width: 24px;
+    height: 28px;
   }
   .playerScore {
-    font-size: 28px;
+    font-size: 36px;
   }
   .versus {
-    padding: 0;
-  }
-  .versus span {
-    font-size: 8px;
-  }
-  .versus b {
-    font-size: 18px;
-  }
-  .winMarks {
-    margin-top: 6px;
-    gap: 3px;
+    padding: 0 8px;
   }
   .winMarks i {
-    width: 8px;
-    height: 6px;
+    width: 12px;
+    height: 12px;
   }
   .rounds {
+    gap: 8px;
     margin-top: 18px;
-    gap: 6px;
   }
   .rounds li {
-    padding: 8px 4px;
-    justify-content: center;
     flex-wrap: wrap;
-    column-gap: 4px;
-    font-size: 10px;
+    justify-content: center;
+    gap: 4px 6px;
+    padding: 6px 4px;
+    line-height: 1.5;
   }
   .rounds li > span:last-child {
     flex-basis: 100%;
     text-align: center;
   }
-  .roundIcon,
-  .roundUnknown {
-    width: 20px;
-    height: 20px;
-  }
   .workspace {
-    grid-template-columns: 1fr;
-    gap: 24px;
-    padding-top: 24px;
-  }
-  .gameHeading h2 {
-    font-size: 22px;
+    padding-top: 22px;
   }
   .boardStage {
-    padding: 18px 12px;
+    padding: 32px 10px 20px;
   }
-  .aside {
-    padding: 20px 0 0;
-    border-left: 0;
-    border-top: 2px solid var(--border);
-  }
-  .statusText {
-    font-size: 18px;
+  .boardStage::before {
+    top: 10px;
+    left: 10px;
   }
 }
 
 @media (max-width: 359px) {
-  .heroTitle {
-    font-size: 38px;
+  .logo {
+    font-size: 36px;
   }
-  .heroArt {
-    width: 100px;
-  }
-  .heroSprite {
-    width: 80px;
-    height: 94px;
-  }
-  .platform {
-    width: 96px;
-  }
-  .playerScore {
-    flex-basis: 100%;
-    margin-top: 4px;
+  .fighterSprite {
+    width: 72px;
+    height: 84px;
   }
   .contender .playerScore {
+    flex-basis: 100%;
+    margin: 0;
     text-align: center;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .heroCopy,
-  .heroArt,
-  .mascot,
-  .eyes,
-  .workspace,
-  .playerScore,
-  .statusText {
-    animation: none;
-  }
-  .arcade [data-slot="button"] {
-    transition: none;
-  }
-}
-
+/* 게임 센터 목록의 카드 */
 .gameCard {
-  display: flex;
   position: relative;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 16px;
+  display: flex;
   width: 100%;
   min-height: 256px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
   padding: 20px;
-  border: 2px solid #829b56;
-  background: #202a20;
-  color: #ecebd5;
+  border: 3px solid #f6f1dc;
+  background-color: #1c1946;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 3px,
+    rgb(0 0 0 / 0.2) 3px 4px
+  );
+  color: #f6f1dc;
   font-family: "Jev Pixel", monospace;
-  box-shadow:
-    inset 4px 4px 0 #293527,
-    4px 4px 0 #10160f;
+  box-shadow: 6px 6px 0 #05040f;
   cursor: pointer;
   text-align: center;
-  transition:
-    transform 120ms steps(2, end),
-    background-color 120ms;
+  transition: background-color 120ms;
 }
 .gameCard:hover {
-  background: #293527;
-  transform: translate(-2px, -2px);
+  background-color: #2a2666;
 }
 .gameCard:active {
-  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 #05040f;
+  translate: 4px 4px;
 }
 .gameCard:focus-visible {
-  outline: 2px solid #c8f56a;
+  outline: 3px solid #ffd23f;
   outline-offset: 4px;
 }
 .cardSprite {
@@ -1307,23 +1406,29 @@
   flex-shrink: 0;
 }
 .cardTitle {
-  font-size: 22px;
-  font-weight: 700;
-  color: #c8f56a;
   margin-bottom: 8px;
+  color: #ffd23f;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-shadow:
+    2px 2px 0 #ff5d7a,
+    4px 4px 0 #05040f;
+  text-transform: uppercase;
 }
 .cardDescription {
   max-width: 260px;
-  font-size: 11px;
-  line-height: 1.9;
-  color: #a7b39a;
+  color: #aaa5dc;
+  font-size: 12px;
+  line-height: 2;
+  word-break: keep-all;
 }
 @media (max-width: 899px) {
   .gameCard {
+    min-height: 96px;
     flex-direction: row;
     justify-content: start;
     gap: 16px;
-    min-height: 96px;
     padding: 12px 16px;
     text-align: left;
   }
@@ -1332,15 +1437,11 @@
     height: 42px;
   }
   .cardTitle {
+    margin-bottom: 2px;
     font-size: 18px;
-    margin-bottom: 4px;
+    text-shadow: 2px 2px 0 #ff5d7a;
   }
   .cardDescription {
-    font-size: 10px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .gameCard {
-    transition: none;
+    line-height: 1.75;
   }
 }

@@ -208,7 +208,8 @@ const DotsAndBoxesBoard = ({ game, onAction, isBusy }: BoardProps) => {
             return (
               <span
                 key={`${index}-${owner ?? "empty"}`}
-                className={`grid place-items-center rounded-none text-xs font-bold ${owner ? styles.boxClaim : ""} ${owner === "PLAYER" ? "bg-[var(--arcade-accent)]/25 text-[var(--arcade-accent)]" : owner === "JEV" ? "bg-gray-500/40" : ""}`}
+                className={`${styles.box} ${owner ? styles.boxClaim : ""}`}
+                data-owner={owner ?? undefined}
                 aria-label={owner ? t(owner === "PLAYER" ? "yourBox" : "jevBox") : undefined}
               >
                 {owner === "PLAYER" ? "P" : owner === "JEV" ? "J" : ""}
@@ -273,7 +274,7 @@ const IsolationBoard = ({ game, onAction, isBusy }: BoardProps) => {
           <button
             key={cell}
             type="button"
-            className={`${cellClass} ${isBlocked ? "bg-muted/40 text-muted-foreground" : ""} ${playable ? playableClass : ""}`}
+            className={`${cellClass} ${playable ? playableClass : ""}`}
             data-blocked={isBlocked || undefined}
             disabled={!playable}
             onClick={() => onAction(action)}
@@ -393,7 +394,7 @@ const BattleshipBoard = ({ game, onAction, isBusy }: BoardProps) => {
               return (
                 <div
                   key={cell}
-                  className={`${cellClass} ${hasShip ? "bg-[var(--arcade-accent)]/10" : ""}`}
+                  className={cellClass}
                   data-ship={hasShip || undefined}
                   role="img"
                   aria-label={t("seaCell", {
@@ -462,7 +463,8 @@ const CodebreakerBoard = ({ game, onAction, isBusy }: BoardProps) => {
               {guess.code.split("").map((digit: string, position: number) => (
                 <span
                   key={position}
-                  className={`grid size-6 place-items-center rounded-none text-xs font-bold text-gray-900 ${["bg-rose-400", "bg-amber-400", "bg-teal-400", "bg-violet-400"][Number(digit)] ?? "bg-muted"}`}
+                  className={styles.codeChip}
+                  data-color={codeColors[Number(digit)]}
                   role="img"
                   aria-label={t(`colors.${codeColors[Number(digit)] ?? "rose"}`)}
                   title={t(`colors.${codeColors[Number(digit)] ?? "rose"}`)}
@@ -478,7 +480,14 @@ const CodebreakerBoard = ({ game, onAction, isBusy }: BoardProps) => {
       <div className="flex items-end justify-center gap-2">
         {Array.from({ length: 3 }, (_, position) => (
           <label key={position} className="min-w-0 flex-1 text-xs text-muted-foreground">
-            {t("colorPosition", { number: position + 1 })}
+            <span className="flex items-center gap-1.5">
+              <span
+                className={styles.codeChip}
+                data-color={codeColors[Number(code[position])]}
+                aria-hidden="true"
+              />
+              {t("colorPosition", { number: position + 1 })}
+            </span>
             <select
               value={code[position]}
               disabled={isBusy || game.legalActions.length === 0}
@@ -675,11 +684,11 @@ const DiceStopBoard = ({ game, onAction, isBusy }: BoardProps) => {
   return (
     <div className="mx-auto w-full max-w-sm space-y-5 text-center" data-testid="beat-jev-dice-stop">
       <div className="grid grid-cols-2 gap-3">
-        <div className="rounded-none border border-[var(--arcade-accent)]/30 bg-[var(--arcade-accent)]/5 p-4">
+        <div className={styles.scorePanel} data-owner="PLAYER">
           <span className="block text-sm text-muted-foreground">{t("you")}</span>
           <strong className="text-3xl tabular-nums">{playerTotal}</strong>
         </div>
-        <div className="rounded-none border border-border bg-card p-4">
+        <div className={styles.scorePanel} data-owner="JEV">
           <span className="block text-sm text-muted-foreground">{t("jev")}</span>
           <strong className="text-3xl tabular-nums">{jevTotal}</strong>
         </div>
@@ -750,7 +759,7 @@ const BombBoard = ({ game, onAction, isBusy }: BoardProps) => {
             type="button"
             disabled={!playable}
             onClick={() => onAction(action)}
-            className={`${cellClass} ${isBomb ? "border-red-400 bg-red-400/15 text-red-400" : isOpened ? "bg-[var(--arcade-accent)]/10 text-[var(--arcade-accent)]" : ""} ${playable ? playableClass : ""}`}
+            className={`${cellClass} ${playable ? playableClass : ""}`}
             data-result={isBomb ? "bomb" : isOpened ? "safe" : undefined}
             aria-label={t("seaCell", {
               row: Math.floor(cell / 4) + 1,
@@ -793,6 +802,7 @@ const BlindCardBoard = ({ game, onAction, isBusy }: BoardProps) => {
               onClick={() => onAction(action)}
               className={`${styles.blindCard} ${playable ? playableClass : ""}`}
               data-selected={isChosen || undefined}
+              data-owner={isChosen ? (chosen.PLAYER === position ? "PLAYER" : "JEV") : undefined}
               aria-label={t("cardPosition", {
                 number: position + 1,
                 state:

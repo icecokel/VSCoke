@@ -189,6 +189,20 @@ export const BeatJevGame = () => {
   const game = match?.game;
   const isBusy = busy !== null || error !== null || match?.status !== "PLAYING";
   const isComplete = match?.status === "COMPLETE";
+  const isJevTurn = busy === "jev" || game?.turn === "JEV";
+  // 상태 창에서 말하는 쪽. 끝난 판은 이긴 쪽, 진행 중에는 차례인 쪽이다.
+  const speaker =
+    isComplete && match
+      ? match.playerWins > match.jevWins
+        ? "player"
+        : "jev"
+      : match?.status === "ROUND_END"
+        ? game?.result === "JEV"
+          ? "jev"
+          : "player"
+        : isJevTurn
+          ? "jev"
+          : "player";
 
   return (
     <main
@@ -199,9 +213,7 @@ export const BeatJevGame = () => {
       <div className={styles.container}>
         <header className={styles.header}>
           <div className={styles.brand}>
-            <span className={styles.brandMark} aria-hidden="true">
-              +
-            </span>
+            <span className={styles.brandMark} aria-hidden="true" />
             <span>{t("eyebrow")}</span>
           </div>
           <Button
@@ -224,57 +236,51 @@ export const BeatJevGame = () => {
           </div>
         ) : !match ? (
           <>
-            <section className={styles.hero}>
-              <div className={styles.heroCopy}>
-                <p className={styles.kicker}>
-                  <span aria-hidden="true">▶</span> {t("challengeTitle")}
-                </p>
-                <h1 className={styles.heroTitle}>{t("title")}</h1>
-                <p className={styles.intro}>{t("intro")}</p>
-                <Button
-                  type="button"
-                  size="lg"
-                  className={styles.start}
-                  onClick={start}
-                  disabled={busy !== null}
-                >
-                  {busy === "start" ? (
-                    <Loader2
-                      className="animate-spin motion-reduce:animate-none"
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <span aria-hidden="true">▶</span>
-                  )}
-                  {t("startMatch")}
-                  <span className={styles.startArrow} aria-hidden="true">
-                    ↗
-                  </span>
-                </Button>
-                {error && (
-                  <div role="alert" className={styles.error}>
-                    <p>{errorText}</p>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => void refresh()}
-                      disabled={busy !== null}
-                    >
-                      {t("retry")}
-                    </Button>
-                  </div>
-                )}
-              </div>
-              <div className={styles.heroArt} aria-hidden="true">
-                <span className={styles.enemyLabel}>{t("arcade.opponent")}</span>
-                <span className={styles.sparkOne}>+</span>
-                <span className={styles.sparkTwo}>+</span>
-                <div className={styles.mascot}>
-                  <PixelJev className={styles.heroSprite} />
+            <section className={styles.titleScreen}>
+              <p className={styles.kicker}>
+                <span aria-hidden="true">▶</span> {t("challengeTitle")}
+              </p>
+              <h1 className={styles.logo}>{t("title")}</h1>
+              <div className={styles.versusStage} aria-hidden="true">
+                <div className={styles.fighter} data-side="player">
+                  <PixelPlayer className={styles.fighterSprite} />
+                  <span className={styles.fighterName}>{t("you")}</span>
                 </div>
-                <div className={styles.platform} />
-                <span className={styles.enemyName}>{t("jev")}</span>
+                <b className={styles.versusMark}>{t("arcade.versus")}</b>
+                <div className={styles.fighter} data-side="jev">
+                  <span className={styles.fighterTag}>{t("arcade.opponent")}</span>
+                  <PixelJev className={styles.fighterSprite} />
+                  <span className={styles.fighterName}>{t("jev")}</span>
+                </div>
               </div>
+              <p className={styles.intro}>{t("intro")}</p>
+              <Button
+                type="button"
+                size="lg"
+                className={styles.start}
+                onClick={start}
+                disabled={busy !== null}
+              >
+                {busy === "start" ? (
+                  <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                ) : (
+                  <span aria-hidden="true">▶</span>
+                )}
+                {t("startMatch")}
+              </Button>
+              {error && (
+                <div role="alert" className={styles.error}>
+                  <p>{errorText}</p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => void refresh()}
+                    disabled={busy !== null}
+                  >
+                    {t("retry")}
+                  </Button>
+                </div>
+              )}
             </section>
             <div className={styles.matchRecipe}>
               {(
@@ -309,8 +315,10 @@ export const BeatJevGame = () => {
           <>
             <h1 className={styles.matchTitle}>{t("title")}</h1>
             <section className={styles.scoreHud} aria-label={t("matchScore")}>
-              <div className={styles.contender}>
-                <PixelPlayer className={styles.avatar} />
+              <div className={styles.contender} data-side="player">
+                <span className={styles.portrait}>
+                  <PixelPlayer className={styles.avatar} />
+                </span>
                 <div>
                   <span className={styles.playerName}>{t("you")}</span>
                   <div className={styles.winMarks} aria-hidden="true">
@@ -327,8 +335,10 @@ export const BeatJevGame = () => {
                 <span>{t("arcade.firstToTwo")}</span>
                 <b>{t("arcade.versus")}</b>
               </div>
-              <div className={`${styles.contender} ${styles.opponent}`}>
-                <PixelJev className={styles.avatar} />
+              <div className={`${styles.contender} ${styles.opponent}`} data-side="jev">
+                <span className={styles.portrait}>
+                  <PixelJev className={styles.avatar} />
+                </span>
                 <div>
                   <span className={styles.playerName}>{t("jev")}</span>
                   <div className={styles.winMarks} aria-hidden="true">
@@ -362,6 +372,89 @@ export const BeatJevGame = () => {
             </ol>
             {game && (
               <div key={`${match.id}-${match.gameIndex}`} className={styles.workspace}>
+                <div className={styles.statusPanel}>
+                  <div
+                    className={styles.status}
+                    role="status"
+                    aria-live="polite"
+                    data-result={game.result ?? undefined}
+                    data-speaker={speaker}
+                  >
+                    <span className={styles.speaker} aria-hidden="true">
+                      {speaker === "jev" ? (
+                        <PixelJev className={styles.speakerSprite} />
+                      ) : (
+                        <PixelPlayer className={styles.speakerSprite} />
+                      )}
+                    </span>
+                    <div className={styles.statusBody}>
+                      <p className={styles.kicker}>{t("status")}</p>
+                      <p
+                        key={`${match.gameIndex}-${match.status}-${game.turn}-${game.result}`}
+                        className={styles.statusText}
+                      >
+                        {isComplete
+                          ? t(match.playerWins > match.jevWins ? "matchWon" : "matchLost")
+                          : match.status === "ROUND_END"
+                            ? t(
+                                game.result === "PLAYER"
+                                  ? "roundWon"
+                                  : game.result === "JEV"
+                                    ? "roundLost"
+                                    : "roundDraw",
+                              )
+                            : isJevTurn
+                              ? t("jevThinking")
+                              : t("yourTurn")}
+                      </p>
+                      {busy && (
+                        <p className={styles.busy}>
+                          <Loader2
+                            className="size-4 animate-spin motion-reduce:animate-none"
+                            aria-hidden="true"
+                          />
+                          {t(busy === "jev" ? "jevThinking" : "saving")}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  {error && (
+                    <div role="alert" className={styles.error}>
+                      <p>{errorText}</p>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => void refresh()}
+                        disabled={busy !== null}
+                      >
+                        <RotateCcw aria-hidden="true" />
+                        {t("retry")}
+                      </Button>
+                    </div>
+                  )}
+                  {match.status === "ROUND_END" && (
+                    <Button
+                      type="button"
+                      className={styles.primaryButton}
+                      onClick={next}
+                      disabled={busy !== null || error !== null}
+                    >
+                      <span aria-hidden="true">▶</span>
+                      {t(game.result === "DRAW" ? "replay" : "nextGame")}
+                    </Button>
+                  )}
+                  {isComplete && (
+                    <Button
+                      type="button"
+                      className={styles.primaryButton}
+                      onClick={start}
+                      disabled={busy !== null}
+                    >
+                      <span aria-hidden="true">▶</span>
+                      {t("playAgain")}
+                    </Button>
+                  )}
+                </div>
                 <section className={styles.gameSection} aria-labelledby="beat-jev-current-title">
                   <div className={styles.gameHeading}>
                     <PixelGameIcon gameId={game.gameId} className={styles.currentIcon} />
@@ -389,79 +482,6 @@ export const BeatJevGame = () => {
                   </div>
                 </section>
                 <aside className={styles.aside}>
-                  <div
-                    className={styles.status}
-                    role="status"
-                    aria-live="polite"
-                    data-result={game.result ?? undefined}
-                  >
-                    <p className={styles.kicker}>{t("status")}</p>
-                    <p
-                      key={`${match.gameIndex}-${match.status}-${game.turn}-${game.result}`}
-                      className={styles.statusText}
-                    >
-                      {isComplete
-                        ? t(match.playerWins > match.jevWins ? "matchWon" : "matchLost")
-                        : match.status === "ROUND_END"
-                          ? t(
-                              game.result === "PLAYER"
-                                ? "roundWon"
-                                : game.result === "JEV"
-                                  ? "roundLost"
-                                  : "roundDraw",
-                            )
-                          : busy === "jev" || game.turn === "JEV"
-                            ? t("jevThinking")
-                            : t("yourTurn")}
-                    </p>
-                    {busy && (
-                      <p className={styles.busy}>
-                        <Loader2
-                          className="size-4 animate-spin motion-reduce:animate-none"
-                          aria-hidden="true"
-                        />
-                        {t(busy === "jev" ? "jevThinking" : "saving")}
-                      </p>
-                    )}
-                  </div>
-                  {error && (
-                    <div role="alert" className={styles.error}>
-                      <p>{errorText}</p>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => void refresh()}
-                        disabled={busy !== null}
-                      >
-                        <RotateCcw aria-hidden="true" />
-                        {t("retry")}
-                      </Button>
-                    </div>
-                  )}
-                  {match.status === "ROUND_END" && (
-                    <Button
-                      type="button"
-                      className={styles.primaryButton}
-                      onClick={next}
-                      disabled={busy !== null || error !== null}
-                    >
-                      {t(game.result === "DRAW" ? "replay" : "nextGame")}
-                    </Button>
-                  )}
-                  {isComplete && (
-                    <Button
-                      type="button"
-                      className={styles.primaryButton}
-                      onClick={start}
-                      disabled={busy !== null}
-                    >
-                      {t("playAgain")}
-                    </Button>
-                  )}
-                  <details className={styles.rules}>
-                    <summary>{t("rules")}</summary>
-                    <p>{t(`games.${game.gameId}.rules`)}</p>
-                  </details>
                   {match.history.length > 0 && (
                     <div className={styles.history}>
                       <h3>{t("history")}</h3>
@@ -469,7 +489,7 @@ export const BeatJevGame = () => {
                         {match.history.map((item, index) => (
                           <li key={`${item.gameId}-${index}`}>
                             <span>{t(`games.${item.gameId}.title`)}</span>
-                            <span data-won={item.result === "PLAYER" || undefined}>
+                            <span data-result={item.result}>
                               {t(
                                 item.result === "PLAYER"
                                   ? "win"

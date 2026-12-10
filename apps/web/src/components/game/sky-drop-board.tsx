@@ -62,6 +62,7 @@ export const SkyDropBoard = ({ state, onSelect }: SkyDropBoardProps) => {
         className={`${styles.board} ${isDanger ? styles.danger : ""}`}
         data-testid="sky-drop-board"
         data-paused={!isPlaying}
+        data-flow-ignore
       >
         <div className="absolute inset-0 grid grid-cols-3 gap-2">
           {state.columns.map((column, index) => (

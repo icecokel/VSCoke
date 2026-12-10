@@ -1,4 +1,5 @@
 import { getApiBaseUrl } from "@/lib/constants";
+import { recordUserFlowError } from "@/lib/user-flow-capture";
 
 type WebErrorSource = "browser" | "web-server";
 type WebErrorKind = "runtime" | "rejection" | "react" | "api" | "server";
@@ -26,6 +27,9 @@ const pathOnly = (value: string): string => {
 };
 
 export const reportWebError = async (report: WebErrorReport): Promise<void> => {
+  if (report.source === "browser" && report.kind !== "server") {
+    recordUserFlowError(report.kind, report.path);
+  }
   try {
     const response = await fetch(`${getApiBaseUrl()}/client-errors`, {
       method: "POST",

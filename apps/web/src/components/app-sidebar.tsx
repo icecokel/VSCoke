@@ -64,7 +64,7 @@ export const AppSidebar = ({ ...props }: ComponentProps<typeof Sidebar>) => {
       }}
       className="border-r-0 bg-gray-900 text-gray-100"
     >
-      <div className="flex h-full w-full flex-row overflow-hidden">
+      <div data-flow-region="sidebar" className="flex h-full w-full flex-row overflow-hidden">
         {/* 활동 바 (아이콘) - 고정 너비 */}
         <div className="flex w-[3rem] flex-none flex-col items-center gap-2 border-r border-gray-800 bg-gray-900 py-2 z-20">
           <button

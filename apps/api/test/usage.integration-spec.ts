@@ -5,11 +5,16 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { CreateUsageEvents1795000000001 } from '../src/migrations/1795000000001-create-usage-events';
+import { CreateUserFlowEvents1795250000002 } from '../src/migrations/1795250000002-create-user-flow-events';
 import { createTestDataSourceOptions } from '../src/test-data-source';
-import type { UsageEventDto } from '../src/usage/usage.dto';
+import type { UsageEventDto, UserFlowEventDto } from '../src/usage/usage.dto';
 import { UsageService } from '../src/usage/usage.service';
 import { UsageController } from '../src/usage/usage.controller';
-import { UsageIngestGuard, UsageReadGuard } from '../src/usage/usage.guard';
+import {
+  UsageIngestGuard,
+  UsageReadGuard,
+  UserFlowIngestGuard,
+} from '../src/usage/usage.guard';
 import { TransformInterceptor } from '../src/common/interceptors/transform.interceptor';
 
 const schemaName = `usage_${randomUUID().replaceAll('-', '')}_test`;
@@ -22,6 +27,20 @@ const createEvent = (
   sessionId: randomUUID(),
   eventName: 'page_view',
   path: '/ko-KR/game/wordle',
+  ...overrides,
+});
+
+const browserUserAgent =
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+
+const createFlowEvent = (
+  overrides: Partial<UserFlowEventDto> = {},
+): UserFlowEventDto => ({
+  eventId: randomUUID(),
+  sequence: 0,
+  eventType: 'page_view',
+  path: '/ko-KR/readme',
+  ageMs: 0,
   ...overrides,
 });
 
@@ -48,6 +67,7 @@ describe('usage analytics PostgreSQL integration', () => {
     const queryRunner = dataSource.createQueryRunner();
     try {
       await new CreateUsageEvents1795000000001().up(queryRunner);
+      await new CreateUserFlowEvents1795250000002().up(queryRunner);
     } finally {
       await queryRunner.release();
     }
@@ -56,6 +76,7 @@ describe('usage analytics PostgreSQL integration', () => {
       providers: [
         UsageService,
         UsageIngestGuard,
+        UserFlowIngestGuard,
         UsageReadGuard,
         { provide: DataSource, useValue: dataSource },
       ],
@@ -77,7 +98,7 @@ describe('usage analytics PostgreSQL integration', () => {
 
   beforeEach(async () => {
     process.env.USAGE_ANALYTICS_READ_KEY = readKey;
-    await dataSource.query('TRUNCATE TABLE "usage_events"');
+    await dataSource.query('TRUNCATE TABLE "usage_events", "user_flow_events"');
   });
 
   afterEach(() => {
@@ -298,5 +319,156 @@ describe('usage analytics PostgreSQL integration', () => {
       .get(endpoint)
       .set('Authorization', `Bearer ${readKey}`)
       .expect(503);
+  });
+
+  it('POST flow-events stores one session timeline in order with server-derived times', async () => {
+    const visitorId = randomUUID();
+    const sessionId = randomUUID();
+    const events = [
+      createFlowEvent({
+        eventType: 'session_start',
+        path: '/ko-KR/share/private-id',
+        referrerHost: 'www.google.com',
+        deviceType: 'mobile',
+        ageMs: 60000,
+      }),
+      createFlowEvent({
+        sequence: 1,
+        path: '/ko-KR/share/private-id',
+        ageMs: 60000,
+      }),
+      createFlowEvent({
+        sequence: 2,
+        eventType: 'click',
+        target: 'link:/ko-KR/game/wordle',
+        label: '워들 하러 가기',
+        ageMs: 20000,
+      }),
+      createFlowEvent({
+        sequence: 3,
+        eventType: 'page_leave',
+        durationMs: 40000,
+        scrollDepth: 75,
+        ageMs: 20000,
+      }),
+      createFlowEvent({
+        sequence: 4,
+        eventType: 'game_started',
+        path: '/ko-KR/game/wordle',
+        target: 'wordle',
+      }),
+      createFlowEvent({
+        sequence: 5,
+        eventType: 'error',
+        path: '/ko-KR/game/wordle',
+        target: 'runtime',
+      }),
+    ];
+    const before = Date.now();
+    // 응답 유실 재시도처럼 같은 묶음을 다시 보내도 한 번만 반영한다.
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await request(app.getHttpServer())
+        .post('/usage/flow-events')
+        .set('Origin', 'https://vscoke.icecoke.kr')
+        .set('User-Agent', browserUserAgent)
+        .send({ visitorId, sessionId, events })
+        .expect(202)
+        .expect({ success: true });
+    }
+    const rows = await dataSource.query<
+      Array<Record<string, unknown> & { occurredAt: Date; createdAt: Date }>
+    >(
+      `SELECT * FROM user_flow_events WHERE "sessionId" = $1 ORDER BY "sequence"`,
+      [sessionId],
+    );
+    expect(rows.map((row) => row.eventType)).toEqual([
+      'session_start',
+      'page_view',
+      'click',
+      'page_leave',
+      'game_started',
+      'error',
+    ]);
+    expect(rows[0]).toMatchObject({
+      visitorId,
+      path: '/ko-KR/share/:id',
+      referrerHost: 'www.google.com',
+      deviceType: 'mobile',
+      target: null,
+    });
+    expect(rows[2]).toMatchObject({
+      target: 'link:/ko-KR/game/wordle',
+      label: '워들 하러 가기',
+    });
+    expect(rows[3]).toMatchObject({ durationMs: 40000, scrollDepth: 75 });
+    expect(rows[4]).toMatchObject({ target: 'wordle' });
+    const elapsed = rows[4].occurredAt.getTime() - rows[0].occurredAt.getTime();
+    expect(elapsed).toBe(60000);
+    expect(rows[4].occurredAt.getTime()).toBeGreaterThanOrEqual(before - 1000);
+    expect(rows[4].occurredAt.getTime()).toBeLessThanOrEqual(Date.now() + 1000);
+    const [usage] = await dataSource.query<Array<{ count: string }>>(
+      'SELECT count(*) FROM usage_events',
+    );
+    expect(usage.count).toBe('0');
+  });
+
+  it('POST flow-events accepts automated clients without storing their visits', async () => {
+    for (const userAgent of [
+      'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+      'Mozilla/5.0 (X11; Linux x86_64) HeadlessChrome/131.0.0.0 Safari/537.36',
+    ]) {
+      await request(app.getHttpServer())
+        .post('/usage/flow-events')
+        .set('User-Agent', userAgent)
+        .send({
+          visitorId: randomUUID(),
+          sessionId: randomUUID(),
+          events: [createFlowEvent()],
+        })
+        .expect(202);
+    }
+    // 저장하지 않는 방문이라도 형식이 틀리면 사람의 요청과 같이 거절한다.
+    await request(app.getHttpServer())
+      .post('/usage/flow-events')
+      .set('User-Agent', 'Googlebot/2.1')
+      .send({
+        visitorId: randomUUID(),
+        sessionId: randomUUID(),
+        events: [createFlowEvent({ eventType: 'click' })],
+      })
+      .expect(400);
+    const [counts] = await dataSource.query<Array<{ count: string }>>(
+      'SELECT count(*) FROM user_flow_events',
+    );
+    expect(counts.count).toBe('0');
+  });
+
+  it('POST flow-events rejects a batch with any invalid event without storing the rest', async () => {
+    const batch = (events: unknown[]) => ({
+      visitorId: randomUUID(),
+      sessionId: randomUUID(),
+      events,
+    });
+    for (const events of [
+      [],
+      [createFlowEvent(), { ...createFlowEvent(), question: 'private text' }],
+      [createFlowEvent(), createFlowEvent({ eventType: 'click' })],
+      [createFlowEvent(), createFlowEvent({ path: '/ko-KR/private/secret' })],
+      Array.from({ length: 51 }, () => createFlowEvent()),
+    ]) {
+      await request(app.getHttpServer())
+        .post('/usage/flow-events')
+        .send(batch(events))
+        .expect(400);
+    }
+    await request(app.getHttpServer())
+      .post('/usage/flow-events')
+      .set('Origin', 'https://foreign.example.com')
+      .send(batch([createFlowEvent()]))
+      .expect(403);
+    const [counts] = await dataSource.query<Array<{ count: string }>>(
+      'SELECT count(*) FROM user_flow_events',
+    );
+    expect(counts.count).toBe('0');
   });
 });

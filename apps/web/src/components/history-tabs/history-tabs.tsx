@@ -190,7 +190,7 @@ export const HistoryTabs = ({ children }: TParentNode) => {
 
   return (
     <div className="flex flex-col h-full w-full bg-gray-800">
-      <div className="flex shrink-0 items-center bg-gray-900">
+      <div data-flow-region="tabs" className="flex shrink-0 items-center bg-gray-900">
         <MobileSidebarTrigger />
         <div
           ref={tabRailRef}

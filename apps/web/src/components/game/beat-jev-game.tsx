@@ -378,6 +378,7 @@ export const BeatJevGame = () => {
                     className={styles.boardStage}
                     data-testid="beat-jev-board"
                     data-game={game.gameId}
+                    data-flow-ignore
                   >
                     <BeatJevBoard
                       key={`${match.id}-${match.gameIndex}-${match.history.length}-${game.gameId}`}

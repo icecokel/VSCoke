@@ -1,11 +1,19 @@
 import { BadRequestException } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import { UsageEventDto, UsageSummaryQueryDto } from './usage.dto';
+import {
+  UsageEventDto,
+  UsageSummaryQueryDto,
+  UserFlowBatchDto,
+  UserFlowEventDto,
+} from './usage.dto';
 import {
   getUsageDateRange,
+  isAutomatedUserAgent,
   normalizeUsagePath,
+  sanitizeUserFlowLabel,
   validateUsageFeature,
+  validateUserFlowEvent,
 } from './usage-validation';
 
 const validUsageEvent: UsageEventDto = {
@@ -115,6 +123,162 @@ describe('usage event validation', () => {
         feature: 'main_chat',
       }),
     ).toThrow(BadRequestException);
+  });
+});
+
+const validFlowEvent: UserFlowEventDto = {
+  eventId: 'd5fa93a9-5f91-44f0-9f6e-02e4360a1594',
+  sequence: 0,
+  eventType: 'page_view',
+  path: '/ko-KR/readme',
+  ageMs: 0,
+};
+
+const validateFlowBatch = (events: unknown[]) =>
+  validateSync(
+    plainToInstance(UserFlowBatchDto, {
+      visitorId: validUsageEvent.visitorId,
+      sessionId: validUsageEvent.sessionId,
+      events,
+    }),
+    { whitelist: true, forbidNonWhitelisted: true },
+  );
+
+describe('user flow batch validation', () => {
+  it('accepts every event shape the browser sends', () => {
+    const events: UserFlowEventDto[] = [
+      {
+        ...validFlowEvent,
+        eventType: 'session_start',
+        referrerHost: 'www.google.com',
+        deviceType: 'mobile',
+      },
+      validFlowEvent,
+      {
+        ...validFlowEvent,
+        eventType: 'click',
+        target: 'link:/ko-KR/blog/:slug',
+        label: '이력서 PDF 내려받기',
+      },
+      { ...validFlowEvent, eventType: 'click', target: 'link:ext:github.com' },
+      {
+        ...validFlowEvent,
+        eventType: 'page_hidden',
+        durationMs: 3600000,
+        scrollDepth: 100,
+      },
+      { ...validFlowEvent, eventType: 'page_leave', durationMs: 0 },
+      { ...validFlowEvent, eventType: 'error', target: 'rejection' },
+      {
+        ...validFlowEvent,
+        eventType: 'game_completed',
+        target: 'beat_jev',
+        durationMs: 1200,
+        ageMs: 3600000,
+      },
+    ];
+    expect(validateFlowBatch(events)).toEqual([]);
+    for (const event of events) {
+      expect(() => validateUserFlowEvent(event)).not.toThrow();
+    }
+  });
+
+  it.each([
+    ['sequence', -1],
+    ['sequence', 100001],
+    ['eventType', 'keypress'],
+    ['path', '/ko-KR?token=private'],
+    ['target', 'button:이름'],
+    ['target', `button:${'a'.repeat(120)}`],
+    ['label', 'line\nbreak'],
+    ['label', 'a'.repeat(81)],
+    ['scrollDepth', 101],
+    ['referrerHost', 'example.com/private?token=1'],
+    ['deviceType', 'watch'],
+    ['ageMs', 3600001],
+    ['ageMs', undefined],
+    ['question', 'private text'],
+  ])('rejects an event with invalid %s: %s', (property, value) => {
+    const [error] = validateFlowBatch([
+      { ...validFlowEvent, [property]: value },
+    ]);
+    expect(error.property).toBe('events');
+    expect(JSON.stringify(error.children)).toContain(`"${property}"`);
+  });
+
+  it('accepts 1 to 50 events per batch', () => {
+    expect(validateFlowBatch([])[0].property).toBe('events');
+    expect(validateFlowBatch(Array(50).fill(validFlowEvent))).toEqual([]);
+    expect(validateFlowBatch(Array(51).fill(validFlowEvent))[0].property).toBe(
+      'events',
+    );
+  });
+
+  it.each<[string, Partial<UserFlowEventDto>]>([
+    ['a click without a target', { eventType: 'click' }],
+    ['a target on a page view', { target: 'button:start' }],
+    [
+      'a feature event without its feature',
+      { eventType: 'game_started', target: 'main_chat' },
+    ],
+    ['a feature event without a target', { eventType: 'search_used' }],
+    ['an error without its kind', { eventType: 'error' }],
+    ['an error with free text', { eventType: 'error', target: 'TypeError' }],
+    [
+      'a duration on an error',
+      { eventType: 'error', target: 'runtime', durationMs: 1 },
+    ],
+    ['a label outside click', { label: '시작' }],
+    ['scroll depth outside page exits', { scrollDepth: 10 }],
+    [
+      'a duration on a click',
+      { eventType: 'click', target: 'a', durationMs: 1 },
+    ],
+    ['entry details outside session start', { deviceType: 'desktop' }],
+    ['a referrer outside session start', { referrerHost: 'example.com' }],
+  ])('rejects %s', (_name, overrides) => {
+    expect(() =>
+      validateUserFlowEvent({ ...validFlowEvent, ...overrides }),
+    ).toThrow(BadRequestException);
+  });
+});
+
+describe('user flow storage safeguards', () => {
+  it.each([
+    'person@example.com',
+    '문의 010-1234-5678',
+    '+82 10 1234 5678',
+    '주문 20261210001',
+    'https://example.com/reset?token=secret',
+  ])('drops a label that looks like personal data: %s', (label) => {
+    expect(sanitizeUserFlowLabel(label)).toBeUndefined();
+  });
+
+  it.each([
+    '이력서 PDF 내려받기',
+    '2025-12-21 약 7분',
+    '+ 태그 전체보기 (125)',
+  ])('keeps an ordinary interface label: %s', (label) => {
+    expect(sanitizeUserFlowLabel(label)).toBe(label);
+  });
+
+  it.each([
+    undefined,
+    '',
+    'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.0.0 Safari/537.36',
+    'facebookexternalhit/1.1',
+    'kakaotalk-scrap/1.0',
+    'curl/8.7.1',
+  ])('treats %s as an automated client', (userAgent) => {
+    expect(isAutomatedUserAgent(userAgent)).toBe(true);
+  });
+
+  it.each([
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KAKAOTALK 25.1.0',
+  ])('treats %s as a person', (userAgent) => {
+    expect(isAutomatedUserAgent(userAgent)).toBe(false);
   });
 });
 

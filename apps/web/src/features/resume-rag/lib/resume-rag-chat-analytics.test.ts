@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import test, { mock } from "node:test";
 import {
   createResumeRagChatSubmittedEvent,
   getResumeRagChatKeyword,
@@ -7,6 +7,10 @@ import {
   trackResumeRagPageViewed,
   trackResumeRagChatSubmitted,
 } from "./resume-rag-chat-analytics";
+
+// 채팅 집계 이벤트는 사용자 흐름 로그에도 쌓여 묶음 전송 타이머를 건다. 이 파일은 전송을
+// 검증하지 않으므로 타이머를 멈춰 테스트가 끝난 뒤 실제 요청이 나가지 않게 한다.
+mock.timers.enable({ apis: ["setTimeout"] });
 
 test("이력 질문은 원문 대신 허용된 분석 키워드로 변환한다", () => {
   const question = "GA4 행동 이벤트를 어떻게 적용했어?";

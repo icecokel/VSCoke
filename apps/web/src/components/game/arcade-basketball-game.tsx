@@ -280,6 +280,7 @@ export const ArcadeBasketballGame = () => {
               ref={shootRef}
               type="button"
               className={styles.shoot}
+              data-flow-ignore
               aria-label={t("shoot")}
               aria-describedby={instructionId}
               tabIndex={phase === "round" ? 0 : -1}
@@ -303,6 +304,7 @@ export const ArcadeBasketballGame = () => {
                   key={side}
                   type="button"
                   className={styles.pickBall}
+                  data-flow-ignore
                   style={{ left: `${x}%`, top: `${y}%` }}
                   aria-label={t(side === "left" ? "pickLeft" : "pickRight")}
                   aria-keyshortcuts={side === "left" ? "ArrowLeft" : "ArrowRight"}

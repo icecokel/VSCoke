@@ -34,6 +34,10 @@ export class UsageIngestGuard implements CanActivate {
   }
 }
 
+// 흐름 로그 묶음이 집계 이벤트의 한도를 함께 쓰지 않도록 저장소를 따로 둔다.
+@Injectable()
+export class UserFlowIngestGuard extends UsageIngestGuard {}
+
 @Injectable()
 export class UsageReadGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {

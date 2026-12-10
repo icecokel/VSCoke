@@ -6,7 +6,11 @@ import {
 } from '@nestjs/common';
 import type { ExecutionContext } from '@nestjs/common';
 import type { Request } from 'express';
-import { UsageIngestGuard, UsageReadGuard } from './usage.guard';
+import {
+  UsageIngestGuard,
+  UsageReadGuard,
+  UserFlowIngestGuard,
+} from './usage.guard';
 
 const contextFor = (headers: Request['headers']): ExecutionContext =>
   ({
@@ -39,6 +43,19 @@ describe('UsageIngestGuard', () => {
       expect(guard.canActivate(context)).toBe(true);
     }
     expect(() => guard.canActivate(context)).toThrow(HttpException);
+  });
+
+  it('counts flow batches separately from single usage events', () => {
+    const usageGuard = new UsageIngestGuard();
+    const flowGuard = new UserFlowIngestGuard();
+    const context = contextFor({});
+    for (let index = 0; index < 600; index++) {
+      usageGuard.canActivate(context);
+    }
+    expect(flowGuard.canActivate(context)).toBe(true);
+    expect(() =>
+      flowGuard.canActivate(contextFor({ origin: 'https://evil.example.com' })),
+    ).toThrow(ForbiddenException);
   });
 });
 

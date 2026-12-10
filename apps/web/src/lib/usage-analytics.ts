@@ -1,4 +1,5 @@
 import { getApiBaseUrl } from "@/lib/constants";
+import { userFlowLog, type UserFlowEventFields } from "@/lib/user-flow-log";
 import type { components } from "@/types/api";
 
 type UsageEvent = components["schemas"]["UsageEventDto"];
@@ -23,7 +24,9 @@ const getVisitorId = (): string => {
   }
 };
 
-const getSessionId = (): string => {
+// 화면을 떠나는 기록은 새 활동이 아니라 보고 있던 세션의 끝이다. 오래 읽다가 떠나도 그
+// 세션에 남도록 shouldRotate가 false이면 만료 시간을 넘겨도 세션을 바꾸지 않는다.
+const getSessionId = (shouldRotate = true): string => {
   const now = Date.now();
   let session = memorySession;
   try {
@@ -48,7 +51,8 @@ const getSessionId = (): string => {
   }
   memorySession = {
     id:
-      session && now >= session.lastSeenAt && now - session.lastSeenAt < sessionTimeoutMs
+      session &&
+      (!shouldRotate || (now >= session.lastSeenAt && now - session.lastSeenAt < sessionTimeoutMs))
         ? session.id
         : crypto.randomUUID(),
     lastSeenAt: now,
@@ -120,6 +124,10 @@ export const trackUsageEvent = async (
           ? Math.min(3_600_000, Math.max(0, Math.round(options.durationMs)))
           : undefined,
     };
+    userFlowLog.record(
+      { visitorId: event.visitorId, sessionId: event.sessionId },
+      { eventType: eventName, path, target: feature, durationMs: event.durationMs },
+    );
     const body = JSON.stringify(event);
     // 응답 유실 재시도에도 같은 eventId를 보내 서버의 중복 방지를 사용한다.
     for (let attempt = 0; attempt < 2; attempt += 1) {
@@ -139,5 +147,25 @@ export const trackUsageEvent = async (
     }
   } catch {
     // 잘못된 환경 설정이나 저장소 접근 실패도 원래 사용자 흐름에 전파하지 않는다.
+  }
+};
+
+/** 집계 이벤트 사이를 잇는 클릭·화면 이탈·오류를 흐름 로그에만 남긴다. */
+export const trackUserFlowEvent = (
+  eventType: "click" | "page_leave" | "page_hidden" | "error",
+  fields: Omit<UserFlowEventFields, "eventType" | "path"> & { path?: string } = {},
+): void => {
+  if (typeof window === "undefined") return;
+
+  try {
+    const path = getUsagePath(fields.path ?? window.location.pathname);
+    if (!path) return;
+
+    userFlowLog.record(
+      { visitorId: getVisitorId(), sessionId: getSessionId(eventType === "click") },
+      { ...fields, eventType, path },
+    );
+  } catch {
+    // 흐름 기록 실패도 원래 사용자 흐름에 전파하지 않는다.
   }
 };

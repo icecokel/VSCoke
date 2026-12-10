@@ -623,6 +623,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/usage/flow-events": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 익명 세션의 사용자 흐름 이벤트 묶음 저장 (eventId 중복은 한 번만 반영) */
+    post: operations["UsageController_recordFlow"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/usage/summary": {
     parameters: {
       query?: never;
@@ -1644,6 +1661,72 @@ export interface components {
         | "site_search"
         | "share";
       durationMs?: number;
+    };
+    UserFlowEventDto: {
+      /**
+       * Format: uuid
+       * @description 재전송 중복 제거용 UUID v4
+       */
+      eventId: string;
+      /** @description 세션 안에서 브라우저가 매긴 발생 순서 */
+      sequence: number;
+      /** @enum {string} */
+      eventType:
+        | "session_start"
+        | "page_leave"
+        | "page_hidden"
+        | "click"
+        | "error"
+        | "page_view"
+        | "chat_submitted"
+        | "chat_completed"
+        | "chat_failed"
+        | "game_started"
+        | "game_completed"
+        | "search_used"
+        | "share_clicked";
+      /**
+       * @description 알려진 웹 경로만 허용. query/hash 금지, 동적 식별자는 서버에서 제거
+       * @example /ko-KR/game/wordle
+       */
+      path: string;
+      /**
+       * @description click은 누른 요소의 종류와 식별자, 기능 이벤트는 기능 이름, error는 오류 종류. 세 경우에 필수
+       * @example button:resume-rag-chat-trigger
+       */
+      target?: string;
+      /** @description click한 요소의 화면 문구. 입력값과 비공개 영역은 보내지 않음 */
+      label?: string;
+      /** @description 화면을 보고 있던 시간 또는 기능 처리 시간 */
+      durationMs?: number;
+      /** @description page_leave·page_hidden에서 도달한 최대 스크롤 깊이(%) */
+      scrollDepth?: number;
+      /**
+       * @description session_start에서 외부 유입 host. 경로와 query는 받지 않음
+       * @example www.google.com
+       */
+      referrerHost?: string;
+      /**
+       * @description session_start에서 화면 너비로 나눈 기기 구분
+       * @enum {string}
+       */
+      deviceType?: "mobile" | "tablet" | "desktop";
+      /** @description 전송 시점 기준으로 이벤트가 발생한 뒤 지난 시간. 서버 시각에서 빼서 발생 시각을 구함 */
+      ageMs: number;
+    };
+    UserFlowBatchDto: {
+      /**
+       * Format: uuid
+       * @description 브라우저에서 생성한 익명 UUID v4
+       */
+      visitorId: string;
+      /**
+       * Format: uuid
+       * @description 방문 세션의 익명 UUID v4
+       */
+      sessionId: string;
+      /** @description 같은 세션에서 발생한 이벤트 묶음 */
+      events: components["schemas"]["UserFlowEventDto"][];
     };
     UsageCountsDto: {
       events: number;
@@ -4145,6 +4228,66 @@ export interface operations {
     };
     responses: {
       /** @description 이벤트 저장 완료 또는 이미 저장된 이벤트 */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 유효하지 않은 이벤트 또는 조회 기간 */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+      /** @description 허용되지 않은 브라우저 origin */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+      /** @description IP별 시간당 600회 초과 */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+      /** @description 사용 집계 저장 또는 조회 실패 */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+    };
+  };
+  UsageController_recordFlow: {
+    parameters: {
+      query?: never;
+      header: {
+        "user-agent": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UserFlowBatchDto"];
+      };
+    };
+    responses: {
+      /** @description 묶음 저장 완료. 이미 저장된 이벤트와 자동화 도구(검색 로봇 등)의 묶음은 저장하지 않음 */
       202: {
         headers: {
           [name: string]: unknown;

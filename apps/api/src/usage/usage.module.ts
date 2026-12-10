@@ -1,10 +1,19 @@
 import { Module } from '@nestjs/common';
 import { UsageController } from './usage.controller';
-import { UsageIngestGuard, UsageReadGuard } from './usage.guard';
+import {
+  UsageIngestGuard,
+  UsageReadGuard,
+  UserFlowIngestGuard,
+} from './usage.guard';
 import { UsageService } from './usage.service';
 
 @Module({
   controllers: [UsageController],
-  providers: [UsageService, UsageIngestGuard, UsageReadGuard],
+  providers: [
+    UsageService,
+    UsageIngestGuard,
+    UserFlowIngestGuard,
+    UsageReadGuard,
+  ],
 })
 export class UsageModule {}

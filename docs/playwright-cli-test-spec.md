@@ -127,7 +127,7 @@ PLAYWRIGHT_BASE_URL=http://127.0.0.1:37123 pnpm --filter @vscoke/web exec playwr
 | 블로그 상세          | `blog-detail.spec.ts`                                                                                            |
 | 이력서 조회          | `resume-content.spec.ts`                                                                                         |
 | Resume RAG           | `resume-rag-chat-public.spec.ts`, `resume-conversation-persistence.spec.ts`                                      |
-| Analytics            | `google-analytics.spec.ts`, `google-tag-manager.spec.ts`, `usage-analytics.spec.ts`                              |
+| Analytics            | `google-analytics.spec.ts`, `google-tag-manager.spec.ts`, `usage-analytics.spec.ts`, `user-flow-log.spec.ts`     |
 
 신규 테스트는 반드시 위 범주 중 하나에 속해야 하며, 성격이 다르면 새 범주를 문서에 추가한 뒤 도입한다.
 

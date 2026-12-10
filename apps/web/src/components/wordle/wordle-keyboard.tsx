@@ -18,7 +18,11 @@ export function WordleKeyboard({ onKey, usedKeys, disabled }: WordleKeyboardProp
 
   return (
     // 키보드 높이: 최대 160px, 최소 키 36px * 3행 + gap = 약 120px
-    <div className="w-full h-[min(30vh,160px)] min-h-[120px] flex flex-col gap-1.5">
+    // 글자 입력은 사용자 흐름 로그에 남기지 않는다(data-flow-ignore).
+    <div
+      data-flow-ignore
+      className="w-full h-[min(30vh,160px)] min-h-[120px] flex flex-col gap-1.5"
+    >
       {rows.map((row, i) => (
         <div key={i} className="flex-1 flex justify-center gap-1 touch-manipulation min-h-9">
           {row.map(key => {

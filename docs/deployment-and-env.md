@@ -158,7 +158,8 @@ OCI DB 비밀번호를 GitHub Secret에 복제하지 않는다. dotenv를 shell�
 API 서버의 JEV 게임은 활성화되지 않는다.
 
 사용 집계를 조회하려면 API 서버에 32자 이상의 `USAGE_ANALYTICS_READ_KEY`를 설정한다.
-브라우저에는 노출하지 않는다. 신규 `usage_events` migration을 적용해야 이벤트 수집이 가능하다.
+브라우저에는 노출하지 않는다. `usage_events`와 `user_flow_events` migration을 적용해야 이벤트와
+사용자 흐름 로그를 수집할 수 있다.
 집계 기준과 호출 예시는 [운영 로그와 사용 집계](./observability-and-usage.md)를 따른다.
 
 Resume RAG와 메인 채팅 변수, 기본값과 데이터 정책은

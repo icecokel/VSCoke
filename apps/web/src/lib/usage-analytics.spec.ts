@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { afterEach, beforeEach, test } from "node:test";
+import { afterEach, beforeEach, mock, test } from "node:test";
 
 process.env.NEXT_PUBLIC_API_URL = "https://api.example.com";
 const originalFetch = globalThis.fetch;
@@ -15,6 +15,9 @@ const storage = (store: Map<string, string>) => ({
 });
 
 beforeEach(() => {
+  // 집계 이벤트는 흐름 로그에도 쌓인다. 묶음 전송 타이머를 멈춰 두어야 요청 수 검증이
+  // 흐름 전송과 섞이지 않는다.
+  mock.timers.enable({ apis: ["setTimeout"] });
   requests.length = 0;
   localStore = new Map();
   sessionStore = new Map();
@@ -33,6 +36,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  mock.timers.reset();
   globalThis.fetch = originalFetch;
   Date.now = originalNow;
   if (originalWindow) Object.defineProperty(globalThis, "window", originalWindow);
@@ -145,4 +149,89 @@ test("세션 저장소 쓰기만 실패해도 메모리의 최근 활동 시각�
   now += 1000;
   await trackUsageEvent("page_view");
   assert.equal(payload(2).sessionId, payload(3).sessionId);
+});
+
+test("집계 이벤트와 클릭·화면 이탈을 한 세션의 흐름으로 묶어 보낸다", async () => {
+  const { trackUsageEvent, trackUserFlowEvent } = await import("./usage-analytics");
+  const { userFlowLog } = await import("./user-flow-log");
+  const flowBatches = () =>
+    requests
+      .filter(request => request.url.endsWith("/usage/flow-events"))
+      .map(
+        request =>
+          JSON.parse(String(request.init?.body)) as {
+            sessionId: string;
+            events: Array<{
+              sequence: number;
+              eventType: string;
+              path: string;
+              target?: string;
+              label?: string;
+              durationMs?: number;
+              scrollDepth?: number;
+            }>;
+          },
+      );
+  const drain = async () => {
+    for (let sentCount = -1; sentCount !== requests.length; ) {
+      sentCount = requests.length;
+      await userFlowLog.flush();
+    }
+  };
+  // 앞선 테스트가 쌓아 둔 흐름 이벤트를 비우고 시작한다.
+  await drain();
+  requests.length = 0;
+
+  let now = 2_000_000_000_000;
+  Date.now = () => now;
+  await trackUsageEvent("page_view", undefined, { path: "/ko-KR/blog/dev/article?ref=private" });
+  trackUserFlowEvent("click", { target: "link:/ko-KR/game", label: "게임 센터" });
+  await drain();
+  // 오래 읽다가 떠난 기록은 새 세션이 아니라 보고 있던 세션에 남는다.
+  now += 40 * 60 * 1000;
+  trackUserFlowEvent("page_leave", {
+    path: "/ko-KR/blog/dev/article",
+    durationMs: 2_400_000,
+    scrollDepth: 80,
+  });
+  await trackUsageEvent("game_started", "sky_drop", { path: "/ko-KR/game/sky-drop" });
+  trackUserFlowEvent("click", { path: "/unknown/person@example.com", target: "button:secret" });
+  now += 30 * 60 * 1000;
+  trackUserFlowEvent("click", { path: "/ko-KR/game/sky-drop", target: "button:retry" });
+  await drain();
+
+  const events = flowBatches().flatMap(batch =>
+    batch.events.map(event => ({ ...event, sessionId: batch.sessionId })),
+  );
+  const firstSessionId = payload(0).sessionId;
+  assert.deepEqual(
+    events.map(event => [event.sessionId === firstSessionId, event.sequence, event.eventType]),
+    [
+      [true, 0, "session_start"],
+      [true, 1, "page_view"],
+      [true, 2, "click"],
+      [true, 3, "page_leave"],
+      [true, 4, "game_started"],
+      [false, 0, "session_start"],
+      [false, 1, "click"],
+    ],
+  );
+  assert.deepEqual(
+    events.map(event => event.path),
+    [
+      "/ko-KR/blog/:slug",
+      "/ko-KR/blog/:slug",
+      "/ko-KR",
+      "/ko-KR/blog/:slug",
+      "/ko-KR/game/sky-drop",
+      "/ko-KR/game/sky-drop",
+      "/ko-KR/game/sky-drop",
+    ],
+  );
+  assert.deepEqual(
+    [events[2].target, events[2].label, events[3].durationMs, events[3].scrollDepth],
+    ["link:/ko-KR/game", "게임 센터", 2_400_000, 80],
+  );
+  assert.equal(events[4].target, "sky_drop");
+  assert.equal(JSON.stringify(flowBatches()).includes("private"), false);
 });

@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Header,
+  Headers,
   HttpCode,
   HttpStatus,
   Post,
@@ -27,8 +28,13 @@ import {
   UsageEventDto,
   UsageSummaryDto,
   UsageSummaryQueryDto,
+  UserFlowBatchDto,
 } from './usage.dto';
-import { UsageIngestGuard, UsageReadGuard } from './usage.guard';
+import {
+  UsageIngestGuard,
+  UsageReadGuard,
+  UserFlowIngestGuard,
+} from './usage.guard';
 import { UsageService } from './usage.service';
 
 @ApiTags('Usage')
@@ -63,6 +69,32 @@ export class UsageController {
   })
   async record(@Body() event: UsageEventDto): Promise<void> {
     await this.usageService.record(event);
+  }
+
+  @Post('flow-events')
+  @HttpCode(HttpStatus.ACCEPTED)
+  @UseGuards(UserFlowIngestGuard)
+  @ApiOperation({
+    summary:
+      '익명 세션의 사용자 흐름 이벤트 묶음 저장 (eventId 중복은 한 번만 반영)',
+  })
+  @ApiAcceptedResponse({
+    description:
+      '묶음 저장 완료. 이미 저장된 이벤트와 자동화 도구(검색 로봇 등)의 묶음은 저장하지 않음',
+  })
+  @ApiForbiddenResponse({
+    description: '허용되지 않은 브라우저 origin',
+    type: ApiErrorResponseDto,
+  })
+  @ApiTooManyRequestsResponse({
+    description: 'IP별 시간당 600회 초과',
+    type: ApiErrorResponseDto,
+  })
+  async recordFlow(
+    @Body() batch: UserFlowBatchDto,
+    @Headers('user-agent') userAgent?: string,
+  ): Promise<void> {
+    await this.usageService.recordFlow(batch, userAgent);
   }
 
   @Get('summary')

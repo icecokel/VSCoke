@@ -34,7 +34,11 @@ import { BeatJevRateLimitGuard } from './beat-jev/beat-jev-rate-limit.guard';
 import { JevClientService } from './beat-jev/jev-client.service';
 import { UsageController } from './usage/usage.controller';
 import { UsageService } from './usage/usage.service';
-import { UsageIngestGuard, UsageReadGuard } from './usage/usage.guard';
+import {
+  UsageIngestGuard,
+  UsageReadGuard,
+  UserFlowIngestGuard,
+} from './usage/usage.guard';
 import { ResumeController } from './resume/resume.controller';
 import { ResumeService } from './resume/resume.service';
 import {
@@ -95,6 +99,7 @@ const contractGuardStubProvider = (provide: InjectionToken): Provider => ({
     contractGuardStubProvider(ClientErrorRateLimitGuard),
     contractStubProvider(UsageService),
     contractGuardStubProvider(UsageIngestGuard),
+    contractGuardStubProvider(UserFlowIngestGuard),
     contractGuardStubProvider(UsageReadGuard),
   ],
 })

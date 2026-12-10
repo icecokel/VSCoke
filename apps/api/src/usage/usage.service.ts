@@ -4,11 +4,15 @@ import type {
   UsageEventDto,
   UsageSummaryDto,
   UsageSummaryQueryDto,
+  UserFlowBatchDto,
 } from './usage.dto';
 import {
   getUsageDateRange,
+  isAutomatedUserAgent,
   normalizeUsagePath,
+  sanitizeUserFlowLabel,
   validateUsageFeature,
+  validateUserFlowEvent,
 } from './usage-validation';
 
 @Injectable()
@@ -32,6 +36,42 @@ export class UsageService {
         event.feature ?? null,
         event.durationMs ?? null,
       ],
+    );
+  }
+
+  async recordFlow(
+    batch: UserFlowBatchDto,
+    userAgent: string | undefined,
+  ): Promise<void> {
+    const events = batch.events.map((event) => {
+      validateUserFlowEvent(event);
+      return {
+        ...event,
+        path: normalizeUsagePath(event.path),
+        label: sanitizeUserFlowLabel(event.label),
+      };
+    });
+    // 형식 검증은 사람과 같게 하되, 자동화 도구의 방문은 흐름 로그에 섞지 않는다.
+    if (isAutomatedUserAgent(userAgent)) return;
+    // 묶음을 한 문장으로 넣어 이벤트 수만큼 왕복하지 않는다. 발생 시각은 브라우저 시계 대신
+    // 서버 시각에서 경과 시간을 빼서 구한다.
+    await this.dataSource.query(
+      `INSERT INTO "user_flow_events"
+        ("eventId", "visitorId", "sessionId", "sequence", "eventType", "path",
+         "target", "label", "durationMs", "scrollDepth", "referrerHost",
+         "deviceType", "occurredAt")
+       SELECT event."eventId", $1, $2, event."sequence", event."eventType",
+         event."path", event."target", event."label", event."durationMs",
+         event."scrollDepth", event."referrerHost", event."deviceType",
+         now() - make_interval(secs => event."ageMs" / 1000.0)
+       FROM jsonb_to_recordset($3::jsonb) AS event(
+         "eventId" uuid, "sequence" integer, "eventType" text, "path" text,
+         "target" text, "label" text, "durationMs" integer,
+         "scrollDepth" integer, "referrerHost" text, "deviceType" text,
+         "ageMs" integer
+       )
+       ON CONFLICT ("eventId") DO NOTHING`,
+      [batch.visitorId, batch.sessionId, JSON.stringify(events)],
     );
   }
 

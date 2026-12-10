@@ -1,6 +1,9 @@
 import type { DataSource } from 'typeorm';
 import { UsageService } from './usage.service';
-import type { UsageEventDto } from './usage.dto';
+import type { UsageEventDto, UserFlowBatchDto } from './usage.dto';
+
+const browserUserAgent =
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
 const event: UsageEventDto = {
   eventId: 'a5fa93a9-5f91-44f0-9f6e-02e4360a1594',
@@ -49,6 +52,86 @@ describe('UsageService', () => {
     await expect(
       service.record({ ...event, eventName: 'chat_failed', feature: 'wordle' }),
     ).rejects.toThrow();
+    expect(query).not.toHaveBeenCalled();
+  });
+
+  it('stores a flow batch with one statement and derives the time from the server clock', async () => {
+    const query = jest.fn().mockResolvedValue([]);
+    const service = new UsageService({ query } as unknown as DataSource);
+    const batch: UserFlowBatchDto = {
+      visitorId: event.visitorId,
+      sessionId: event.sessionId,
+      events: [
+        {
+          eventId: event.eventId,
+          sequence: 0,
+          eventType: 'page_view',
+          path: '/ko-KR/share/private-token',
+          ageMs: 1500,
+        },
+        {
+          eventId: 'd5fa93a9-5f91-44f0-9f6e-02e4360a1594',
+          sequence: 1,
+          eventType: 'click',
+          path: '/ko-KR/share/private-token',
+          target: 'button:share-copy',
+          label: 'person@example.com',
+          ageMs: 0,
+        },
+      ],
+    };
+    await service.recordFlow(batch, browserUserAgent);
+    expect(query).toHaveBeenCalledTimes(1);
+    const [sql, parameters] = query.mock.calls[0] as [string, unknown[]];
+    expect(sql).toContain('INSERT INTO "user_flow_events"');
+    expect(sql).toContain('ON CONFLICT ("eventId") DO NOTHING');
+    expect(sql).toContain('now() - make_interval(secs => event."ageMs"');
+    expect(sql).not.toContain('private-token');
+    expect(parameters.slice(0, 2)).toEqual([event.visitorId, event.sessionId]);
+    const stored = JSON.parse(parameters[2] as string) as {
+      path: string;
+      label?: string;
+    }[];
+    expect(stored.map((row) => row.path)).toEqual([
+      '/ko-KR/share/:id',
+      '/ko-KR/share/:id',
+    ]);
+    // 개인정보로 보이는 문구는 브라우저가 보냈더라도 저장하지 않는다.
+    expect(parameters[2]).not.toContain('person@example.com');
+    expect(stored[1].label).toBeUndefined();
+
+    // 검색 로봇과 헤드리스 브라우저의 묶음은 받되 저장하지 않는다.
+    for (const userAgent of [undefined, 'Googlebot/2.1', 'HeadlessChrome']) {
+      await service.recordFlow(batch, userAgent);
+    }
+    expect(query).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects the whole flow batch when one event is invalid', async () => {
+    const query = jest.fn();
+    const service = new UsageService({ query } as unknown as DataSource);
+    const valid = {
+      eventId: event.eventId,
+      sequence: 0,
+      eventType: 'page_view' as const,
+      path: '/ko-KR',
+      ageMs: 0,
+    };
+    for (const invalid of [
+      { ...valid, eventType: 'click' as const },
+      { ...valid, path: '/ko-KR/private/secret' },
+    ]) {
+      await expect(
+        service.recordFlow(
+          {
+            visitorId: event.visitorId,
+            sessionId: event.sessionId,
+            events: [valid, invalid],
+          },
+          browserUserAgent,
+        ),
+      ).rejects.toThrow();
+    }
     expect(query).not.toHaveBeenCalled();
   });
 

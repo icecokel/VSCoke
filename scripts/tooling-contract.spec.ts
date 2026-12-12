@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFile, execFileSync } from "node:child_process";
+import { execFile, execFileSync, spawnSync } from "node:child_process";
 import { once } from "node:events";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
@@ -88,6 +88,30 @@ test("운영 환경 Secret은 검증되고 비밀값과 셸 문자를 그대로 
   } finally {
     rmSync(fixture, { recursive: true, force: true });
   }
+});
+
+test("pre-push는 원격 main이 하나라도 포함되면 검증 전에 중단한다", () => {
+  const runHook = (input: string) =>
+    spawnSync("sh", ["-c", 'pnpm() { echo "$*"; }; . .husky/pre-push'], {
+      cwd: root,
+      encoding: "utf8",
+      input,
+    });
+  const feature = "refs/heads/main abc refs/heads/feature def\n";
+  for (const input of [
+    "refs/heads/main abc refs/heads/main def\n",
+    `${feature}HEAD abc refs/heads/main def\n`,
+    "(delete) 000 refs/heads/main def\n",
+  ]) {
+    const result = runHook(input);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /main.*PR/);
+    assert.equal(result.stdout, "");
+  }
+
+  const allowed = runHook(`${feature}refs/tags/main abc refs/tags/main 000\n`);
+  assert.equal(allowed.status, 0);
+  assert.match(allowed.stdout, /type:check:web[\s\S]+lint[\s\S]+build[\s\S]+e2e:smoke/);
 });
 
 test("문서와 CI의 Playwright 명령은 옵션 종료 구분자를 전달하지 않는다", () => {

@@ -29,6 +29,9 @@
     "e2e:update-snapshots": "pnpm --filter @vscoke/web e2e:update-snapshots",
     "lint": "pnpm --filter @vscoke/web lint && pnpm --filter @vscoke/api lint",
     "lint:web": "pnpm --filter @vscoke/web lint",
+    "lint:design": "pnpm --filter @vscoke/web exec eslint --config eslint-design.config.mjs src",
+    "check:design": "designsnitch check apps/web/src",
+    "check:design:pr": "node scripts/check-design-pr.mjs",
     "lint:fix": "pnpm --filter @vscoke/web lint:fix && pnpm --filter @vscoke/api lint:fix",
     "lint:fix:web": "pnpm --filter @vscoke/web lint:fix",
     "format": "prettier --write .",
@@ -48,6 +51,7 @@
     "test:tooling": "pnpm --filter @vscoke/web exec tsx --test ../../scripts/*.spec.ts"
   },
   "devDependencies": {
+    "designsnitch": "0.8.1",
     "husky": "^9.1.7",
     "lint-staged": "^16.4.0",
     "prettier": "^3.8.4",

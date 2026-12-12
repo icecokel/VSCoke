@@ -1,0 +1,15 @@
+{
+  "lang": "ko",
+  "tokens": "./apps/web/src/app/globals.css",
+  "components": {
+    "path": "./apps/web/src/components/ui",
+    "replaces": {
+      "button": "Button",
+      "input": {
+        "component": "Input",
+        "when": { "type": [null, "text", "email", "password", "search", "tel", "url", "number"] }
+      },
+      "textarea": "Textarea"
+    }
+  }
+}

@@ -97,6 +97,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # PR 병합 커밋과 비교 대상인 main 부모 커밋을 함께 받는다.
+          fetch-depth: 2
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -110,6 +113,12 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Check new designsnitch errors
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: pnpm check:design:pr "$BASE_SHA"
 
       - name: Install Playwright Chromium
         run: pnpm --filter @vscoke/web exec playwright install --with-deps chromium

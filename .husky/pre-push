@@ -1,6 +1,14 @@
 #!/usr/bin/env sh
 set -eu
 
+# HEAD:main처럼 로컬 브랜치와 푸시 대상이 다른 경우도 확인한다.
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "[pre-push] main에 직접 푸시할 수 없습니다. 작업 브랜치를 푸시하고 main으로 PR을 열어 주세요." >&2
+    exit 1
+  fi
+done
+
 export NEXT_PUBLIC_API_URL="${NEXT_PUBLIC_API_URL:-https://api.icecoke.kr}"
 
 echo "[pre-push] 웹 타입 체크를 실행합니다."

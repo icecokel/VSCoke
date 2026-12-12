@@ -23,21 +23,24 @@ apps/api -> NestJS backend
 
 루트 스크립트는 workspace 명령을 감싸는 진입점이다.
 
-| 목적              | 명령                      |
-| ----------------- | ------------------------- |
-| 웹 개발           | `pnpm dev:web`            |
-| API 개발          | `pnpm dev:api`            |
-| 전체 빌드         | `pnpm build`              |
-| 웹 빌드           | `pnpm build:web`          |
-| API 빌드          | `pnpm build:api`          |
-| 웹 lint           | `pnpm lint:web`           |
-| 전체 lint         | `pnpm lint`               |
-| 웹 타입 체크      | `pnpm type:check:web`     |
-| API test          | `pnpm test:api`           |
-| API E2E test      | `pnpm test:api:e2e`       |
-| OpenAPI 타입 생성 | `pnpm generate:types`     |
-| API 계약 확인     | `pnpm check:api-contract` |
-| unused code check | `pnpm knip`               |
+| 목적              | 명령                               |
+| ----------------- | ---------------------------------- |
+| 웹 개발           | `pnpm dev:web`                     |
+| API 개발          | `pnpm dev:api`                     |
+| 전체 빌드         | `pnpm build`                       |
+| 웹 빌드           | `pnpm build:web`                   |
+| API 빌드          | `pnpm build:api`                   |
+| 웹 lint           | `pnpm lint:web`                    |
+| 웹 디자인 검사    | `pnpm check:design`                |
+| 웹 디자인 ESLint  | `pnpm lint:design`                 |
+| PR 디자인 검사    | `pnpm check:design:pr origin/main` |
+| 전체 lint         | `pnpm lint`                        |
+| 웹 타입 체크      | `pnpm type:check:web`              |
+| API test          | `pnpm test:api`                    |
+| API E2E test      | `pnpm test:api:e2e`                |
+| OpenAPI 타입 생성 | `pnpm generate:types`              |
+| API 계약 확인     | `pnpm check:api-contract`          |
+| unused code check | `pnpm knip`                        |
 
 Web E2E 명령과 선택 기준은 [Playwright CLI 테스트 흐름 스펙](./playwright-cli-test-spec.md)을
 따른다.
@@ -194,17 +197,49 @@ API 배포 후 공개 endpoint를 확인할 때:
 pnpm smoke:api:remote
 ```
 
+### 디자인 시스템 검사
+
+`pnpm check:design`은 `apps/web/src`의 CSS와 스크립트를 함께 검사한다. 한 파일만 확인할 때는
+`pnpm exec designsnitch check apps/web/src/components/app-sidebar.tsx`처럼 경로를 지정한다.
+`pnpm lint:design`은 웹 ESLint에 designsnitch 권장 규칙을 추가해 JS와 TS 파일을 검사한다.
+두 명령은 기존 위반도 오류로 보고하며 `pnpm lint:web`과 별도로 실행한다.
+
+PR의 필수 검사 `Web`은 `pnpm check:design:pr`에 PR 기준 커밋을 넘긴다. 같은 설정으로
+기준 커밋과 PR 병합 결과의 웹 소스를 검사한다. Git이 감지한 파일명 변경과 줄 이동을 반영하고,
+같은 변경 구간에서는 규칙과 위반 값이 같은 기존 오류 수만큼 허용한다.
+새 오류가 있거나 기준 커밋과 검사 설정을 읽지 못하면 머지를 막는다. 경고는 개수만 표시한다.
+로컬에서는 최신 `origin/main`을 반영한 뒤 `pnpm check:design:pr origin/main`으로
+커밋 전 파일까지 비교할 수 있다.
+
+두 검사 모두 루트의 [designsnitch.config.json](../designsnitch.config.json)을 읽는다.
+색상은 `apps/web/src/app/globals.css`에서 가져오고, 일반 버튼과 입력란은
+`apps/web/src/components/ui`의 `Button`, `Input`, `Textarea`와 대조한다.
+게임판의 칸이나 가상 키보드는 크기와 키 입력 동작을 확인한 뒤 교체 여부를 결정한다.
+
+Codex와 Claude Code의 프로젝트 훅은 세션 시작 시 기존 위반을 기록한다.
+Codex는 `apply_patch` 직후, Claude Code는 `Edit`, `Write`, `MultiEdit` 직후 새 오류를 알린다.
+Codex에서 프로젝트 훅을 처음 사용할 때는 승인이 필요하다.
+두 도구 모두 종료할 때 셸로 수정한 파일까지 Git 변경 목록으로 확인한다.
+자동 교체 가능한 새 오류와 구문 분석 오류가 남아 있으면 종료를 막는다.
+
 ## Git hook과 PR 검증
 
 로컬 hook은 Husky로 관리한다.
 
-| Hook         | 실행 내용                                                          |
-| ------------ | ------------------------------------------------------------------ |
-| `pre-commit` | staged 파일에 `lint-staged` 실행                                   |
-| `commit-msg` | 한국어 커밋 메시지 규칙 검증                                       |
-| `pre-push`   | `pnpm type:check:web`, `pnpm lint`, `pnpm build`, `pnpm e2e:smoke` |
+| Hook         | 실행 내용                                                                                   |
+| ------------ | ------------------------------------------------------------------------------------------- |
+| `pre-commit` | staged 파일에 `lint-staged` 실행                                                            |
+| `commit-msg` | 한국어 커밋 메시지 규칙 검증                                                                |
+| `pre-push`   | 원격 `main` 푸시 차단 후 `pnpm type:check:web`, `pnpm lint`, `pnpm build`, `pnpm e2e:smoke` |
 
-PR 자동 검증은 `.github/workflows/pull-request-check.yml`에서 실행한다.
+작업 브랜치를 푸시하고 `main`을 대상으로 PR을 연다. GitHub의
+[main-pr-and-ci 규칙](https://github.com/icecokel/VSCoke/rules/29349476)은 관리자 예외 없이
+`main`에 직접 푸시하거나 강제 푸시하는 작업과 브랜치 삭제를 차단한다.
+
+PR을 열거나 새 커밋을 푸시하면 `.github/workflows/pull-request-check.yml`이 실행된다.
+최신 `main`을 반영한 상태에서 GitHub Actions의 `API`와 `Web` 검사를 모두 통과해야
+머지할 수 있다. 다른 사람의 리뷰 승인은 필수가 아니다. 두 검사 이름을 변경할 때는
+GitHub 규칙의 필수 검사 이름도 함께 갱신한다.
 
 PR이 실제로 실행하는 job과 spec은 `.github/workflows/pull-request-check.yml`이 기준이다. 테스트
 선택 정책과 전체 회귀 방법은 [Playwright CLI 테스트 흐름 스펙](./playwright-cli-test-spec.md)을

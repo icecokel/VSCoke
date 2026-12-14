@@ -55,7 +55,8 @@ const Resume = ({ document: resume }: { document: ResumeDocument }) => {
       });
     };
     window.addEventListener("hashchange", restore);
-    restore();
+    // 해시가 없는 첫 진입에서는 hydration 전에 사용자가 이동한 위치를 유지한다.
+    if (window.location.hash) restore();
     return () => {
       window.removeEventListener("hashchange", restore);
       cancelAnimationFrame(frame);

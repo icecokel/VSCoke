@@ -582,3 +582,29 @@ test("README에서 소개와 회사별 프로젝트를 접고 전체를 다시 �
   await readme.getByRole("button", { name: messages.readmePage.collapse }).click();
   await expect(project).toHaveAttribute("aria-expanded", "false");
 });
+
+test("첫 화면의 스크립트가 늦게 준비돼도 사용자가 내려간 위치를 유지한다", async ({ page }) => {
+  let releaseScripts = () => {};
+  const gate = new Promise<void>(resolve => {
+    releaseScripts = resolve;
+  });
+  await page.route("**/_next/static/chunks/**", async route => {
+    await gate;
+    await route.continue();
+  });
+  const scroll = page.locator("#main-scroll-container");
+  const personal = page.locator("#personal-projects");
+  try {
+    await page.goto("/ko-KR/readme", { waitUntil: "commit" });
+    await expect(personal).toBeVisible();
+    await personal.evaluate(element => element.scrollIntoView({ block: "center" }));
+    await expect.poll(() => scroll.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+  } finally {
+    releaseScripts();
+  }
+  await expect(
+    page.getByTestId("history-tab-rail").locator('button[aria-current="page"]'),
+  ).toBeVisible();
+  await expect(personal).toBeInViewport();
+  await expect.poll(() => scroll.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+});

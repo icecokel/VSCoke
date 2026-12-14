@@ -73,7 +73,7 @@ test.describe("딥링크 직접 진입", () => {
     const { locale, messages } = await resolveLocaleAndMessages(page);
 
     await gotoWithRetry(page, `/${locale}/readme`);
-    await page.getByRole("button", { name: messages.profile.proposal }).click();
+    await page.getByRole("button", { name: messages.readmePage.contact }).click();
 
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();

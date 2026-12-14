@@ -1,0 +1,649 @@
+:global(#main-scroll-container):has(> .readme) {
+  max-width: none;
+  padding: 0;
+  scroll-padding-block: 16px 36px;
+}
+.readme {
+  --ink: var(--color-gray-50);
+  --muted: var(--color-gray-300);
+  --paper: var(--color-gray-800);
+  --bright: var(--color-white);
+  --accent: var(--color-blue-100);
+  --blue: var(--color-blue-300);
+  --rule: color-mix(in srgb, var(--ink) 15%, transparent);
+  --focus: color-mix(in srgb, var(--blue) 24%, transparent);
+  --mono: Menlo, Consolas, monospace;
+  color: var(--ink);
+  min-height: 100%;
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  line-height: 1.8;
+  font-size: 15px;
+  letter-spacing: -0.019em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.readme :is(h1, h2, h3, h4, h5) {
+  color: var(--bright);
+  line-height: 1.4;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+.readme :is(a, button, summary) {
+  cursor: pointer;
+}
+.readme :is(a, button, summary):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.readme svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+.readme :is(a, button) {
+  transition:
+    color 0.15s,
+    background-color 0.15s;
+}
+.readme button svg:first-child {
+  transition: transform 0.16s;
+}
+.readme :is(.fold, .row)[aria-expanded="true"] :is(svg:first-child) {
+  transform: rotate(90deg);
+}
+.readme
+  :is(
+    .bar,
+    .tools,
+    .breadcrumb,
+    .actions,
+    .status,
+    .sectionTitle,
+    .career header,
+    .outlineTitle,
+    .outline a
+  ) {
+  display: flex;
+  align-items: center;
+}
+.bar {
+  position: relative;
+  gap: 12px;
+  padding: 0 16px;
+  height: 44px;
+  background: var(--paper);
+  box-shadow: 0 2px 5px color-mix(in srgb, var(--color-black) 18%, transparent);
+  border-bottom: 1px solid var(--rule);
+  font-size: 13px;
+}
+.breadcrumb {
+  color: var(--ink);
+  gap: 7px;
+  margin-right: auto;
+}
+.breadcrumb svg {
+  width: 13px;
+  color: var(--muted);
+}
+.breadcrumb > svg:nth-of-type(2) {
+  color: var(--accent);
+  width: 16px;
+}
+.tools {
+  gap: 2px;
+}
+.readme .tool {
+  border-radius: 3px;
+  box-shadow: none;
+  border: 0;
+  color: var(--ink);
+  background: none;
+  width: auto;
+  gap: 7px;
+  font-weight: 400;
+  font-size: 13px;
+  padding: 0 9px;
+  height: 30px;
+}
+.readme .tool:hover,
+.readme .ask:hover,
+.outline a:hover,
+.readme .row:hover,
+.readme .more:hover {
+  background: var(--color-gray-700);
+  color: var(--bright);
+}
+.status {
+  position: sticky;
+  bottom: 0;
+  background: var(--blue);
+  padding: 0 15px;
+  min-height: 25px;
+  gap: 20px;
+  font-size: 12px;
+  color: var(--bright);
+  z-index: 4;
+}
+.status span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.status .roles {
+  margin-left: auto;
+}
+.status svg {
+  height: 14px;
+  width: 14px;
+}
+.inner {
+  display: grid;
+  flex: 1;
+  align-items: start;
+  min-width: 0;
+  width: 100%;
+}
+.body {
+  min-width: 0;
+  padding-bottom: 54px;
+}
+.readme .primary,
+.readme .ask {
+  border-radius: 3px;
+  box-shadow: none;
+  height: 37px;
+  font-size: 14px;
+  font-weight: 500;
+  padding-inline: 15px;
+}
+.readme .primary {
+  background: var(--blue);
+  color: var(--bright);
+}
+.readme .primary:hover {
+  background: var(--color-blue-400);
+}
+.readme .ask {
+  color: var(--accent);
+  border: 1px solid var(--rule);
+  background: transparent;
+}
+.actions {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.readme .more {
+  color: var(--accent);
+  font-weight: 400;
+  gap: 5px;
+  height: 28px;
+  font-size: 13px;
+  padding-inline: 4px;
+  border-radius: 3px;
+}
+.more[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.sectionTitle {
+  justify-content: space-between;
+  margin: 36px 0 20px;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 10px;
+}
+.sectionTitle h2,
+.end h2 {
+  font-size: 24px;
+}
+.sectionTitle .more {
+  color: var(--muted);
+}
+.readme .period {
+  font: 13px/1.6 var(--mono);
+  color: var(--muted);
+  letter-spacing: 0;
+}
+.career {
+  margin-bottom: 36px;
+}
+.career header {
+  flex-wrap: wrap;
+  gap: 3px 14px;
+}
+.career .role {
+  font-size: 14px;
+  color: var(--muted);
+}
+.career header .period {
+  margin-left: auto;
+}
+.readme .fold,
+.readme .row {
+  background: none;
+  color: inherit;
+  white-space: normal;
+  height: auto;
+  text-align: left;
+  justify-content: start;
+  border-radius: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  padding: 0;
+  line-height: inherit;
+}
+.readme .fold {
+  font-size: 21px;
+  gap: 9px;
+}
+.readme .fold:hover {
+  color: var(--accent);
+}
+.fold svg,
+.row svg:first-child {
+  color: var(--muted);
+}
+.summary {
+  margin-top: 12px;
+  white-space: pre-line;
+}
+.skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 14px 0;
+}
+.skills :is(span, summary) {
+  padding: 3px 7px;
+  list-style: none;
+  font: 12px/1.6 var(--mono);
+  border-radius: 3px;
+  background: var(--color-gray-600);
+  color: var(--accent);
+}
+.skills summary::-webkit-details-marker {
+  display: none;
+}
+.skills summary {
+  width: fit-content;
+  color: var(--ink);
+}
+.skills details p {
+  font-size: 13px;
+  color: var(--muted);
+}
+.readme .row {
+  display: flex;
+  gap: 10px;
+  padding: 9px 6px;
+  width: 100%;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.row svg:nth-child(2) {
+  color: var(--accent);
+}
+.detail {
+  font-size: 15px;
+  padding: 8px 0 2px 18px;
+  line-height: 1.86;
+}
+.end ul {
+  list-style: disc;
+  padding-left: 20px;
+}
+.detail li::marker {
+  color: var(--accent);
+}
+.end a {
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+  gap: 4px;
+}
+.end a:hover {
+  text-decoration: underline;
+}
+.end h2 {
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 9px;
+  margin-bottom: 20px;
+}
+.end h3 {
+  font-size: 18px;
+  margin: 8px 0;
+}
+.end p {
+  margin: 6px 0;
+}
+.identity strong {
+  color: var(--bright);
+  font-size: 42px;
+  line-height: 1.35;
+  letter-spacing: -0.04em;
+}
+.identity strong span {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-weight: 400;
+}
+.identity > div > span {
+  color: var(--muted);
+  font: 16px/1.6 var(--mono);
+  margin-top: 5px;
+}
+.avatar {
+  object-position: center 36%;
+}
+.profile h1 {
+  margin: 0;
+  font-size: clamp(21px, 2.2vw, 30px);
+  text-wrap: balance;
+}
+.intro {
+  line-height: 1.88;
+}
+.intro .more {
+  margin: 5px 0 0 -4px;
+}
+.profile .actions {
+  margin-top: 16px;
+}
+.readme .inner {
+  max-width: 1250px;
+  margin: 0 auto;
+  grid-template-columns: minmax(0, 1fr) 238px;
+  column-gap: clamp(32px, 5vw, 80px);
+  padding: 46px 52px 0;
+}
+.readme .profile {
+  position: relative;
+}
+.readme .avatar {
+  position: absolute;
+  top: 0;
+  right: 6px;
+  width: 126px;
+  height: 126px;
+  outline: 1px solid var(--rule);
+  outline-offset: 5px;
+}
+.readme .identity > div {
+  display: flex;
+  align-items: baseline;
+  gap: 4px 20px;
+  flex-wrap: wrap;
+}
+
+.readme .identity {
+  padding-right: 150px;
+  min-height: 145px;
+}
+.readme .profile h1 {
+  margin-top: 16px;
+  padding-bottom: 24px;
+  font-size: clamp(24px, 2vw, 30px);
+  max-width: 24em;
+  color: var(--ink);
+}
+.readme .intro {
+  border-left: 3px solid var(--color-blue-400);
+  padding-left: 18px;
+}
+.sectionTitle h2 span,
+.end h2 span {
+  font: 400 22px/1 var(--mono);
+  color: var(--accent);
+}
+.readme .work {
+  margin-left: 25px;
+}
+.readme .rows {
+  border-left: 1px solid var(--rule);
+  padding-left: 8px;
+}
+.outline {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  max-height: calc(100dvh - 140px);
+  overflow-y: auto;
+}
+.outline {
+  border-left: 1px solid var(--rule);
+  padding-left: 10px;
+  font-size: 14px;
+}
+.outlineTitle {
+  gap: 6px;
+  font-size: 13px;
+  padding: 6px 4px 10px;
+  color: var(--muted);
+}
+.outline a {
+  gap: 8px;
+  color: var(--ink);
+  padding: 6px 4px 6px 24px;
+  line-height: 1.65;
+}
+.outline a svg {
+  width: 14px;
+  color: var(--accent);
+}
+.outline .outlineGroup {
+  padding-left: 2px;
+}
+.outline .outlineGroup svg:first-child {
+  color: var(--muted);
+}
+.outline .entries {
+  margin-left: 30px;
+  border-left: 1px solid var(--rule);
+}
+.outline .entries a {
+  padding-left: 14px;
+  font-size: 13px;
+}
+.outline a[aria-current] {
+  background: var(--focus);
+  color: var(--bright);
+}
+
+.breadcrumb span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.breadcrumb {
+  min-width: 0;
+}
+.end {
+  margin-top: 32px;
+}
+.end article {
+  margin: 15px 0;
+}
+.end article > span {
+  color: var(--muted);
+  font-size: 14px;
+}
+.rows article header {
+  justify-content: space-between;
+  gap: 2px 8px;
+}
+.rows article header :is(h2, h3) {
+  flex: 1;
+  min-width: min(100%, 240px);
+  font-size: 15px;
+}
+.rows article .more {
+  font-size: 12px;
+}
+.career .work .period {
+  margin-left: 32px;
+}
+.readme .outlineTitle {
+  font-weight: 700;
+}
+.readme .body:lang(ja) {
+  word-break: normal;
+}
+.readme .body:lang(en) {
+  letter-spacing: 0;
+}
+@media (max-width: 1160px) {
+  .readme .inner {
+    grid-template-columns: minmax(0, 1fr) 202px;
+    gap: 34px;
+    padding: 34px 32px 0;
+  }
+  .readme .identity > div {
+    gap: 3px 13px;
+  }
+  .readme .identity strong {
+    font-size: 36px;
+  }
+  .readme .avatar {
+    width: 107px;
+    height: 107px;
+  }
+  .readme .identity {
+    padding-right: 130px;
+    min-height: 128px;
+  }
+}
+@media (max-width: 950px) {
+  .readme .inner {
+    display: block;
+  }
+  .outline {
+    display: none;
+  }
+}
+@media (max-width: 670px) {
+  .bar {
+    padding-inline: 10px;
+    gap: 6px;
+  }
+  .breadcrumb {
+    font: 12px var(--mono);
+    gap: 5px;
+  }
+  .breadcrumb span,
+  .breadcrumb > svg:first-of-type,
+  .tools .tool span {
+    display: none;
+  }
+  .readme .tool {
+    width: 36px;
+    height: 36px;
+    justify-content: center;
+    padding: 0;
+  }
+  .status {
+    padding-inline: 10px;
+    gap: 10px;
+    font-size: 11px;
+    flex-wrap: wrap;
+  }
+  .status .roles,
+  .status .encoding {
+    display: none;
+  }
+  .status span:first-child {
+    margin-right: auto;
+  }
+  .status span:nth-last-child(3) {
+    display: none;
+  }
+  .readme {
+    font-size: 14px;
+  }
+  .readme .inner {
+    padding: 26px 20px 0;
+  }
+  .readme .identity > div {
+    display: block;
+    margin-right: 86px;
+    min-height: 74px;
+  }
+  .readme .identity {
+    padding: 0;
+    min-height: 0;
+  }
+  .readme .identity strong {
+    display: block;
+    font-size: 30px;
+  }
+  .readme .avatar {
+    width: 70px;
+    height: 70px;
+    top: 1px;
+    right: 4px;
+    outline-offset: 3px;
+  }
+  .identity > div > span {
+    font-size: 13px;
+  }
+  .readme .profile h1 {
+    margin: 18px 0 15px;
+    padding: 0;
+    font-size: 21px;
+  }
+  .readme .intro {
+    padding-left: 12px;
+  }
+  .readme .primary,
+  .readme .ask {
+    font-size: 13px;
+    padding-inline: 11px;
+    height: 38px;
+    gap: 7px;
+  }
+  .sectionTitle {
+    margin: 36px 0 16px;
+  }
+  .sectionTitle h2,
+  .end h2 {
+    font-size: 21px;
+  }
+  .career header {
+    gap: 5px 10px;
+  }
+  .career .role {
+    font-size: 13px;
+  }
+  .readme .fold {
+    font-size: 18px;
+    gap: 6px;
+  }
+  .career header .period {
+    width: 100%;
+    padding-left: 22px;
+    font-size: 12px;
+  }
+  .readme .work {
+    margin-left: 0;
+  }
+  .readme .row {
+    font-size: 14px;
+    gap: 6px;
+    padding: 9px 2px;
+  }
+  .skills {
+    gap: 5px;
+  }
+  .skills :is(summary, span) {
+    font-size: 11px;
+  }
+  .detail {
+    font-size: 14px;
+    padding: 3px 0 4px;
+  }
+  .rows article header .more {
+    margin-left: 42px;
+  }
+}

@@ -40,6 +40,7 @@ test("빈 ID와 중복 ID가 있는 프로젝트도 각 검색 결과의 제목�
       .locator(`[id="${id}"] > header`)
       .getByRole("heading", { name: project.title, exact: true });
     await expect(heading).toBeInViewport({ ratio: 1 });
+    await expect(heading.getByRole("button")).toHaveAttribute("aria-expanded", "true");
     await page.reload();
     await expect(heading).toBeInViewport({ ratio: 1 });
   }

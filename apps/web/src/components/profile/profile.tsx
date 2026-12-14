@@ -1,238 +1,202 @@
 "use client";
 
-import { resumePath } from "@/features/resume/lib/resume-selection";
-import Avatar from "@/components/base-ui/avatar";
-import Icon from "@/components/base-ui/icon";
-import BaseText from "@/components/base-ui/text";
-import { Button } from "@/components/ui/button";
+import { useState, type ReactNode } from "react";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
-import Image from "next/image";
-import Github from "public/images/icons/github.svg";
-import { Fragment } from "react";
+  Check,
+  ChevronDown,
+  ChevronRight,
+  ChevronsLeftRight,
+  FileText,
+  GitBranch,
+  Link2,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
-import ProfileItem from "./profile-item";
-import Resume from "./resume/resume";
+import Avatar from "@/components/base-ui/avatar";
+import { CustomLink } from "@/components/custom-link";
 import { ShareLinkButton } from "@/components/share/share-link-button";
 import { ShareQrDialog } from "@/components/share/share-qr-dialog";
-import { CustomLink } from "@/components/custom-link";
+import { Button } from "@/components/ui/button";
+import { ReadmeQuestionTrigger } from "@/features/resume-rag/components/readme-question-trigger";
+import { resumePath } from "@/features/resume/lib/resume-selection";
 import type { ResumeDocument } from "@/services/resume-service";
+import { ContactDialog } from "./contact-dialog";
+import { ProfileItem } from "./profile-item";
+import { ResumeOutline } from "./resume-outline";
+import Resume from "./resume/resume";
+import styles from "./profile.module.css";
 
-/**
- * 이력서 페이지
- * @returns 이력서 컴포넌트
- */
-const Profile = ({ document }: { document: ResumeDocument }) => {
-  const t = useTranslations("profile");
-  const tCommon = useTranslations("common");
-  const tPreview = useTranslations("resumePreview");
-  const { introduction, contact } = document;
+interface ProfileProps {
+  document: ResumeDocument;
+  children: ReactNode;
+}
 
+const Profile = ({ document: resume, children }: ProfileProps) => {
+  const t = useTranslations();
+  const [expanded, setExpanded] = useState(false);
+  const { name, title, introduction, careers, education, certifications, personalProjects, links } =
+    resume;
+  const role =
+    resume.key === "pe" || resume.key === "fe" ? t(`readmePage.${resume.key}`) : undefined;
+  const sections = [
+    {
+      id: "personal-projects",
+      label: t("resume.personalProjects.title"),
+      visible: personalProjects.length > 0,
+    },
+    {
+      id: "education",
+      label: t("profile.education"),
+      visible: education.length + certifications.length > 0,
+    },
+    { id: "links", label: t("profile.links"), visible: links.length > 0 },
+  ].filter(section => section.visible);
+  const projectCount = careers.reduce(
+    (total, career) => total + career.projects.length,
+    personalProjects.length,
+  );
   return (
-    <div className="p-3 flex flex-col gap-1 md:gap-5 md:pb-[28rem]">
-      <div className="flex flex-wrap justify-end gap-2">
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button type="button" size="sm" className="bg-blue-300 text-white hover:bg-blue-200">
-              <Icon kind="mail" size={16} />
-              {t("proposal")}
-            </Button>
-          </DialogTrigger>
-          <DialogContent
-            closeLabel={tCommon("close")}
-            className="border-gray-600 bg-gray-800 text-gray-100 sm:max-w-sm"
-          >
-            <DialogHeader>
-              <DialogTitle>{t("proposalTitle")}</DialogTitle>
-              <DialogDescription>{t("proposalDescription")}</DialogDescription>
-            </DialogHeader>
-            <div className="flex flex-col gap-2">
-              <Button asChild className="bg-blue-300 text-white hover:bg-blue-200">
-                <a href={`mailto:${contact.email}`}>
-                  <Icon kind="mail" size={16} />
-                  {t("sendEmail")}
-                </a>
-              </Button>
-              <Button
-                asChild
-                variant="outline"
-                className="border-gray-600 bg-gray-700 text-gray-100 hover:bg-gray-600 hover:text-gray-100"
-              >
-                <a href={`tel:${contact.phone}`}>
-                  <Icon kind="call" size={16} />
-                  {t("call")}
-                </a>
-              </Button>
-            </div>
-          </DialogContent>
-        </Dialog>
-        <CustomLink
-          href={resumePath("/resume/preview", document.key)}
-          title={tPreview("metaTitle")}
-          className="inline-flex h-9 items-center gap-2 rounded-md border border-gray-600 px-3 text-sm font-medium text-gray-100 transition-colors hover:border-gray-400 hover:bg-gray-800"
-        >
-          <Icon kind="description" size={16} />
-          {tPreview("openPreview")}
-        </CustomLink>
-        <ShareLinkButton />
-        <ShareQrDialog />
-      </div>
-
-      {/* 간단 소개글 섹션 */}
-      <div className="flex items-center flex-col gap-1 md:flex-row md:gap-3 md:items-start">
-        <Avatar
-          className="h-[180px] w-[180px] border-4 border-yellow-200 md:h-[200px] md:w-[200px]"
-          src="profile-image.jpg"
-          alt={document.name}
-          size={180}
-        />
-        <div className="md:ml-3 mt-[25px] md:mt-0">
-          <BaseText type="h5" as="h1" className="text-center">
-            {document.title.trim()
-              ? document.title
-              : document.name.trim() || tPreview("documentType")}
-          </BaseText>
-          <div className="mt-5 w-full max-w-sm bg-blue-100/20 rounded-sm p-4 gap-4 flex flex-col">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <BaseText
-                  type="body2"
-                  className="flex items-center gap-x-1 hover:text-yellow-200 cursor-pointer"
-                >
-                  <Icon kind="mail" size={14} className="mr-1" />
-                  <a href={`mailto:${contact.email}`}>{contact.email}</a>
-                </BaseText>
-              </TooltipTrigger>
-              <TooltipContent className="bg-gray-900 border-gray-700 text-white">
-                {t("sendEmail")}
-              </TooltipContent>
-            </Tooltip>
-            <div className="flex items-center gap-2">
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <BaseText
-                    type="body2"
-                    className="flex items-center hover:text-yellow-200 cursor-pointer"
-                  >
-                    <Icon kind="call" size={14} className="mr-1" />
-                    <a href={`tel:${contact.phone}`}>{contact.phone}</a>
-                  </BaseText>
-                </TooltipTrigger>
-                <TooltipContent className="bg-gray-900 border-gray-700 text-white">
-                  {t("call")}
-                </TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    aria-label={t("copyPhone")}
-                    className="cursor-pointer rounded p-1 transition-colors hover:bg-gray-700"
-                    onClick={() => navigator.clipboard.writeText(contact.phone)}
-                  >
-                    <Icon kind="content_copy" size={16} />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent className="bg-gray-900 border-gray-700 text-white">
-                  {t("copyPhone")}
-                </TooltipContent>
-              </Tooltip>
-            </div>
-          </div>
+    <div className={styles.readme} data-testid="resume-readme">
+      <div className={styles.bar}>
+        <div className={styles.breadcrumb}>
+          <span>{t("readmePage.workspace")}</span>
+          <ChevronRight />
+          <FileText />
+          {t("historyTabs.readmeTitle")}
+          {name.trim() && (
+            <span>
+              <ChevronRight />
+              {name}
+            </span>
+          )}
+        </div>
+        <div className={styles.tools}>
+          <Button asChild variant="ghost" className={styles.tool}>
+            <CustomLink
+              href={resumePath("/resume/preview", resume.key)}
+              title={t("resumePreview.metaTitle")}
+              aria-label={t("resumePreview.openPreview")}
+            >
+              <FileText />
+              <span>{t("resumePreview.openPreview")}</span>
+            </CustomLink>
+          </Button>
+          <ShareLinkButton title={title} iconOnly className={styles.tool} />
+          <ShareQrDialog triggerClassName={styles.tool} triggerLabelClassName="sr-only" />
         </div>
       </div>
-
-      <ProfileItem title={t("introduction")}>
-        <BaseText>
-          {introduction.map((text, index) => {
-            return (
-              <Fragment key={`introduction_${index}`}>
-                {text}
-                <br />
-              </Fragment>
-            );
-          })}
-        </BaseText>
-      </ProfileItem>
-      {/* Resume 섹션 */}
-      <Resume document={document} />
-
-      {(document.education.length > 0 || document.certifications.length > 0) && (
-        <ProfileItem title={t("education")}>
-          {document.education.map(education => (
-            <div
-              key={`${education.school}-${education.period}`}
-              className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-start"
-            >
-              {education.period && <div className="min-w-[140px]">{education.period}</div>}
+      <div className={styles.inner}>
+        <div className={styles.body}>
+          <header className={styles.profile} id="profile">
+            <div className={styles.identity}>
+              <Avatar src="profile-image.jpg" alt={name} size={168} className={styles.avatar} />
               <div>
-                {education.school.trim() && (
-                  <BaseText type="h6" as="h3">
-                    {education.school}
-                  </BaseText>
+                {name.trim() && title.trim() && (
+                  <strong>
+                    <span aria-hidden="true"># </span>
+                    {name}
+                  </strong>
                 )}
-                {education.status && (
-                  <BaseText type="caption" className="mt-1 block text-gray-400">
-                    {education.status}
-                  </BaseText>
-                )}
-                {education.major && (
-                  <BaseText type="body2" className="mt-2 block text-gray-300">
-                    {education.major}
-                  </BaseText>
-                )}
+                {role && <span>{role}</span>}
               </div>
+              <h1>{title.trim() || name.trim() || t("resumePreview.documentType")}</h1>
             </div>
-          ))}
-          {document.certifications.map(certification => (
-            <div
-              key={certification.name}
-              className="flex flex-col sm:flex-row gap-2 sm:items-center"
-            >
-              <div className="mb-5 min-w-[140px]">{certification.date}</div>
-              <div className="mb-5">
-                {certification.name.trim() && (
-                  <BaseText type="h6" as="h3">
-                    {certification.name}
-                  </BaseText>
-                )}
-                <ul className="mt-2 ml-4 list-disc">
-                  {certification.details.map(detail => (
-                    <li key={detail} className="text-sm text-gray-300">
-                      {detail}
-                    </li>
+            {introduction.length > 0 && (
+              <div className={styles.intro}>
+                <div id="introduction">
+                  {introduction.slice(0, expanded ? undefined : 2).map((line, index) => (
+                    <p key={index}>{line}</p>
                   ))}
-                </ul>
+                </div>
+                {introduction.length > 2 && (
+                  <Button
+                    variant="ghost"
+                    className={styles.more}
+                    aria-expanded={expanded}
+                    aria-controls="introduction"
+                    onClick={() => setExpanded(!expanded)}
+                  >
+                    {t(expanded ? "readmePage.less" : "readmePage.more")}
+                    <ChevronDown />
+                  </Button>
+                )}
               </div>
+            )}
+            <div className={styles.actions}>
+              <ContactDialog contact={resume.contact} />
+              <ReadmeQuestionTrigger resumeKey={resume.key} className={styles.ask} />
             </div>
-          ))}
-        </ProfileItem>
-      )}
-
-      {/* 링크 섹션 */}
-      {document.links.length > 0 && (
-        <ProfileItem title={t("links")}>
-          {document.links.map((url, index) => (
-            <div key={url} className="flex gap-2 mb-4 w-fit hover:text-yellow-200">
-              {index === 1 ? (
-                <Image src={Github} width={24} height={24} alt="GitHub" />
-              ) : (
-                <Icon kind={index === 0 ? "navigation" : "bookmark"} />
+          </header>
+          <Resume document={resume} />
+          {sections.map(({ id, label }) => (
+            <ProfileItem key={id} id={id} title={label}>
+              {id === "personal-projects" &&
+                personalProjects.map(project => (
+                  <article key={project.id}>
+                    {project.title.trim() && <h3>{project.title}</h3>}
+                    <p>{project.description}</p>
+                    <CustomLink href={resumePath(`/resume/${project.fileRef}`, resume.key)}>
+                      {t("resume.personalProjects.viewDescription")}
+                      <ChevronRight />
+                    </CustomLink>
+                  </article>
+                ))}
+              {id === "education" && (
+                <>
+                  {education.map(item => (
+                    <article key={item.school + item.period}>
+                      {item.school.trim() && <h3>{item.school}</h3>}
+                      {item.period && <span>{item.period}</span>}
+                      {item.status && <p>{item.status}</p>}
+                      {item.major && <p>{item.major}</p>}
+                    </article>
+                  ))}
+                  {certifications.map(item => (
+                    <article key={item.name + item.date}>
+                      {item.name.trim() && <h3>{item.name}</h3>}
+                      <span>{item.date}</span>
+                      <ul>
+                        {item.details.map(detail => (
+                          <li key={detail}>{detail}</li>
+                        ))}
+                      </ul>
+                    </article>
+                  ))}
+                </>
               )}
-              <a href={url} target="_blank" rel="noopener noreferrer">
-                {url}
-              </a>
-            </div>
+              {id === "links" &&
+                links.map(url => (
+                  <div key={url}>
+                    <a href={url} target="_blank" rel="noopener noreferrer">
+                      <Link2 />
+                      {url}
+                    </a>
+                  </div>
+                ))}
+            </ProfileItem>
           ))}
-        </ProfileItem>
-      )}
+          {children}
+        </div>
+        <ResumeOutline resume={resume} sections={sections} />
+      </div>
+      <footer className={styles.status}>
+        <span>
+          <GitBranch />
+          {t("readmePage.branch")}
+        </span>
+        {resume.lastUpdated && (
+          <span>
+            <Check />
+            {t("readmePage.updated", { date: resume.lastUpdated })}
+          </span>
+        )}
+        <span className={styles.roles}>{t("readmePage.roles", { count: careers.length })}</span>
+        <span>{t("readmePage.projects", { count: projectCount })}</span>
+        <span className={styles.encoding}>{t("readmePage.encoding")}</span>
+        <span>
+          <ChevronsLeftRight />
+          {t("readmePage.language")}
+        </span>
+      </footer>
     </div>
   );
 };

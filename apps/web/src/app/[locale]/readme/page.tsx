@@ -64,8 +64,9 @@ const ReadmePage = async ({ params, searchParams }: ReadmePageProps) => {
   return (
     <>
       <ResumeRagPageViewTracker surface="readme" />
-      <Profile document={document} />
-      <ReadmeResumeQuestionComposer key={`${locale}:${key}`} resumeKey={key} />
+      <Profile key={`${locale}:${key}:${document.versionId}`} document={document}>
+        <ReadmeResumeQuestionComposer resumeKey={key} />
+      </Profile>
     </>
   );
 };

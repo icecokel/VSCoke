@@ -305,13 +305,16 @@ test.describe("i18n 무결성", () => {
     await page.setViewportSize({ width: 390, height: 844 });
 
     await expect(page.getByRole("heading", { name: document.title, exact: true })).toBeVisible();
-    for (const career of document.careers) {
-      await expect(page.getByText(`${career.period} · ${career.role}`).first()).toBeVisible();
+    for (const [index, career] of document.careers.entries()) {
+      const header = page.locator(`#career_${index} > header`);
+      await expect(header.getByText(career.period, { exact: true })).toBeVisible();
+      await expect(header.getByText(career.role, { exact: true })).toBeVisible();
       await expect(
         page.getByRole("heading", { name: career.projects[0].title, exact: true }).first(),
       ).toBeVisible();
     }
 
+    await page.getByRole("button", { name: loadMessages("ko-KR").readmePage.expand }).click();
     const description = document.careers
       .flatMap(career => career.projects)
       .flatMap(project => project.descriptions)

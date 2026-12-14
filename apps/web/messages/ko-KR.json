@@ -144,6 +144,27 @@
       }
     }
   },
+  "readmePage": {
+    "outline": "개요",
+    "more": "소개 더 보기",
+    "less": "소개 접기",
+    "expand": "모두 펼치기",
+    "collapse": "모두 접기",
+    "ask": "이력서에 질문하기",
+    "moreSkills": "기술 {count}개 더 보기",
+    "roles": "경력 {count}건",
+    "projects": "프로젝트 {count}개",
+    "updated": "{date} 업데이트",
+    "contact": "연락하기",
+    "copied": "전화번호를 복사했습니다.",
+    "copyFailed": "전화번호를 복사하지 못했습니다.",
+    "pe": "Product Engineer",
+    "fe": "Frontend Engineer",
+    "workspace": "VSCoke",
+    "encoding": "UTF-8",
+    "language": "Markdown",
+    "branch": "main"
+  },
   "profile": {
     "notOnlyCoding": "코딩만 하지 않는",
     "developerName": "개발자 이상민입니다.",

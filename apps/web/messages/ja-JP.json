@@ -144,6 +144,27 @@
       }
     }
   },
+  "readmePage": {
+    "outline": "アウトライン",
+    "more": "紹介をもっと見る",
+    "less": "紹介を閉じる",
+    "expand": "すべて展開",
+    "collapse": "すべて折りたたむ",
+    "ask": "経歴について質問する",
+    "moreSkills": "他の技術を{count}件表示",
+    "roles": "職歴 {count}件",
+    "projects": "プロジェクト {count}件",
+    "updated": "{date} 更新",
+    "contact": "連絡する",
+    "copied": "電話番号をコピーしました。",
+    "copyFailed": "電話番号をコピーできませんでした。",
+    "pe": "Product Engineer",
+    "fe": "Frontend Engineer",
+    "workspace": "VSCoke",
+    "encoding": "UTF-8",
+    "language": "Markdown",
+    "branch": "main"
+  },
   "profile": {
     "notOnlyCoding": "コードを書くことだけにとどまらない",
     "developerName": "開発者のイ・サンミンです。",

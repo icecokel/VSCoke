@@ -18,6 +18,7 @@ const DEFAULT_PLAYWRIGHT_LOCALE: Locale = "ko-KR";
 export interface AppMessages {
   hobby: typeof KoreanMessages.hobby;
   resumePreview: typeof KoreanMessages.resumePreview;
+  readmePage: typeof KoreanMessages.readmePage;
   common: {
     close: string;
     korean: string;
@@ -93,7 +94,7 @@ export interface AppMessages {
     detail: { copyCode: string };
   };
   profile: {
-    proposal: string;
+    copyPhone: string;
     sendEmail: string;
     call: string;
   };

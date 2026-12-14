@@ -6,6 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import BaseText from "@/components/base-ui/text";
 import Icon from "@/components/base-ui/icon";
+import { useCurrentLocation } from "@/hooks/use-current-location";
+import { parseHistoryUrl } from "@/lib/history-path";
 import { useCustomRouter } from "@/hooks/use-custom-router";
 import { useSearchIndex } from "@/hooks/use-search-index";
 import { getRecommendedItems, searchItems } from "@/lib/search";
@@ -30,6 +32,7 @@ const TYPE_STYLE_MAP: Record<
 const SearchPanel = ({ onNavigate }: SearchPanelProps) => {
   const t = useTranslations("sidebar");
   const router = useCustomRouter();
+  const { pathname, query: locationQuery } = useCurrentLocation();
   const { items: searchIndex, sources, retry } = useSearchIndex();
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
@@ -71,7 +74,21 @@ const SearchPanel = ({ onNavigate }: SearchPanelProps) => {
   }, [activeOptionId, results]);
 
   const handleNavigate = (item: SearchItem) => {
-    router.push(item.path, { title: item.title });
+    // 같은 이력서에서 해시만 이동할 때도 접힌 프로젝트가 열리도록 브라우저의 hashchange를 사용한다.
+    const destination = item.type === "profile" ? parseHistoryUrl(item.path) : null;
+    if (
+      destination?.hash &&
+      destination.pathname === pathname &&
+      destination.search.slice(1) === locationQuery
+    ) {
+      if (window.location.hash === destination.hash) {
+        window.dispatchEvent(new HashChangeEvent("hashchange"));
+      } else {
+        window.location.hash = destination.hash;
+      }
+    } else {
+      router.push(item.path, { title: item.title });
+    }
     onNavigate?.();
   };
 

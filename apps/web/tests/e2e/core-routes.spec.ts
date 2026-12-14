@@ -187,6 +187,16 @@ test.describe("코어 라우트 CTA 시나리오", () => {
   test("README/Resume CTA 전체 동작", async ({ page }) => {
     const { locale, messages } = await resolveLocaleAndMessages(page);
     const localeRegex = escapeRegExp(locale);
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: {
+          writeText: async (value: string) => {
+            document.body.dataset.copied = value;
+          },
+        },
+      });
+    });
     await visit(page, `/${locale}/readme`);
 
     await expect(
@@ -194,20 +204,17 @@ test.describe("코어 라우트 CTA 시나리오", () => {
     ).toBeVisible();
     await openQrDialogAndCopy(page, page, messages.Share.qr, messages.Share.copyLink);
 
-    const mailLink = page.locator('a[href^="mailto:"]');
-    const telLink = page.locator('a[href^="tel:"]');
-    await expect(mailLink).toHaveCount(1);
-    await expect(telLink).toHaveCount(1);
+    await page.getByRole("button", { name: messages.readmePage.contact }).click();
+    const contact = page.getByRole("dialog");
+    await expect(contact.locator('a[href^="mailto:"]')).toBeVisible();
+    await expect(contact.locator('a[href^="tel:"]')).toBeVisible();
+    await contact.getByRole("button", { name: messages.profile.copyPhone }).click();
+    const phone = await contact.locator('a[href^="tel:"]').getAttribute("href");
+    await expect(page.locator("body")).toHaveAttribute("data-copied", phone!.slice(4));
+    await page.keyboard.press("Escape");
+    await expect(contact).toBeHidden();
     await expect(page.locator('a[href="https://github.com/icecokel"]')).toBeVisible();
     await expect(page.locator(`a[href="${messages.resume.links[2]}"]`)).toBeVisible();
-
-    const phoneRow = page
-      .locator('a[href^="tel:"]')
-      .first()
-      .locator("xpath=ancestor::div[contains(@class,'flex items-center gap-2')][1]");
-    const copyPhoneButton = phoneRow.locator("button");
-    await expect(copyPhoneButton).toHaveCount(1);
-    await copyPhoneButton.click();
 
     const resumeCta = page.getByRole("button", {
       name: new RegExp(`^${escapeRegExp(messages.resume.viewDescription)}$`),

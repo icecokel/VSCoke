@@ -144,6 +144,27 @@
       }
     }
   },
+  "readmePage": {
+    "outline": "Outline",
+    "more": "Read more",
+    "less": "Show less",
+    "expand": "Expand all",
+    "collapse": "Collapse all",
+    "ask": "Ask about my work",
+    "moreSkills": "Show {count} more technologies",
+    "roles": "{count, plural, one {# role} other {# roles}}",
+    "projects": "{count, plural, one {# project} other {# projects}}",
+    "updated": "Updated {date}",
+    "contact": "Get in touch",
+    "copied": "Phone number copied.",
+    "copyFailed": "Could not copy the phone number.",
+    "pe": "Product Engineer",
+    "fe": "Frontend Engineer",
+    "workspace": "VSCoke",
+    "encoding": "UTF-8",
+    "language": "Markdown",
+    "branch": "main"
+  },
   "profile": {
     "notOnlyCoding": "Not just coding,",
     "developerName": "I'm Sangmin Lee, a developer.",

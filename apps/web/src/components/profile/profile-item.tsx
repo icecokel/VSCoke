@@ -1,22 +1,18 @@
-import BaseText from "@/components/base-ui/text";
-import { TParentNode } from "@/models/common";
+import type { ReactNode } from "react";
+import styles from "./profile.module.css";
 
-interface ProfileItemProps extends TParentNode {
+interface ProfileItemProps {
+  id: string;
   title: string;
+  children: ReactNode;
 }
 
-const ProfileItem = ({ title, children }: ProfileItemProps) => {
-  return (
-    <div className="mt-10">
-      {title.trim() && (
-        <BaseText type="h5" as="h2">
-          {title}
-        </BaseText>
-      )}
-      <hr className="my-5 border-white" />
-      <div>{children}</div>
-    </div>
-  );
-};
-
-export default ProfileItem;
+export const ProfileItem = ({ id, title, children }: ProfileItemProps) => (
+  <section id={id} className={styles.end} aria-labelledby={id + "-title"}>
+    <h2 id={id + "-title"}>
+      <span aria-hidden="true">## </span>
+      {title}
+    </h2>
+    {children}
+  </section>
+);

@@ -25,6 +25,9 @@ for (const [locale, localeMessages] of [
         await gotoWithRetry(page, `/${locale}/${path}?resume=${key}`);
         const content =
           path === "readme" ? page.getByRole("main") : page.getByTestId("resume-preview-document");
+        if (path === "readme" && document.careers.some(career => career.projects.length)) {
+          await content.getByRole("button", { name: localeMessages.readmePage.expand }).click();
+        }
         const documentTitle =
           path === "readme"
             ? document.title.trim() || document.name.trim()
@@ -200,6 +203,10 @@ for (const viewport of [
       for (let attempt = 0; attempt < 2; attempt += 1) {
         if (attempt > 0) await page.reload();
         await expect(target).toBeAttached();
+        await expect(target.locator("article h3 button").first()).toHaveAttribute(
+          "aria-expanded",
+          "true",
+        );
         await expect
           .poll(async () => {
             const [targetBox, containerBox] = await Promise.all([
@@ -272,7 +279,7 @@ for (const viewport of [
 }
 
 test.describe("이력서 조회", () => {
-  test("마지막 내용이 고정 채팅 패널 위로 스크롤된다", async ({ page }) => {
+  test("마지막 링크와 문서 하단 질문창이 겹치지 않는다", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await gotoWithRetry(page, "/ko-KR/readme");
     const scroll = page.locator("#main-scroll-container");
@@ -286,11 +293,14 @@ test.describe("이력서 조회", () => {
     expect(panelBox).not.toBeNull();
     expect(linkBox!.y + linkBox!.height).toBeLessThan(panelBox!.y);
   });
-  test("고정 채팅 패널의 입력 안내가 언어별로 잘리지 않는다", async ({ page }) => {
+  test("질문 버튼으로 본문 입력창에 이동하고 언어별 안내가 잘리지 않는다", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     for (const locale of ["ko-KR", "en-US", "ja-JP"]) {
       await gotoWithRetry(page, `/${locale}/readme`);
       const input = page.getByTestId("resume-rag-chat-composer").getByRole("textbox");
+      await page.getByTestId("resume-rag-chat-trigger").click();
+      await expect(input).toBeFocused();
+      await expect(input).toBeInViewport();
       await expect(input).toHaveValue("");
       const { scrollHeight, clientHeight } = await input.evaluate(element => ({
         scrollHeight: element.scrollHeight,
@@ -534,8 +544,41 @@ test("경력과 설명의 achievement를 README와 미리보기에 같은 원문
   expect(descriptionAchievements).toHaveLength(1);
   for (const route of ["/ko-KR/readme?resume=fe", "/ko-KR/resume/preview?resume=fe"]) {
     await gotoWithRetry(page, route);
+    if (route.includes("/readme"))
+      await page.getByRole("button", { name: messages.readmePage.expand }).click();
     for (const achievement of [...careerAchievements, ...descriptionAchievements])
       await expect(page.getByText(achievement, { exact: true })).toBeVisible();
     await expect(page.getByText(messages.achievement.label, { exact: true })).toHaveCount(6);
   }
+});
+
+test("README에서 소개와 회사별 프로젝트를 접고 전체를 다시 펼친다", async ({ page, request }) => {
+  const { data }: { data: ResumeDocument } = await (
+    await request.get(`${apiUrl}/resume?locale=ko-KR`)
+  ).json();
+  await gotoWithRetry(page, "/ko-KR/readme");
+  const readme = page.getByTestId("resume-readme");
+  const intro = readme.getByRole("button", { name: messages.readmePage.more });
+  if (data.introduction.length > 2) {
+    await intro.click();
+    await expect(readme.getByRole("button", { name: messages.readmePage.less })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+  } else {
+    await expect(intro).toHaveCount(0);
+  }
+  const career = readme.locator("#career_0");
+  const company = career.locator(":scope > header h2 button");
+  const project = career.locator("article h3 button").first();
+  await expect(project).toHaveAttribute("aria-expanded", "false");
+  await project.click();
+  await expect(project).toHaveAttribute("aria-expanded", "true");
+  await company.click();
+  await expect(project).toBeHidden();
+  await readme.getByRole("button", { name: messages.readmePage.expand }).click();
+  await expect(project).toBeVisible();
+  await expect(readme.locator('article h3 button[aria-expanded="false"]')).toHaveCount(0);
+  await readme.getByRole("button", { name: messages.readmePage.collapse }).click();
+  await expect(project).toHaveAttribute("aria-expanded", "false");
 });

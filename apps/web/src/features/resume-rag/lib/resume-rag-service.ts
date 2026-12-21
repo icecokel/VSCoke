@@ -1,4 +1,5 @@
 import { ApiError, apiClient } from "@/lib/api-client";
+import { chatRequestTimeoutMs } from "@/lib/chat-request-timeout";
 import type { ResumeRagChatRequest, ResumeRagChatResponse, ResumeRagSource } from "../types";
 
 export type ResumeRagRateLimit = {
@@ -100,7 +101,10 @@ export const askResumeRag = async (
   const { data: response, headers } = await apiClient.postWithResponse<ResumeRagChatResponse>(
     "/resume-rag/chat",
     request,
-    token ? { headers: { "X-Resume-Conversation-Token": token } } : undefined,
+    {
+      signal: AbortSignal.timeout(chatRequestTimeoutMs),
+      ...(token ? { headers: { "X-Resume-Conversation-Token": token } } : {}),
+    },
   );
 
   if (!isResumeRagChatResponse(response)) {

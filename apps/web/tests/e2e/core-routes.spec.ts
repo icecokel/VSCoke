@@ -294,6 +294,17 @@ test.describe("코어 라우트 CTA 시나리오", () => {
     await expectPath(page, new RegExp(`^/${localeRegex}/blog/dashboard$`));
   });
 
+  test("공유 주소와 대표 이미지를 정하지 않은 화면도 자기 주소와 기본 이미지를 쓴다", async ({
+    request,
+  }) => {
+    for (const path of ["", "/game", "/hobby/recipes", "/blog/dashboard"]) {
+      const html = await (await request.get(`/ko-KR${path}`)).text();
+      const ogUrl = html.match(/<meta property="og:url" content="([^"]+)"/)?.[1];
+      expect(new URL(ogUrl!).pathname).toBe(`/ko-KR${path}`);
+      expect(html).toMatch(/<meta property="og:image" content="[^"]+\/og\.png"/);
+    }
+  });
+
   test("블로그 대시보드 CTA 전체 동작", async ({ page }) => {
     const { locale } = await resolveLocaleAndMessages(page);
     await visit(page, `/${locale}/blog/dashboard`);

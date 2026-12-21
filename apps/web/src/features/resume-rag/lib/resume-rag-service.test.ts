@@ -216,3 +216,22 @@ test("이력 질문 네트워크 오류를 임의 답변으로 대체하지 않�
     error => error === networkError,
   );
 });
+
+test("응답이 오지 않는 질문은 제한 시간 뒤 오류로 끝난다", async t => {
+  const { askResumeRag } = await loadResumeRagService();
+  let timeoutMs = 0;
+  t.mock.method(AbortSignal, "timeout", (ms: number) => {
+    timeoutMs = Math.max(timeoutMs, ms);
+    return AbortSignal.abort(new DOMException("Timed out", "TimeoutError"));
+  });
+  globalThis.fetch = (_input, init) =>
+    new Promise((_resolve, reject) => {
+      if (init?.signal?.aborted) reject(init.signal.reason);
+    });
+
+  await assert.rejects(askResumeRag({ question: "기술 경험을 알려줘", locale: "ko-KR" }), {
+    name: "TimeoutError",
+  });
+  // 서버가 질문 재작성과 답변에 쓸 수 있는 최대 90초보다 먼저 끊지 않아야 한다.
+  assert.ok(timeoutMs > 90_000);
+});

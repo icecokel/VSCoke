@@ -29,7 +29,7 @@ export const buildHobbySearchItems = (
     title: recipe.name,
     description: copy.recipeSummary(recipe.ingredients.length, recipe.recipe.length),
     keywords: uniqueStrings([recipe.name, ...recipe.tags, getRecipeSearchText(recipe)]),
-    path: "/hobby/recipes",
+    path: `/hobby/recipes?${new URLSearchParams({ recipe: recipe.id })}`,
     priority: 210,
   }));
 

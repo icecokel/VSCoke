@@ -1,15 +1,17 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
-import { usePathname } from "next/navigation";
 import { useLoader } from "@/contexts/loader-context";
+import { useCurrentLocation } from "@/hooks/use-current-location";
 
 export const Loader = () => {
-  const pathname = usePathname();
+  const { pathname, query, isReady } = useCurrentLocation();
+  // 같은 경로에서 query만 바뀌는 이동도 끝을 알 수 있도록 query까지 비교한다.
+  const location = `${pathname}?${query}`;
   const { isLoading, endLoader } = useLoader();
   const [progress, setProgress] = useState(0);
   const [visible, setVisible] = useState(false);
-  const prevPathRef = useRef(pathname);
+  const prevLocationRef = useRef(location);
 
   // 로더 시작 시 짧은 지연 후 표시하여 빠른 전환에서 깜빡임을 줄입니다.
   useEffect(() => {
@@ -40,9 +42,12 @@ export const Loader = () => {
     return () => timers.forEach(clearTimeout);
   }, [isLoading]);
 
-  // 경로 변경 시 로더 완료 처리
+  // 주소 변경 시 로더 완료 처리
   useEffect(() => {
-    if (prevPathRef.current !== pathname && isLoading) {
+    // 경로가 막 바뀐 렌더에서는 query를 아직 몰라 이동이 두 번 끝난 것으로 보일 수 있다.
+    if (!isReady) return;
+
+    if (prevLocationRef.current !== location && isLoading) {
       // 표시 전 완료된 경우 즉시 종료
       if (!visible) {
         endLoader();
@@ -52,13 +57,13 @@ export const Loader = () => {
           endLoader();
         }, 80);
 
-        prevPathRef.current = pathname;
+        prevLocationRef.current = location;
         return () => clearTimeout(timer);
       }
     }
 
-    prevPathRef.current = pathname;
-  }, [pathname, visible, isLoading, endLoader]);
+    prevLocationRef.current = location;
+  }, [location, isReady, visible, isLoading, endLoader]);
 
   if (!visible) return null;
 
@@ -69,7 +74,10 @@ export const Loader = () => {
   const strokeDashoffset = circumference - (progress / 100) * circumference;
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/30 backdrop-blur-sm pointer-events-none">
+    <div
+      data-testid="route-loader"
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/30 backdrop-blur-sm pointer-events-none"
+    >
       <div className="relative flex items-center justify-center">
         {/* 배경 원 */}
         <svg className="w-24 h-24 -rotate-90" viewBox="0 0 100 100">

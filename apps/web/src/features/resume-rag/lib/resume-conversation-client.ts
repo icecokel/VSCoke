@@ -7,6 +7,7 @@ export type ResumeConversationHistory = components["schemas"]["ResumeConversatio
 export type ResumeConversationTurn = components["schemas"]["ResumeConversationTurnDto"];
 export type ResumeConversationChannel = "main" | "resume";
 export const resumeConversationTokenHeader = "X-Resume-Conversation-Token";
+const conversationRequestTimeoutMs = 15_000;
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export const toResumeChatLocale = (locale: string): "ko-KR" | "en-US" | "ja-JP" =>
@@ -71,11 +72,15 @@ export const createResumeConversation = async (
   locale: string,
   resumeKey = "pe",
 ): Promise<ResumeConversationAccess> => {
-  const result: unknown = await apiClient.post("/resume-rag/conversations", {
-    channel,
-    ...(channel === "resume" ? { resumeKey } : {}),
-    locale: toResumeChatLocale(locale),
-  });
+  const result: unknown = await apiClient.post(
+    "/resume-rag/conversations",
+    {
+      channel,
+      ...(channel === "resume" ? { resumeKey } : {}),
+      locale: toResumeChatLocale(locale),
+    },
+    { signal: AbortSignal.timeout(conversationRequestTimeoutMs) },
+  );
   if (!isResumeConversationAccess(result) || Date.parse(result.expiresAt) <= Date.now()) {
     throw new Error("Invalid conversation access response");
   }
@@ -92,6 +97,7 @@ export const loadResumeConversation = async (
     `/resume-rag/conversations/${access.id}?${new URLSearchParams({ channel, locale: toResumeChatLocale(locale), ...(channel === "resume" ? { resumeKey } : {}) })}`,
     {
       cache: "no-store",
+      signal: AbortSignal.timeout(conversationRequestTimeoutMs),
       headers: { [resumeConversationTokenHeader]: access.token },
     },
   );
@@ -119,6 +125,7 @@ export const loadResumeConversation = async (
 
 export const deleteResumeConversation = async (access: ResumeConversationAccess): Promise<void> => {
   await apiClient.delete(`/resume-rag/conversations/${access.id}`, {
+    signal: AbortSignal.timeout(conversationRequestTimeoutMs),
     headers: { [resumeConversationTokenHeader]: access.token },
   });
 };

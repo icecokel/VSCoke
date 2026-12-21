@@ -90,6 +90,9 @@ export default function DashboardSearch({ posts }: DashboardSearchProps) {
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    // 한글 조합을 끝내는 Enter가 선택된 추천 제목을 확정하지 않게 한다.
+    if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
+
     if (event.key === "Escape") {
       dropdown.onFalse();
       setActiveSuggestionIndex(-1);

@@ -271,6 +271,28 @@ test("종료 전에 놓은 슛을 판정하고 최고 기록이 새로고침 뒤
   await expect(time).toHaveText("00:30");
 });
 
+test("일시정지와 결과 화면에서 게임 센터로 나간다", async ({ page }) => {
+  const { locale, messages } = await resolveLocaleAndMessages(page);
+  const copy = await startRound(page);
+  const gameCenterPath = new RegExp(`/${escapeRegExp(locale)}/game$`);
+  const exitName = messages.Game.exit;
+  await page.getByRole("button", { name: copy.pause, exact: true }).click();
+  await page
+    .getByRole("dialog", { name: copy.paused })
+    .getByRole("button", { name: exitName, exact: true })
+    .click();
+  await expect(page).toHaveURL(gameCenterPath);
+
+  await startRound(page);
+  await page.clock.fastForward(30_100);
+  await page.clock.runFor(1_000);
+  await page
+    .getByTestId("basketball-result")
+    .getByRole("button", { name: exitName, exact: true })
+    .click();
+  await expect(page).toHaveURL(gameCenterPath);
+});
+
 test.describe("모바일 터치", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 

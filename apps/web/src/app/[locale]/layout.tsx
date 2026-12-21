@@ -17,7 +17,6 @@ import { Loader } from "@/components/loader";
 import { getExplorer } from "@/utils/get/explorer";
 import { getAllPosts } from "@/lib/blog";
 import { routing } from "@/i18n/routing";
-import { siteUrl } from "@/lib/site-url";
 
 const OPEN_GRAPH_LOCALES: Record<(typeof routing.locales)[number], string> = {
   "ko-KR": "ko_KR",
@@ -48,15 +47,18 @@ export async function generateMetadata({ params }: Props) {
     openGraph: {
       title: t("title"),
       description: t("description"),
-      url: siteUrl,
+      // 하위 화면이 url을 따로 정하지 않아도 공유 주소가 홈이 아닌 현재 화면을 가리키게 한다.
+      url: "./",
       siteName: t("title"),
       locale: OPEN_GRAPH_LOCALES[locale as (typeof routing.locales)[number]] ?? "ko_KR",
       type: "website",
+      images: ["/og.png"],
     },
     twitter: {
       card: "summary",
       title: t("title"),
       description: t("description"),
+      images: ["/og.png"],
     },
     robots: {
       index: true,
@@ -89,7 +91,8 @@ const LocaleLayout = async ({ children, params }: Props) => {
               <AppProvider explorer={explorer} searchPosts={searchPosts}>
                 <Loader />
                 <Toaster position="top-center" richColors />
-                <div className="flex flex-col h-screen overflow-hidden">
+                {/* 모바일 주소 표시줄이 보일 때 100vh는 화면보다 커서 하단이 잘린다. */}
+                <div className="flex flex-col h-dvh overflow-hidden">
                   <Menubar />
                   {/* overflow-hidden은 문서 복원 시 프로그램 스크롤로 탭 줄까지 밀어낼 수 있다. */}
                   <div className="min-h-0 flex-1 overflow-clip">

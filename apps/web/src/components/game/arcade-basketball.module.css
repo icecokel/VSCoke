@@ -285,6 +285,10 @@
   color: #1c1511;
 }
 
+.exit {
+  min-height: 44px;
+}
+
 .primary:hover {
   background: #ffad65;
   color: #1c1511;

@@ -119,5 +119,9 @@ test.describe("취미 레시피 페이지", () => {
       .first()
       .click();
     await expectPath(page, new RegExp(`^/${localeRegex}/hobby/recipes$`));
+    await expect(page.getByRole("heading", { name: "부타동", exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: messages.hobby.recipes.backToList }),
+    ).toBeVisible();
   });
 });

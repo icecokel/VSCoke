@@ -26,7 +26,7 @@ const espressoBean: EspressoBean = {
   logs: [],
 };
 
-test("취미 검색 설명은 요청 locale의 요약 문구를 사용한다", () => {
+test("취미 검색 설명은 요청 locale의 요약 문구를 쓰고 각 상세로 연결한다", () => {
   const cases = [
     {
       locale: "ko-KR",
@@ -60,6 +60,10 @@ test("취미 검색 설명은 요청 locale의 요약 문구를 사용한다", (
     assert.deepEqual(
       items.map(item => item.description),
       expected,
+    );
+    assert.deepEqual(
+      items.map(item => item.path),
+      ["/hobby/recipes?recipe=recipe-1", "/hobby/espresso/bean-1"],
     );
   }
 });

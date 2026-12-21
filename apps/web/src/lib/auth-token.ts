@@ -9,7 +9,6 @@ export type ApiTokenSession = {
   user?: { id?: unknown } | null;
   idToken?: unknown;
   idTokenExpiresAt?: unknown;
-  accessToken?: unknown;
   error?: unknown;
 };
 

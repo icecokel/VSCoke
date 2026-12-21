@@ -43,6 +43,7 @@ test("ID 토큰 만료 여유 시간에 들어오면 세션 생성 전에 갱신
   assert.equal(refreshCount, 1);
   assert.equal((result as ApiTokenSession).idToken, refreshed.idToken);
   assert.equal((result as ApiTokenSession).error, undefined);
+  assert.equal("accessToken" in result, false);
 });
 
 test("갱신 실패 시 기존 인증 오류를 유지한다", async t => {

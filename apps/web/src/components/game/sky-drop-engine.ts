@@ -37,7 +37,7 @@ export type SkyDropAction =
   | { type: "start"; seed: number; now: number }
   | { type: "tick" | "pause" | "resume"; now: number }
   | { type: "select"; column: number; now: number }
-  | { type: "restore"; score: number; playTime?: number };
+  | { type: "restore"; score: number; playTime: number };
 
 export const createSkyDropState = (): SkyDropState => ({
   status: "ready",

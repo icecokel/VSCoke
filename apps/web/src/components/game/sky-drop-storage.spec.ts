@@ -5,12 +5,8 @@ import { parsePendingSkyDropScore } from "./sky-drop-storage";
 const now = 1000000;
 const pending = { gameName: "sky-drop", score: 1200, playTime: 30, timestamp: now - 1000 };
 
-test("Sky Drop 로그인 대기 점수와 플레이 시간을 복원하고 이전 버전 기록도 지원한다", () => {
+test("Sky Drop 로그인 대기 점수와 플레이 시간을 복원한다", () => {
   assert.equal(parsePendingSkyDropScore(JSON.stringify(pending), now)?.playTime, 30);
-  assert.equal(
-    parsePendingSkyDropScore(JSON.stringify({ ...pending, playTime: undefined }), now)?.score,
-    1200,
-  );
   assert.equal(
     parsePendingSkyDropScore(JSON.stringify({ ...pending, requiresManualLogin: true }), now)
       ?.requiresManualLogin,
@@ -33,6 +29,7 @@ test("Sky Drop 만료·미래 시각·다른 게임·잘못된 점수·파손된
       { ...pending, score: 1.2 },
       { ...pending, score: 100001 },
       { ...pending, score: "100" },
+      { ...pending, playTime: undefined },
       { ...pending, playTime: 0 },
       { ...pending, playTime: 86401 },
       { ...pending, requiresManualLogin: "true" },

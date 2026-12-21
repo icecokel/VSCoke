@@ -1,5 +1,5 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsOptional, IsEnum, IsInt, Min, Max } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
+import { IsEnum, IsInt, Min, Max } from 'class-validator';
 import { GameType } from '../enums/game-type.enum';
 
 const GAME_SCORE_DTO_MIN_SCORE = 1;
@@ -22,12 +22,11 @@ export class CreateGameHistoryDto {
   @Max(GAME_SCORE_DTO_MAX_SCORE)
   score: number;
 
-  @ApiPropertyOptional({
+  @ApiProperty({
     type: 'integer',
     format: 'int32',
-    nullable: true,
     description:
-      '플레이 시간(초). 제출되면 게임별 서버 정책의 점수 대비 비정상 속도 검증에 사용된다.',
+      '플레이 시간(초). 게임별 서버 정책의 점수 대비 비정상 속도 검증에 사용된다.',
     example: 120,
     minimum: GAME_SCORE_DTO_MIN_PLAY_TIME_SECONDS,
     maximum: GAME_SCORE_DTO_MAX_PLAY_TIME_SECONDS,
@@ -35,8 +34,7 @@ export class CreateGameHistoryDto {
   @IsInt()
   @Min(GAME_SCORE_DTO_MIN_PLAY_TIME_SECONDS)
   @Max(GAME_SCORE_DTO_MAX_PLAY_TIME_SECONDS)
-  @IsOptional()
-  playTime?: number | null;
+  playTime: number;
 
   @ApiProperty({
     enum: GameType,

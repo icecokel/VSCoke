@@ -127,6 +127,7 @@ describe('GameController', () => {
         const dto: CreateGameHistoryDto = {
           score: 100,
           gameType: GameType.SKY_DROP,
+          playTime: 30,
         };
         const req: TestRequest = { user: createUser() };
         service.createHistory.mockResolvedValue(
@@ -161,6 +162,7 @@ describe('GameController', () => {
       const dto: CreateGameHistoryDto = {
         score: 100,
         gameType: GameType.SKY_DROP,
+        playTime: 30,
       };
       const req: TestRequest = {
         user: createUser(),
@@ -248,6 +250,7 @@ describe('GameController', () => {
       const dto: CreateGameHistoryDto = {
         score: 100,
         gameType: GameType.SKY_DROP,
+        playTime: 30,
       };
       const req: TestRequest = {
         user: createUser(),
@@ -267,6 +270,7 @@ describe('GameController', () => {
       const dto: CreateGameHistoryDto = {
         score: -50, // Assuming negative score is allowed by DTO but rejected by Service logic
         gameType: GameType.SKY_DROP,
+        playTime: 30,
       };
       const req: TestRequest = { user: createUser({ id: 'test-user' }) };
 

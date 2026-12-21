@@ -28,7 +28,7 @@ describe('농구 랭킹 점수 정책', () => {
       expect(() =>
         validateGameScoreSubmission({
           score: 12,
-          playTime,
+          playTime: playTime as number,
           gameType: GameType.ARCADE_BASKETBALL,
         }),
       ).toThrow();

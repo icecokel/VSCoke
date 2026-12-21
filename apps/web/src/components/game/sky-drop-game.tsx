@@ -177,7 +177,7 @@ export const SkyDropGame = () => {
             playTime={
               state.elapsedMs > 0
                 ? Math.max(1, Math.ceil(state.elapsedMs / 1000))
-                : state.restoredPlayTime
+                : (state.restoredPlayTime ?? 1)
             }
           />
         ) : (

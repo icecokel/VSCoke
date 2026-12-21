@@ -98,10 +98,6 @@ export const validateGameScoreSubmission = (
     );
   }
 
-  if (dto.playTime === undefined || dto.playTime === null) {
-    return;
-  }
-
   if (!Number.isInteger(dto.playTime)) {
     throw new BadRequestException(
       `${dto.gameType} playTime must be an integer`,

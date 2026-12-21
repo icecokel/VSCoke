@@ -288,7 +288,7 @@ describe('OpenAPI 의미 계약', () => {
     expect(operations).toBe(42);
   });
 
-  it('점수·시간·등수는 정수이며 시간만 null을 허용한다', async () => {
+  it('점수·시간·등수는 정수이며 제출에는 시간이 필수다', async () => {
     const document = await createLocalOpenApiDocument();
     const input = document.components?.schemas
       ?.CreateGameHistoryDto as ContractSchema;
@@ -297,10 +297,8 @@ describe('OpenAPI 의미 계약', () => {
       minimum: 1,
       maximum: 1_000_000,
     });
-    expect(input.properties?.playTime).toMatchObject({
-      type: 'integer',
-      nullable: true,
-    });
+    expect(input.properties?.playTime).toMatchObject({ type: 'integer' });
+    expect(input.required).toContain('playTime');
     const history = document.components?.schemas
       ?.GameHistoryResponseDto as ContractSchema;
     for (const field of [

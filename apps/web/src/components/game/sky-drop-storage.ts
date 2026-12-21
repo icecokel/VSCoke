@@ -2,7 +2,7 @@ export interface PendingSkyDropScore {
   gameName: "sky-drop";
   score: number;
   timestamp: number;
-  playTime?: number;
+  playTime: number;
   requiresManualLogin?: boolean;
 }
 
@@ -31,11 +31,10 @@ export const parsePendingSkyDropScore = (
     )
       return null;
     if (
-      item.playTime !== undefined &&
-      (typeof item.playTime !== "number" ||
-        !Number.isInteger(item.playTime) ||
-        item.playTime < 1 ||
-        item.playTime > 86400)
+      typeof item.playTime !== "number" ||
+      !Number.isInteger(item.playTime) ||
+      item.playTime < 1 ||
+      item.playTime > 86400
     )
       return null;
     if (item.requiresManualLogin !== undefined && typeof item.requiresManualLogin !== "boolean")
@@ -44,7 +43,7 @@ export const parsePendingSkyDropScore = (
       gameName: "sky-drop",
       score: item.score,
       timestamp: item.timestamp,
-      playTime: item.playTime as number | undefined,
+      playTime: item.playTime,
       requiresManualLogin: item.requiresManualLogin as boolean | undefined,
     };
   } catch {

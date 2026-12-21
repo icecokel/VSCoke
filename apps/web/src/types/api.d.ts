@@ -939,10 +939,10 @@ export interface components {
       score: number;
       /**
        * Format: int32
-       * @description 플레이 시간(초). 제출되면 게임별 서버 정책의 점수 대비 비정상 속도 검증에 사용된다.
+       * @description 플레이 시간(초). 게임별 서버 정책의 점수 대비 비정상 속도 검증에 사용된다.
        * @example 120
        */
-      playTime?: number | null;
+      playTime: number;
       /**
        * @description 서버에 등록된 게임 타입. 게임별 점수 정책은 서버에서 적용된다.
        * @example SKY_DROP

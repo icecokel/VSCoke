@@ -82,6 +82,7 @@ describe('GameService', () => {
       const createDto: CreateGameHistoryDto = {
         score: 100,
         gameType: GameType.SKY_DROP,
+        playTime: 30,
       };
       const savedHistory = { id: 1, ...createDto, user };
 
@@ -101,7 +102,7 @@ describe('GameService', () => {
         outcome: 'created',
         gameType: GameType.SKY_DROP,
         score: 100,
-        playTimeSeconds: undefined,
+        playTimeSeconds: 30,
         durationMs: numberMatcher,
       });
       expect(JSON.stringify(logSpy.mock.calls)).not.toContain('test-id');
@@ -117,6 +118,7 @@ describe('GameService', () => {
         service.createHistory(user, {
           score: 100,
           gameType: GameType.SKY_DROP,
+          playTime: 30,
         }),
       ).rejects.toBe(error);
 
@@ -178,6 +180,7 @@ describe('GameService', () => {
       const createDto: CreateGameHistoryDto = {
         score: 100.5,
         gameType: GameType.SKY_DROP,
+        playTime: 30,
       };
 
       await expect(service.createHistory(user, createDto)).rejects.toThrow(

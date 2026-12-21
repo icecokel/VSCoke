@@ -29,22 +29,14 @@ test.describe("auth token contract", () => {
         {
           idToken: token,
           idTokenExpiresAt: 2_000,
-          accessToken: "access-token",
         },
         nowMs,
       ),
     ).toBe(token);
   });
 
-  test("accessToken은 API 제출 토큰 fallback으로 사용하지 않는다", () => {
-    expect(
-      getSessionApiIdToken(
-        {
-          accessToken: "access-token",
-        },
-        1_000_000,
-      ),
-    ).toBeUndefined();
+  test("ID 토큰이 없는 세션은 API 제출 토큰을 반환하지 않는다", () => {
+    expect(getSessionApiIdToken({ user: { id: "user" } }, 1_000_000)).toBeUndefined();
   });
 
   test("ID 토큰 갱신 오류가 있는 세션은 API 제출 토큰을 반환하지 않는다", () => {

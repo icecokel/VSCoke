@@ -1,4 +1,5 @@
 import { ApiError, apiClient } from "@/lib/api-client";
+import { chatRequestTimeoutMs } from "@/lib/chat-request-timeout";
 import type {
   MainChatRateLimit,
   MainChatRequest,
@@ -96,7 +97,10 @@ export const askMainChat = async (
     const { data: response, headers } = await apiClient.postWithResponse<MainChatResponse>(
       "/main-chat",
       request,
-      token ? { headers: { "X-Resume-Conversation-Token": token } } : undefined,
+      {
+        signal: AbortSignal.timeout(chatRequestTimeoutMs),
+        ...(token ? { headers: { "X-Resume-Conversation-Token": token } } : {}),
+      },
     );
 
     if (!isMainChatResponse(response)) {

@@ -9,15 +9,14 @@ const validateDto = (payload: Partial<CreateGameHistoryDto>) => {
 
 describe('CreateGameHistoryDto', () => {
   it.each([undefined, null])(
-    '플레이 시간 %p은 생략처럼 허용한다',
+    '플레이 시간 %p은 속도 검증을 건너뛰지 못하게 거절한다',
     async (playTime) => {
-      expect(
-        await validateDto({
-          score: 100,
-          playTime,
-          gameType: GameType.SKY_DROP,
-        }),
-      ).toHaveLength(0);
+      const errors = await validateDto({
+        score: 100000,
+        gameType: GameType.SKY_DROP,
+        playTime: playTime as unknown as number,
+      });
+      expect(errors[0]?.property).toBe('playTime');
     },
   );
   it('플레이 시간 소수는 거절한다', async () => {

@@ -51,8 +51,17 @@ export const generateMetadata = async ({
     title: document.title,
     description: document.introduction.join(" "),
     alternates: { canonical: url },
-    twitter: { title: document.title, description: document.introduction.join(" ") },
-    openGraph: { title: document.title, description: document.introduction.join(" "), url },
+    twitter: {
+      title: document.title,
+      description: document.introduction.join(" "),
+      images: ["/og.png"],
+    },
+    openGraph: {
+      title: document.title,
+      description: document.introduction.join(" "),
+      url,
+      images: ["/og.png"],
+    },
   };
 };
 

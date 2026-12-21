@@ -36,7 +36,7 @@ const getMedalForGame = (gameName: string, score: number): string | null => {
 interface ResultScreenProps {
   score: number;
   gameName: string;
-  playTime?: number;
+  playTime: number;
   onRestart: () => void;
 }
 
@@ -44,7 +44,7 @@ interface PendingScore {
   gameName: string;
   score: number;
   timestamp: number;
-  playTime?: number;
+  playTime: number;
   requiresManualLogin?: boolean;
 }
 

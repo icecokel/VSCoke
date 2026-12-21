@@ -4120,8 +4120,7 @@
           "playTime": {
             "type": "integer",
             "format": "int32",
-            "nullable": true,
-            "description": "플레이 시간(초). 제출되면 게임별 서버 정책의 점수 대비 비정상 속도 검증에 사용된다.",
+            "description": "플레이 시간(초). 게임별 서버 정책의 점수 대비 비정상 속도 검증에 사용된다.",
             "example": 120,
             "minimum": 1,
             "maximum": 86400
@@ -4136,7 +4135,7 @@
             ]
           }
         },
-        "required": ["score", "gameType"]
+        "required": ["score", "playTime", "gameType"]
       },
       "GameHistoryUserDto": {
         "type": "object",

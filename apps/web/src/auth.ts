@@ -23,7 +23,6 @@ async function refreshAccessToken(refreshToken: string) {
     }
 
     return {
-      accessToken: tokens.access_token,
       idToken: tokens.id_token,
       idTokenExpiresAt: getJwtExpiresAt(tokens.id_token),
       expiresAt: Math.floor(Date.now() / 1000) + tokens.expires_in,
@@ -55,7 +54,6 @@ export const authConfig: NextAuthConfig = {
       if (account) {
         return {
           ...token,
-          accessToken: account.access_token,
           idToken: account.id_token,
           idTokenExpiresAt: getJwtExpiresAt(account.id_token),
           refreshToken: account.refresh_token,
@@ -86,7 +84,6 @@ export const authConfig: NextAuthConfig = {
 
       return {
         ...token,
-        accessToken: refreshed.accessToken,
         expiresAt: refreshed.expiresAt,
         refreshToken: refreshed.refreshToken,
         ...(isIdTokenUsable(refreshed.idToken, refreshed.idTokenExpiresAt)
@@ -113,8 +110,6 @@ export const authConfig: NextAuthConfig = {
       (session as any).idToken = idToken;
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (session as any).idTokenExpiresAt = idToken ? idTokenExpiresAt : undefined;
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (session as any).accessToken = token.accessToken;
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (session as any).error = idToken ? token.error : (token.error ?? "IdTokenUnavailable");
       return session;

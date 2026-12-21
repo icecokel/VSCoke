@@ -121,6 +121,29 @@ test.describe("블로그 범주 탐색 맥락", () => {
     });
   }
 
+  test("범주만 바뀌는 이동이 끝나면 로더도 사라진다", async ({ page }) => {
+    await gotoWithRetry(page, `${dashboardPath}?category=journal`);
+    await page.getByRole("link", { name: ko.blog.dashboardViewAll, exact: true }).click();
+    await expect(page).toHaveURL(dashboardPath);
+    // 로더는 120ms 뒤에 나타나므로 늦게 떠서 남는 경우까지 기다렸다가 확인한다.
+    await page.waitForTimeout(500);
+    await expect(page.getByTestId("route-loader")).toHaveCount(0);
+  });
+
+  test("한글 조합을 끝내는 Enter는 선택한 추천 제목을 확정하지 않는다", async ({ page }) => {
+    await gotoWithRetry(page, dashboardPath);
+    const input = page.getByTestId("blog-dashboard-title-search-input");
+    await input.fill("게임");
+    const options = page.getByRole("option");
+    await expect(options.first()).toBeVisible();
+    await input.press("ArrowDown");
+    await expect(options.first()).toHaveAttribute("aria-selected", "true");
+    await input.dispatchEvent("keydown", { key: "Enter", isComposing: true });
+    await expect(input).toHaveValue("게임");
+    await input.press("Enter");
+    await expect(input).not.toHaveValue("게임");
+  });
+
   test("잘못된 범주는 전체 목록으로 처리한다", async ({ page }) => {
     await gotoWithRetry(page, `${dashboardPath}?category=invalid`);
     await expect(page.locator("article h5")).toHaveText(posts.map(post => post.title));

@@ -15,6 +15,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useGame } from "@/contexts/game-context";
+import { useCustomRouter } from "@/hooks/use-custom-router";
 import { ArcadeBasketballCourt } from "./arcade-basketball-court";
 import {
   basketballReducer,
@@ -55,6 +56,8 @@ const readBestScore = (): number => {
 
 export const ArcadeBasketballGame = () => {
   const t = useTranslations("Game.arcadeBasketball");
+  const game = useTranslations("Game");
+  const router = useCustomRouter();
   const [state, dispatch] = useReducer(basketballReducer, { phase: "ready" });
   const [previousBest, setPreviousBest] = useState(0);
   const shotInput = useRef<ShotInput | null>(null);
@@ -232,6 +235,10 @@ export const ArcadeBasketballGame = () => {
   };
 
   const resume = () => dispatch({ type: "resume", now: performance.now() });
+  const exit = () => {
+    clearPendingBasketballScore();
+    router.push("/game");
+  };
 
   if (phase === "ready") return <ArcadeBasketballReady onStart={start} />;
 
@@ -345,6 +352,9 @@ export const ArcadeBasketballGame = () => {
               <Button ref={restartRef} size="lg" className={styles.primary} onClick={start}>
                 {t("restart")}
               </Button>
+              <Button type="button" variant="ghost" className={styles.exit} onClick={exit}>
+                {game("exit")}
+              </Button>
             </div>
           )}
         </div>
@@ -394,6 +404,9 @@ export const ArcadeBasketballGame = () => {
           <DialogDescription>{t("pauseDescription")}</DialogDescription>
           <Button className={styles.primary} onClick={resume}>
             {t("resume")}
+          </Button>
+          <Button type="button" variant="outline" className={styles.exit} onClick={exit}>
+            {game("exit")}
           </Button>
         </DialogContent>
       </Dialog>

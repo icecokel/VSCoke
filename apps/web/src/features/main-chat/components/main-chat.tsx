@@ -13,6 +13,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useCustomRouter } from "@/hooks/use-custom-router";
+import { useLatestQuestionScroll } from "@/hooks/use-latest-question-scroll";
 import { ChatComposerMeta } from "@/components/chat/chat-composer-meta";
 import {
   getChatComposerKeyAction,
@@ -84,10 +85,12 @@ export const MainChat = () => {
   const apiLocale = locale === "en-US" || locale === "ja-JP" ? locale : "ko-KR";
   const t = useTranslations("home.mainChat");
   const conversation = useResumeConversation("main", apiLocale);
+  const { restoredTurns, leftQuestion } = conversation;
   const { push, prefetch } = useCustomRouter();
   const [state, dispatch] = useReducer(mainChatReducer, undefined, createInitialMainChatState);
   const [question, setQuestion] = useState("");
   const isSubmittingRef = useRef(false);
+  const latestQuestionRef = useLatestQuestionScroll(state.status === "submitting");
   const lengthMessageId = useId();
   const isQuestionTooLong = isChatQuestionTooLong(question);
   const canSubmit =
@@ -97,12 +100,23 @@ export const MainChat = () => {
     !conversation.restoreError;
 
   useEffect(() => {
-    if (conversation.restoredTurns === null) return;
+    if (restoredTurns === null) return;
+    dispatch({ type: "restore", messages: toResumeConversationMessages(restoredTurns) });
+    if (!leftQuestion || leftQuestion.status === "answered") return;
+
+    // 답변을 기다리다 떠났던 질문은 방금 보낸 것처럼 이어서 보여준다.
+    const { question: unanswered, status } = leftQuestion;
     dispatch({
-      type: "restore",
-      messages: toResumeConversationMessages(conversation.restoredTurns),
+      type: "submit",
+      messageId: "user-unanswered",
+      question: unanswered,
+      submittedAt: new Date(),
     });
-  }, [conversation.restoredTurns]);
+    if (status === "failed") {
+      dispatch({ type: "reject", error: undefined });
+      setQuestion(current => current || unanswered);
+    }
+  }, [restoredTurns, leftQuestion]);
 
   useEffect(() => {
     const storedRateLimit = readStoredChatRateLimit("main");
@@ -183,6 +197,7 @@ export const MainChat = () => {
   };
 
   const isEmpty = state.messages.length === 0;
+  const latestQuestionId = state.messages.findLast(({ role }) => role === "user")?.id;
   const isRateLimited = state.status === "rate-limited" && !canSubmitMainChat(state);
   const resetAt =
     state.rateLimit?.remaining === 0
@@ -264,9 +279,13 @@ export const MainChat = () => {
             <div className="space-y-6">
               {state.messages.map(message =>
                 message.role === "user" ? (
-                  <div key={message.id} className="ml-auto max-w-[85%] text-right md:max-w-[70%]">
+                  <div
+                    key={message.id}
+                    ref={message.id === latestQuestionId ? latestQuestionRef : undefined}
+                    className="ml-auto max-w-[85%] scroll-mt-4 text-right md:max-w-[70%]"
+                  >
                     <p className="mb-2 text-xs font-medium text-gray-400">{t("you")}</p>
-                    <p className="inline-block rounded-2xl rounded-tr-sm bg-blue-300 px-4 py-3 text-left text-sm font-medium text-gray-950">
+                    <p className="inline-block max-w-full rounded-2xl rounded-tr-sm bg-blue-300 px-4 py-3 text-left text-sm font-medium break-words whitespace-pre-wrap text-white">
                       {message.content}
                     </p>
                   </div>
@@ -334,7 +353,7 @@ export const MainChat = () => {
               aria-label={t("placeholder")}
               aria-invalid={isQuestionTooLong || undefined}
               aria-describedby={lengthMessageId}
-              className="min-h-12 resize-none border-gray-700 bg-gray-900 px-4 py-3 text-sm text-gray-100 placeholder:text-gray-400 focus-visible:border-blue-300 focus-visible:ring-blue-300/20"
+              className="max-h-36 min-h-12 resize-none field-sizing-content border-gray-700 bg-gray-900 px-4 py-3 text-sm text-gray-100 placeholder:text-gray-400 focus-visible:border-blue-300 focus-visible:ring-blue-300/20"
               onChange={event => setQuestion(event.target.value)}
               onKeyDown={event => {
                 const action = getChatComposerKeyAction({

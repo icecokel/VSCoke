@@ -55,6 +55,7 @@ export const ReadmeResumeQuestionComposer = ({ resumeKey }: { resumeKey: string 
   const hasTrackedComposerFocus = useRef(false);
   const lengthMessageId = useId();
   const isQuestionTooLong = isChatQuestionTooLong(question);
+  const { leftQuestion } = conversation;
 
   useEffect(() => {
     setRateLimit(current => current ?? readStoredChatRateLimit("resume"));
@@ -63,6 +64,33 @@ export const ReadmeResumeQuestionComposer = ({ resumeKey }: { resumeKey: string 
   useEffect(() => {
     if (rateLimit) storeChatRateLimit("resume", rateLimit);
   }, [rateLimit]);
+
+  // 답변을 기다리다 떠났던 질문은 방금 보낸 것처럼 이어서 보여준다.
+  useEffect(() => {
+    if (!leftQuestion) return;
+    setQuestion(leftQuestion.question);
+    if (leftQuestion.status !== "answered") {
+      setStatus(leftQuestion.status === "waiting" ? "submitting" : "error");
+      return;
+    }
+
+    const { answer, grounded, sources } = leftQuestion.turn;
+    const chatId = createChatId();
+    storeResumeRagChat(
+      {
+        id: chatId,
+        question: leftQuestion.question,
+        answer,
+        grounded,
+        sources,
+        createdAt: Date.now(),
+      },
+      resumeKey,
+      locale,
+    );
+    setReadyChatId(chatId);
+    setStatus("ready");
+  }, [leftQuestion, locale, resumeKey]);
 
   const canSubmit = useMemo(
     () =>

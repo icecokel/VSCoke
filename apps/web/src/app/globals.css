@@ -421,6 +421,12 @@ body {
     height: auto;
   }
 
+  /* 다이어그램은 어두운 배경에 맞춰 그려져, 흰 종이에서는 상자 밖 글자와 화살표가 사라진다. */
+  #main-scroll-container article [role="img"]:has(> svg) {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
   body div:has(.resume-preview-page) {
     margin: 0 !important;
     padding: 0 !important;
@@ -480,7 +486,7 @@ body {
 
   .resume-preview-career-heading,
   .resume-preview-project > p,
-  .resume-preview-page :is(h1, h2, h3, h4, h5, h6),
+  #main-scroll-container :is(h1, h2, h3, h4, h5, h6),
   .resume-preview-career-detail-content p:has(img) {
     break-after: avoid;
   }

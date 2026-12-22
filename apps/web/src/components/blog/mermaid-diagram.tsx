@@ -64,9 +64,10 @@ export const MermaidDiagram = ({ chart, description }: MermaidDiagramProps) => {
 
   return (
     // mermaid는 본문 밖에서 노드 크기를 재므로 본문의 줄바꿈 규칙을 물려받으면 긴 낱말이 잘린다.
+    // 인쇄할 때 페이지 색은 밝게 바뀌지만 그림은 이미 어두운 색으로 그려져 있어 dark를 유지한다.
     <div
       aria-label={description}
-      className="my-7 max-w-full overflow-x-auto rounded-xl border border-border bg-card p-4 wrap-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-6 [&_svg]:mx-auto"
+      className="dark my-7 max-w-full overflow-x-auto rounded-xl border border-border bg-card p-4 wrap-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-6 [&_svg]:mx-auto"
       dangerouslySetInnerHTML={{ __html: svg }}
       role="img"
       tabIndex={0}

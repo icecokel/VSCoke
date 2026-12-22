@@ -210,12 +210,68 @@ for (const path of [
           const [red, green, blue] = canvas.getImageData(0, 0, 1, 1).data;
           return (0.2126 * red + 0.7152 * green + 0.0722 * blue) / 255;
         });
-      return { clipped, height: container.scrollHeight, brightest: Math.max(...luminance) };
+      const headingBreaks = Array.from(
+        container.querySelectorAll("h1, h2, h3, h4, h5, h6"),
+        element => getComputedStyle(element).breakAfter,
+      );
+      return {
+        clipped,
+        height: container.scrollHeight,
+        brightest: Math.max(...luminance),
+        headingBreaks: [...new Set(headingBreaks)],
+      };
     });
     expect(layout.clipped).toEqual([]);
     expect(layout.height).toBeGreaterThan(1062);
     expect(layout.brightest).toBeLessThan(0.5);
+    expect(layout.headingBreaks).toEqual(["avoid"]);
     const pdf = await page.pdf({ preferCSSPageSize: true });
     expect(pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)!.length).toBeGreaterThan(1);
   });
 }
+
+test("README를 인쇄하면 상태 막대가 본문을 가리지 않고 맨 끝에 나온다", async ({ page }) => {
+  await gotoWithRetry(page, "/ko-KR/readme");
+  await page.setViewportSize({ width: 703, height: 1062 });
+  await page.emulateMedia({ media: "print" });
+  const { barTop, contentBottom } = await page
+    .locator("#main-scroll-container footer")
+    .evaluate(bar => ({
+      barTop: bar.getBoundingClientRect().top,
+      contentBottom: bar.previousElementSibling!.getBoundingClientRect().bottom,
+    }));
+  expect(contentBottom).toBeGreaterThan(1062);
+  expect(barTop).toBeGreaterThanOrEqual(contentBottom);
+});
+
+test("다이어그램을 인쇄하면 상자 밖 글자도 종이에서 보인다", async ({ page }) => {
+  await gotoWithRetry(page, "/ko-KR/blog/journal/wiki-mcp-for-designers");
+  const diagrams = page.locator("article [role=img]");
+  await expect(diagrams.locator("svg")).toHaveCount(4, { timeout: 30_000 });
+  await page.emulateMedia({ media: "print" });
+  const contrasts = await diagrams.evaluateAll(elements => {
+    const canvas = document.createElement("canvas").getContext("2d", {
+      willReadFrequently: true,
+    })!;
+    const luminance = (color: string) => {
+      canvas.fillStyle = color;
+      canvas.fillRect(0, 0, 1, 1);
+      const [red, green, blue] = Array.from(canvas.getImageData(0, 0, 1, 1).data, value => {
+        const channel = value / 255;
+        return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+    };
+    return elements.flatMap(element => {
+      const { backgroundColor, printColorAdjust } = getComputedStyle(element);
+      // 기본 인쇄 설정은 배경을 빼므로 exact가 아니면 글자가 흰 종이에 바로 놓인다.
+      const paper = luminance(printColorAdjust === "exact" ? backgroundColor : "#ffffff");
+      return Array.from(element.querySelectorAll(".messageText, .edgeLabel p"), label => {
+        const text = luminance(getComputedStyle(label).fill);
+        return (Math.max(text, paper) + 0.05) / (Math.min(text, paper) + 0.05);
+      });
+    });
+  });
+  expect(contrasts.length).toBeGreaterThan(0);
+  expect(Math.min(...contrasts)).toBeGreaterThanOrEqual(4.5);
+});

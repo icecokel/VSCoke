@@ -126,6 +126,12 @@
   color: var(--bright);
   z-index: 4;
 }
+/* 종이에는 고정할 화면 아래가 없어 본문 중간에 찍히며 줄을 가린다. */
+@media print {
+  .status {
+    position: static;
+  }
+}
 .status span {
   display: flex;
   align-items: center;

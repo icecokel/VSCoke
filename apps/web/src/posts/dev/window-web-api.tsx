@@ -38,7 +38,7 @@ const DevWindowWebApiPost = () => {
       </PostParagraph>
       <PostHorizontalRule />
       <PostHeading3>
-        **2. **window.<PostStrong>scrollTo(0, 0)****</PostStrong>
+        <PostStrong>2. window.scrollTo(0, 0)</PostStrong>
       </PostHeading3>
       <PostParagraph>
         scrollTo는 스크롤을 이동하는 WebApi입니다. scrollTo에 매개변수를 (0, 0)으로 준 이유는 가장
@@ -79,10 +79,12 @@ const DevWindowWebApiPost = () => {
       </PostParagraph>
       <PostParagraph>
         {"여기서 "}
-        <PostStrong>주의**</PostStrong>
-        {"할 점**이 나옵니다. "}
-        <PostStrong>생명주기</PostStrong>인데요. **일단 파일객체를 생성한 document가 사라지면 같이
-        사라집니다.** 생성한 url를 db에 저장해도 다시 사용할수 없다는 말입니다.
+        <PostStrong>주의할 점</PostStrong>
+        {"이 나옵니다. "}
+        <PostStrong>생명주기</PostStrong>
+        {"인데요. "}
+        <PostStrong>일단 파일객체를 생성한 document가 사라지면 같이 사라집니다.</PostStrong>
+        {" 생성한 url를 db에 저장해도 다시 사용할수 없다는 말입니다."}
       </PostParagraph>
       <PostParagraph>
         또한 사용을 해다했다면, revokeObjectURL() 사용해서 Url 객체를 해제해주세요, 남용이 될 경우

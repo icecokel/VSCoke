@@ -43,8 +43,8 @@ const DevIntroducingSkillsToAntigravityPost = () => {
       </PostBlockquote>
       <PostHeading2>2. 핵심 원리와 특징 (Deep Dive)</PostHeading2>
       <PostParagraph>
-        공식 문서에 따르면, Skills는 단순한 명령어 모음이 아닌 에이전트의 능력을 확장하는 **개방형
-        표준(Open Standard)**입니다.
+        {"공식 문서에 따르면, Skills는 단순한 명령어 모음이 아닌 에이전트의 능력을 확장하는 "}
+        <PostStrong>개방형 표준(Open Standard)</PostStrong>입니다.
       </PostParagraph>
       <PostHeading3>2.1 파일 시스템 기반의 확장</PostHeading3>
       <PostParagraph>

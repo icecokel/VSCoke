@@ -20,9 +20,18 @@ test("읽기 키는 locale·hash를 제외하고 문서·variant를 구분한다
     getBlogDocumentKey(`${article}?utm_source=test&resume=pe&utm_campaign=reading`),
     `${article}?resume=pe`,
   );
-  for (const path of ["/readme", "/blog/dashboard", "//example.com/blog/dev/other"]) {
+  for (const path of ["/readme", "/blog/preview", "//example.com/blog/dev/other"]) {
     assert.equal(getBlogDocumentKey(path), null);
   }
+});
+
+test("글 목록은 분류별로 위치를 따로 기억한다", () => {
+  assert.equal(getBlogDocumentKey("/ko-KR/blog"), "/blog");
+  assert.equal(getBlogDocumentKey("/en-US/blog/dashboard"), "/blog/dashboard");
+  assert.equal(
+    getBlogDocumentKey("/blog/dashboard?category=dev&utm_source=test"),
+    "/blog/dashboard?category=dev",
+  );
 });
 
 test("복원 대상은 한 번만 소비하고 문서별 위치와 손상된 값을 구분한다", () => {

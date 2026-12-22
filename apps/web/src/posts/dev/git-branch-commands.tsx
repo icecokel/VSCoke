@@ -16,8 +16,10 @@ const DevGitBranchCommandsPost = () => {
     <>
       <PostHeading1>Git 브랜치 전략: 협업을 위한 필수 명령어</PostHeading1>
       <PostParagraph>
+        {"Git의 진가는 "}
+        <PostStrong>브랜치(Branch)</PostStrong>
         {
-          "Git의 진가는 **브랜치(Branch)**를 사용할 때 발휘됩니다.\n독립적인 작업 공간을 만들고, 안전하게 코드를 실험하고, 동료와 협업하는 방법을 알아봅시다."
+          "를 사용할 때 발휘됩니다.\n독립적인 작업 공간을 만들고, 안전하게 코드를 실험하고, 동료와 협업하는 방법을 알아봅시다."
         }
       </PostParagraph>
       <PostHeading2>

@@ -82,6 +82,14 @@ export const securityHeaders = (sources: readonly string[]) => [
   },
 ];
 
+// E2E 서버는 테스트 도중 요청을 막지 않아야 한다. 개발 서버는 60초 동안 쓰지 않은 화면을 버렸다가 다시
+// 컴파일하고, 마지막 컴파일 60초 뒤에는 디스크 캐시를 저장하느라 멈춘다. 느린 CI에서는 둘 다 5초 가까이
+// 걸려 expect 대기 제한을 넘긴다. E2E 산출물은 서버를 끌 때 지우므로 디스크 캐시는 쓸모도 없다.
+const e2eServerConfig: NextConfig = {
+  onDemandEntries: { maxInactiveAge: 60 * 60 * 1000 },
+  webpack: config => ({ ...config, cache: { type: "memory" } }),
+};
+
 const nextConfig: NextConfig = {
   // React Strict Mode (개발 환경에서 잠재적 문제 감지)
   // false: 비활성화 - 이중 렌더링 방지
@@ -89,6 +97,7 @@ const nextConfig: NextConfig = {
 
   // E2E는 전용 산출물 디렉터리를 사용해 일반 개발 캐시와 충돌하지 않도록 한다.
   distDir: process.env.NEXT_DIST_DIR ?? ".next",
+  ...(process.env.NEXT_DIST_DIR ? e2eServerConfig : {}),
   typescript: {
     tsconfigPath: process.env.NEXT_TYPESCRIPT_CONFIG_PATH ?? "tsconfig.json",
   },

@@ -211,16 +211,11 @@ test.describe("취미 게임 섹션", () => {
     await expect(page.getByTestId("game-start-button")).toBeVisible({ timeout: 30000 });
     await expect(page.getByTestId("game-exit-button")).toBeVisible();
 
-    const removedFishDriftResponse = await gotoWithRetry(
-      page,
-      `/${locale}/game/fish-drift`,
-      1,
-      false,
-    );
-    expect(removedFishDriftResponse?.status()).toBe(404);
-
-    const removedDoomResponse = await gotoWithRetry(page, `/${locale}/doom`, 1, false);
-    expect(removedDoomResponse?.status()).toBe(404);
+    // 404 화면은 열리자마자 홈으로 이동하면서 이어지는 page.goto를 끊으므로 상태 코드만 요청한다.
+    for (const removedPath of ["game/fish-drift", "doom"]) {
+      const response = await page.request.get(`/${locale}/${removedPath}`);
+      expect(response.status(), removedPath).toBe(404);
+    }
 
     await mockWordleWord(page);
     await gotoWithRetry(page, `/${locale}/game/wordle`);

@@ -391,6 +391,28 @@ test.describe("블로그 상세 읽기 경험", () => {
       .toBeLessThanOrEqual(1);
   });
 
+  for (const [slug, count] of [
+    ["wiki-mcp-for-designers", 4],
+    ["resume-rag-chat-design-decisions", 5],
+  ] as const) {
+    test(`${slug}의 도표 글자가 노드 밖으로 잘리지 않는다`, async ({ page }) => {
+      await gotoWithRetry(page, `/ko-KR/blog/journal/${slug}`);
+      await expect(page.locator("article [role=img] svg")).toHaveCount(count, { timeout: 30_000 });
+      const clipped = await page.locator("article [role=img] foreignObject").evaluateAll(labels =>
+        labels
+          .filter(label => {
+            const content = label.firstElementChild;
+            if (!content?.textContent) return false;
+            return (
+              content.getBoundingClientRect().height > label.getBoundingClientRect().height + 1
+            );
+          })
+          .map(label => label.textContent),
+      );
+      expect(clipped).toEqual([]);
+    });
+  }
+
   test("긴 표는 자체 영역에서 스크롤되고 키보드로 접근할 수 있다", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 844 });
     await gotoWithRetry(page, "/ko-KR/blog/dev/node-env-vars");

@@ -31,7 +31,7 @@ export default function DashboardSearch({ posts }: DashboardSearchProps) {
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [isSearchReady, setIsSearchReady] = useState(false);
   const filtered = useMemo(() => {
-    const lowerQuery = debouncedQuery.toLowerCase();
+    const lowerQuery = debouncedQuery.trim().toLowerCase();
     return posts.filter(
       post =>
         (!category || post.category === category) && post.title.toLowerCase().includes(lowerQuery),
@@ -77,7 +77,7 @@ export default function DashboardSearch({ posts }: DashboardSearchProps) {
   };
 
   useEffect(() => {
-    setSuggestions(debouncedQuery ? filtered.slice(0, 5) : []);
+    setSuggestions(debouncedQuery.trim() ? filtered.slice(0, 5) : []);
     setActiveSuggestionIndex(-1);
   }, [debouncedQuery, filtered]);
 

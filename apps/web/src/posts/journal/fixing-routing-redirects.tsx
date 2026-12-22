@@ -18,9 +18,9 @@ const JournalFixingRoutingRedirectsPost = () => {
     <>
       <PostHeading1>Next.js 라우팅 트러블슈팅: URL vs 로컬 스토리지</PostHeading1>
       <PostParagraph>
-        {
-          'VS Code 스타일의 UI를 웹으로 구현하면서, **"이전에 열어둔 탭을 기억하는 기능"**은 필수적이었습니다. 이를 위해 '
-        }
+        {"VS Code 스타일의 UI를 웹으로 구현하면서, "}
+        <PostStrong>&quot;이전에 열어둔 탭을 기억하는 기능&quot;</PostStrong>
+        {"은 필수적이었습니다. 이를 위해 "}
         <PostInlineCode>localStorage</PostInlineCode>를 사용하여 히스토리 상태를 관리했는데, 이
         과정에서 예상치 못한 라우팅 문제가 발생했습니다.
       </PostParagraph>
@@ -152,8 +152,9 @@ const JournalFixingRoutingRedirectsPost = () => {
       </PostParagraph>
       <PostHeading2>4. 최종 적용된 방법</PostHeading2>
       <PostParagraph>
-        결국 **&quot;URL을 모든 상태의 중심(Single Source of Truth)으로 둔다&quot;**는 원칙을 확고히
-        했습니다.
+        {"결국 "}
+        <PostStrong>&quot;URL을 모든 상태의 중심(Single Source of Truth)으로 둔다&quot;</PostStrong>
+        는 원칙을 확고히 했습니다.
       </PostParagraph>
       <PostOrderedList start={1}>
         <PostListItem>
@@ -173,8 +174,10 @@ const JournalFixingRoutingRedirectsPost = () => {
             {": "}
             <PostInlineCode>router</PostInlineCode>
             {"가 변경되면(URL이 변하면) 그때 "}
-            <PostInlineCode>useEffect</PostInlineCode>가 돌면서 **&quot;어? 새 주소네? 탭
-            열어줄게&quot;**라고 반응형으로 동작합니다.
+            <PostInlineCode>useEffect</PostInlineCode>
+            {"가 돌면서 "}
+            <PostStrong>&quot;어? 새 주소네? 탭 열어줄게&quot;</PostStrong>라고 반응형으로
+            동작합니다.
           </PostParagraph>
         </PostListItem>
         <PostListItem>
@@ -198,8 +201,10 @@ const JournalFixingRoutingRedirectsPost = () => {
       </PostParagraph>
       <PostParagraph>
         {
-          '이번 트러블슈팅을 통해 웹 애플리케이션에서 URL이 가진 힘을 다시 한번 깨닫게 되었습니다.\n화려한 SPA(Single Page Application) 기능을 구현하느라 가끔 기본을 잊을 때가 있는데, **"상태 관리가 복잡해질수록 URL을 믿어라"**는 교훈을 얻었습니다.'
+          "이번 트러블슈팅을 통해 웹 애플리케이션에서 URL이 가진 힘을 다시 한번 깨닫게 되었습니다.\n화려한 SPA(Single Page Application) 기능을 구현하느라 가끔 기본을 잊을 때가 있는데, "
         }
+        <PostStrong>&quot;상태 관리가 복잡해질수록 URL을 믿어라&quot;</PostStrong>는 교훈을
+        얻었습니다.
       </PostParagraph>
       <PostParagraph>
         IDE 같은 UI를 구현하더라도, 웹이라면 결국 URL 하나로 모든 상태가 설명될 수 있어야 진짜 웹

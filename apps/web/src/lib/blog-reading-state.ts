@@ -8,9 +8,12 @@ export const getBlogDocumentKey = (path: string): string | null => {
   const url = parseHistoryUrl(path);
   if (!url) return null;
   const pathname = url.pathname.replace(new RegExp(`^/(${routing.locales.join("|")})(?=/|$)`), "");
-  if (!/^\/blog\/(dev|journal)\/[^/]+$/.test(pathname)) return null;
-  const resume = url.searchParams.get("resume");
-  const query = resume ? `?${new URLSearchParams({ resume })}` : "";
+  const isList = /^\/blog(\/dashboard)?$/.test(pathname);
+  if (!isList && !/^\/blog\/(dev|journal)\/[^/]+$/.test(pathname)) return null;
+  // 주소의 나머지 조건은 내용을 바꾸지 않는다. 글은 이력서 종류, 목록은 분류만 구분한다.
+  const name = isList ? "category" : "resume";
+  const value = url.searchParams.get(name);
+  const query = value ? `?${new URLSearchParams({ [name]: value })}` : "";
   return `${pathname}${query}`;
 };
 

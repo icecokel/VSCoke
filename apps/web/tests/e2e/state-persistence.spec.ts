@@ -104,6 +104,21 @@ test.describe("블로그 대시보드 검색 복원", () => {
     });
   }
 
+  test("검색어 앞뒤의 공백은 결과를 바꾸지 않는다", async ({ page }) => {
+    await gotoWithRetry(page, "/ko-KR/blog/dashboard");
+    const input = page.getByTestId("blog-dashboard-title-search-input");
+    const titles = page.locator("article h5");
+    const allTitles = await titles.allTextContents();
+    const expected = allTitles.filter(title => title.toLowerCase().includes("git"));
+    expect(expected.length).toBeGreaterThan(0);
+    await input.fill(" Git ");
+    await expect(titles).toHaveText(expected);
+    await expect(page.getByRole("option")).toHaveText(expected.slice(0, 5));
+    await input.fill("   ");
+    await expect(titles).toHaveText(allTitles);
+    await expect(page.getByRole("option")).toHaveCount(0);
+  });
+
   test("debounce 전에 이동해도 검색을 저장하고 locale별로 구분한다", async ({ page }) => {
     await gotoWithRetry(page, "/ko-KR/blog/dashboard");
     const input = page.getByTestId("blog-dashboard-title-search-input");

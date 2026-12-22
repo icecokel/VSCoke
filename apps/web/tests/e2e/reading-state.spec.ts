@@ -60,6 +60,9 @@ const openBlog = async (page: Page, path: string) => {
   }
 };
 
+const viewAllLink = (page: Page) =>
+  page.getByRole("link", { name: ko.blog.dashboardViewAll, exact: true });
+
 test.describe("문서 읽기 상태 복원", () => {
   test.beforeEach(async ({ page }) => {
     await page.route("**/usage/events", route =>
@@ -259,6 +262,57 @@ test.describe("문서 읽기 상태 복원", () => {
     await page.goBack();
     await expect(page).toHaveURL(`/ko-KR${article}?resume=pe`);
     await expectProgress(page, 0.3);
+  });
+
+  for (const { name, path, query } of [
+    { name: "블로그 홈", path: "/blog", query: "" },
+    { name: "글 목록", path: "/blog/dashboard", query: "" },
+    { name: "분류한 글 목록", path: "/blog/dashboard?category=journal", query: "" },
+    { name: "검색한 글 목록", path: "/blog/dashboard", query: "기" },
+  ]) {
+    test(`${name}에서 글을 열었다가 Back하면 보던 위치로 돌아간다`, async ({ page }) => {
+      await gotoWithRetry(page, `/ko-KR${path}`);
+      const cards = page.getByRole("link").filter({ has: page.locator("article h5") });
+      const input = page.getByTestId("blog-dashboard-title-search-input");
+      // 분류는 주소를 읽은 뒤에 적용되므로 걸러진 목록이 나올 때까지 기다린다.
+      if (path.includes("category=")) await expect(viewAllLink(page)).toBeVisible();
+      if (query) {
+        const allCount = await cards.count();
+        await input.fill(query);
+        await expect.poll(() => cards.count()).toBeLessThan(allCount);
+        await input.press("Escape");
+      }
+      const count = await cards.count();
+      const card = cards.nth(count - 1);
+      await card.scrollIntoViewIfNeeded();
+      const readScrollTop = () => scrollContainer(page).evaluate(element => element.scrollTop);
+      const scrollTop = await readScrollTop();
+      expect(scrollTop).toBeGreaterThan(100);
+      await card.click();
+      await expect(page.getByTestId("blog-post")).toBeVisible();
+      await expect.poll(readScrollTop).toBe(0);
+      await page.goBack();
+      await expect(page).toHaveURL(`/ko-KR${path}`);
+      await expect(cards).toHaveCount(count);
+      await expect.poll(async () => Math.abs((await readScrollTop()) - scrollTop)).toBeLessThan(5);
+      await expect(card).toBeInViewport();
+    });
+  }
+
+  test("글에서 분류 링크로 새로 연 목록은 맨 위에서 시작한다", async ({ page }) => {
+    const path = "/ko-KR/blog/dashboard?category=journal";
+    await gotoWithRetry(page, path);
+    await expect(viewAllLink(page)).toBeVisible();
+    const card = page
+      .getByRole("link")
+      .filter({ has: page.locator("article h5") })
+      .last();
+    await card.scrollIntoViewIfNeeded();
+    await card.click();
+    await page.getByTestId("blog-post").locator(`a[href="${path}"]`).first().click();
+    await expect(page).toHaveURL(path);
+    await expect(card).toBeAttached();
+    await expect.poll(() => scrollContainer(page).evaluate(element => element.scrollTop)).toBe(0);
   });
 
   test("비교 도구의 조건과 행 수를 재방문에서 유지한다", async ({ page }) => {

@@ -18,6 +18,7 @@ const wordleResultToastId = "wordle-result";
 
 export default function WordlePage() {
   const gameRef = useRef<HTMLElement>(null);
+  const pressedControl = useRef<Element | null>(null);
   const tShare = useTranslations("Share");
   const tGame = useTranslations("Game");
   const {
@@ -40,16 +41,26 @@ export default function WordlePage() {
     gameRef.current?.focus({ preventScroll: true });
   }, []);
 
+  // 마우스·터치로 누른 버튼·링크에 남은 포커스는 게임 입력을 막지 않는다.
+  // Tab으로 옮긴 포커스는 그 버튼·링크를 조작하려는 것으로 본다.
+  useEffect(() => {
+    const onPointerDown = (e: PointerEvent) => {
+      pressedControl.current = e.target instanceof Element ? e.target.closest("button, a") : null;
+    };
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => window.removeEventListener("pointerdown", onPointerDown);
+  }, []);
+
   // 윈도우 키보드 이벤트 리스너
   useEffect(() => {
     const listener = (e: KeyboardEvent) => {
+      if (e.key === "Tab") pressedControl.current = null;
       if (isIgnoredWordleKey(e)) return;
-      if (
-        e.target instanceof HTMLElement &&
-        e.target.closest("button, a, input, textarea, select, [contenteditable='true']")
-      ) {
-        return;
-      }
+      const control =
+        e.target instanceof HTMLElement
+          ? e.target.closest("button, a, input, textarea, select, [contenteditable='true']")
+          : null;
+      if (control && control !== pressedControl.current) return;
 
       e.preventDefault();
       handleKeyup(e.key);

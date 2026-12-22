@@ -271,6 +271,73 @@ test("종료 전에 놓은 슛을 판정하고 최고 기록이 새로고침 뒤
   await expect(time).toHaveText("00:30");
 });
 
+test("종료 순간에 누른 슛 키가 결과를 지우고 새 판을 시작하지 않는다", async ({ page }) => {
+  const copy = await startRound(page);
+  const result = page.getByTestId("basketball-result");
+  const score = page.getByTestId("basketball-score");
+  await pickBall(page, copy.pickLeft);
+  await holdSpace(page, 660);
+  await pickBall(page, copy.pickRight);
+  await page.clock.fastForward(28_000);
+  await page.keyboard.down("Enter");
+  await page.clock.runFor(1_000);
+  await expect(result).toBeVisible();
+
+  // 계속 누르고 있으면 키 반복이, 슛 리듬대로 다시 누르면 새 입력이 들어온다.
+  await page.keyboard.down("Enter");
+  await page.keyboard.up("Enter");
+  await page.keyboard.press("Space");
+  await expect(result).toBeVisible();
+  await expect(score).toHaveText("01");
+
+  const restart = page.getByRole("button", { name: copy.restart, exact: true });
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(restart).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("basketball-countdown")).toHaveText("3");
+  await expect(score).toHaveText("00");
+});
+
+for (const viewport of [
+  { width: 844, height: 390 },
+  { width: 667, height: 375 },
+  { width: 1280, height: 480 },
+]) {
+  test(`${viewport.width}×${viewport.height}에서 코트가 충분히 크고 조작이 틀 안에 있다`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    const copy = await startRound(page);
+    const frame = page.getByTestId("arcade-basketball");
+    const court = page.getByRole("button", { name: copy.shoot });
+    const expectInside = async (target: Locator, container: Locator) => {
+      const [inner, outer] = [await getBounds(target), await getBounds(container)];
+      expect(inner.x).toBeGreaterThanOrEqual(outer.x);
+      expect(inner.y).toBeGreaterThanOrEqual(outer.y);
+      expect(inner.x + inner.width).toBeLessThanOrEqual(outer.x + outer.width);
+      expect(inner.y + inner.height).toBeLessThanOrEqual(outer.y + outer.height);
+    };
+
+    const { y, height } = await getBounds(frame);
+    expect(y + height).toBeLessThanOrEqual(viewport.height);
+    expect((await getBounds(court)).width).toBeGreaterThan(200);
+    await expectInside(page.getByRole("button", { name: copy.pause, exact: true }), frame);
+    await expectInside(page.getByRole("meter", { name: copy.power }), frame);
+    await expectInside(page.getByText(copy.pickInstruction), frame);
+
+    await pickBall(page, copy.pickLeft);
+    await holdSpace(page, 660);
+    await page.clock.fastForward(30_100);
+    await page.clock.runFor(1_000);
+    const result = page.getByTestId("basketball-result");
+    const game = loadMessages("ko-KR").Game;
+    for (const name of [game.loginAndSubmit, copy.restart, game.exit]) {
+      await expectInside(result.getByRole("button", { name, exact: true }), result);
+    }
+  });
+}
+
 test("일시정지와 결과 화면에서 게임 센터로 나간다", async ({ page }) => {
   const { locale, messages } = await resolveLocaleAndMessages(page);
   const copy = await startRound(page);

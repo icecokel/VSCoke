@@ -2,11 +2,11 @@
 
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, RefreshCw, Trophy } from "lucide-react";
-import { useEffect, useId, useState } from "react";
+import { useId } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { CustomLink } from "@/components/custom-link";
-import { getGameRanking, type GameHistory } from "@/services/score-service";
+import { useGameRanking } from "@/hooks/use-game-ranking";
 import styles from "./arcade-basketball-ready.module.css";
 
 interface ReadyProps {
@@ -17,26 +17,7 @@ export const ArcadeBasketballReady = ({ onStart }: ReadyProps) => {
   const t = useTranslations("Game.arcadeBasketball");
   const common = useTranslations("Game");
   const headingId = useId();
-  const [rankings, setRankings] = useState<GameHistory[]>([]);
-  const [status, setStatus] = useState<"loading" | "loaded" | "error">("loading");
-  const [reload, setReload] = useState(0);
-
-  useEffect(() => {
-    let isActive = true;
-    setStatus("loading");
-    getGameRanking("ARCADE_BASKETBALL")
-      .then(rows => {
-        if (!isActive) return;
-        setRankings(rows);
-        setStatus("loaded");
-      })
-      .catch(() => {
-        if (isActive) setStatus("error");
-      });
-    return () => {
-      isActive = false;
-    };
-  }, [reload]);
+  const { rankings, status, reload } = useGameRanking("ARCADE_BASKETBALL");
 
   return (
     <section className={styles.lobby} data-testid="basketball-ready" aria-label={t("title")}>
@@ -128,8 +109,8 @@ export const ArcadeBasketballReady = ({ onStart }: ReadyProps) => {
             )}
             {status === "error" && (
               <div className={styles.message} role="status">
-                <p>{common("loadFailed")}</p>
-                <Button variant="ghost" onClick={() => setReload(value => value + 1)}>
+                <p>{common("apiUnavailable")}</p>
+                <Button variant="ghost" onClick={reload}>
                   <RefreshCw size={15} aria-hidden="true" />
                   {t("retry")}
                 </Button>

@@ -13,7 +13,8 @@ type SoundKind = keyof typeof soundFiles;
 
 export const useSkyDropSound = (feedback: SkyDropState["feedback"], isMuted: boolean) => {
   const audioRef = useRef<Partial<Record<SoundKind, HTMLAudioElement>>>({});
-  const lastFeedback = useRef<SkyDropState["feedback"]>(null);
+  // 다른 탭에 다녀와 이어받은 판의 지난 효과음은 다시 울리지 않는다.
+  const lastFeedback = useRef(feedback);
   const isUnlocked = useRef(false);
 
   useEffect(() => {

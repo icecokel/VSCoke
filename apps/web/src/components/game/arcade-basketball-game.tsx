@@ -62,8 +62,9 @@ export const ArcadeBasketballGame = () => {
   const [previousBest, setPreviousBest] = useState(0);
   const shotInput = useRef<ShotInput | null>(null);
   const shootRef = useRef<HTMLButtonElement>(null);
-  const restartRef = useRef<HTMLButtonElement>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
   const instructionId = "arcade-basketball-instruction";
+  const resultTitleId = "arcade-basketball-result-title";
   const { setGamePlaying } = useGame();
 
   const { phase } = state;
@@ -123,7 +124,9 @@ export const ArcadeBasketballGame = () => {
 
   useEffect(() => {
     if (phase === "round") shootRef.current?.focus({ preventScroll: true });
-    if (phase === "finished") restartRef.current?.focus({ preventScroll: true });
+    // 슛 키(Space·Enter)는 버튼 실행 키이기도 하다. 버튼에 포커스를 주면 종료 순간의 슛 입력이
+    // 새 판을 시작해 방금 점수를 지우므로 결과 영역 자체로 옮긴다.
+    if (phase === "finished") resultRef.current?.focus({ preventScroll: true });
   }, [phase]);
 
   useEffect(() => {
@@ -336,8 +339,15 @@ export const ArcadeBasketballGame = () => {
             </div>
           )}
           {phase === "finished" && (
-            <div className={styles.overlay} data-testid="basketball-result">
-              <h1>{t("finished")}</h1>
+            <div
+              ref={resultRef}
+              tabIndex={-1}
+              role="group"
+              aria-labelledby={resultTitleId}
+              className={styles.overlay}
+              data-testid="basketball-result"
+            >
+              <h1 id={resultTitleId}>{t("finished")}</h1>
               <dl className={styles.result}>
                 <div>
                   <dt>{t("score")}</dt>
@@ -349,7 +359,7 @@ export const ArcadeBasketballGame = () => {
                 </div>
               </dl>
               <BasketballScoreSubmit score={score} />
-              <Button ref={restartRef} size="lg" className={styles.primary} onClick={start}>
+              <Button size="lg" className={styles.primary} onClick={start}>
                 {t("restart")}
               </Button>
               <Button type="button" variant="ghost" className={styles.exit} onClick={exit}>

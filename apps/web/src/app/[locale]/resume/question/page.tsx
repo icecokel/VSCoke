@@ -43,7 +43,8 @@ const ResumeQuestionPage = async ({ params, searchParams }: ResumeQuestionPagePr
   const chatId = getSingleSearchParam(resolvedSearchParams?.chatId);
 
   return (
-    <main className="mx-auto flex h-full min-h-0 w-full max-w-5xl flex-col overflow-hidden px-3 pt-4 md:h-auto md:overflow-visible md:px-5 md:pb-4">
+    // 가로로 눕힌 휴대폰처럼 낮은 화면에서는 대화 영역만 스크롤하면 몇 줄도 보이지 않아 화면 전체를 스크롤한다.
+    <main className="mx-auto flex h-full min-h-0 w-full max-w-5xl flex-col overflow-hidden px-3 pt-4 md:h-auto md:overflow-visible md:px-5 md:pb-4 [@media(max-height:500px)]:h-auto [@media(max-height:500px)]:overflow-visible">
       <ResumeRagPageViewTracker surface="resume_question" />
       <header className="mb-4 shrink-0 border-b border-gray-800 pb-4">
         <h1 className="text-xl font-semibold text-gray-100">{t("title")}</h1>

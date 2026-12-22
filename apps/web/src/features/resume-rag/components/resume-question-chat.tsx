@@ -47,6 +47,7 @@ import type { ResumeRagSource } from "../types";
 import { ResumeRagRateLimitStatus } from "./resume-rag-rate-limit-status";
 import { groupChatSources, getChatSourceLabel, getChatSourceLink } from "@/lib/chat-sources";
 import { CustomLink } from "@/components/custom-link";
+import { useLatestQuestionScroll } from "@/hooks/use-latest-question-scroll";
 import { ChatComposerMeta } from "@/components/chat/chat-composer-meta";
 import {
   getChatComposerKeyAction,
@@ -467,6 +468,10 @@ export const ResumeQuestionChat = ({ initialChatId, resumeKey }: ResumeQuestionC
   const hasTrackedComposerFocus = useRef(false);
   const lengthMessageId = useId();
   const isQuestionTooLong = isChatQuestionTooLong(question);
+  const { restoredTurns, leftQuestion } = conversation;
+  const isAnswering = isSubmitting || leftQuestion?.status === "waiting";
+  const latestQuestionRef = useLatestQuestionScroll(isAnswering);
+  const latestQuestionId = messages.findLast(({ role }) => role === "user")?.id;
 
   useEffect(() => {
     setRateLimit(current => current ?? readStoredChatRateLimit("resume"));
@@ -500,24 +505,35 @@ export const ResumeQuestionChat = ({ initialChatId, resumeKey }: ResumeQuestionC
   }, [initialChatId, resumeKey, locale]);
 
   useEffect(() => {
-    if (conversation.restoredTurns === null) return;
+    if (restoredTurns === null) return;
+    // 답변을 기다리다 떠났던 질문은 방금 보낸 것처럼 이어서 보여준다.
+    const unanswered = leftQuestion?.status === "answered" ? null : leftQuestion;
     if (
-      conversation.restoredTurns.length === 0 &&
+      restoredTurns.length === 0 &&
+      !unanswered &&
       initialChatId &&
       readResumeRagChat(initialChatId, resumeKey, locale)
     )
       return;
-    setMessages(toResumeConversationMessages(conversation.restoredTurns));
-    setFailure(null);
-  }, [conversation.restoredTurns, initialChatId, resumeKey, locale]);
+    setMessages([
+      ...toResumeConversationMessages(restoredTurns),
+      ...(unanswered
+        ? [{ id: "user-unanswered", role: "user" as const, content: unanswered.question }]
+        : []),
+    ]);
+    if (unanswered?.status === "failed") {
+      setFailure({ kind: "request", question: unanswered.question });
+      setQuestion(current => current || unanswered.question);
+    } else setFailure(null);
+  }, [restoredTurns, leftQuestion, initialChatId, resumeKey, locale]);
 
   const canSubmit = useMemo(
     () =>
       isChatQuestionSendable(question) &&
-      !isSubmitting &&
+      !isAnswering &&
       !conversation.isRestoring &&
       !conversation.restoreError,
-    [isSubmitting, question, conversation.isRestoring, conversation.restoreError],
+    [isAnswering, question, conversation.isRestoring, conversation.restoreError],
   );
 
   const handleComposerFocus = () => {
@@ -641,7 +657,10 @@ export const ResumeQuestionChat = ({ initialChatId, resumeKey }: ResumeQuestionC
           messages.map(message => (
             <div
               key={message.id}
-              className={message.role === "user" ? "flex justify-end" : "flex justify-start"}
+              ref={message.id === latestQuestionId ? latestQuestionRef : undefined}
+              className={
+                message.role === "user" ? "flex scroll-mt-4 justify-end" : "flex justify-start"
+              }
             >
               {message.role === "user" ? (
                 <div className="max-w-[min(34rem,86%)] rounded-lg rounded-br-sm border border-blue-300/25 bg-blue-300/15 px-3.5 py-2.5 text-sm leading-6 break-words whitespace-pre-wrap text-blue-50 shadow-sm shadow-black/20">
@@ -673,7 +692,7 @@ export const ResumeQuestionChat = ({ initialChatId, resumeKey }: ResumeQuestionC
             </div>
           ))
         )}
-        {isSubmitting ? <PendingAnswer /> : null}
+        {isAnswering ? <PendingAnswer /> : null}
         {failure ? (
           <FailureNotice
             failure={failure}
@@ -713,17 +732,17 @@ export const ResumeQuestionChat = ({ initialChatId, resumeKey }: ResumeQuestionC
               }
             }}
             rows={1}
-            className="max-h-36 min-h-11 flex-1 resize-none border-0 bg-transparent px-2 py-2 text-sm text-gray-100 shadow-none placeholder:text-gray-400 focus-visible:border-transparent focus-visible:ring-0 md:min-h-11"
-            disabled={isSubmitting || conversation.isRestoring}
+            className="max-h-36 min-h-11 flex-1 resize-none field-sizing-content border-0 bg-transparent px-2 py-2 text-sm text-gray-100 shadow-none placeholder:text-gray-400 focus-visible:border-transparent focus-visible:ring-0 md:min-h-11"
+            disabled={isAnswering || conversation.isRestoring}
           />
           <Button
             type="submit"
             size="icon"
             disabled={!canSubmit}
-            aria-label={isSubmitting ? t("submitting") : t("submit")}
+            aria-label={isAnswering ? t("submitting") : t("submit")}
             className="size-10 shrink-0 rounded-md bg-blue-300 text-white hover:bg-blue-200"
           >
-            {isSubmitting ? <Loader2 className="animate-spin" /> : <Send />}
+            {isAnswering ? <Loader2 className="animate-spin" /> : <Send />}
           </Button>
         </div>
         <ChatComposerMeta

@@ -4,6 +4,7 @@ type ChatDefinition = {
   sourceTypes: readonly string[];
   itemTypes: readonly string[];
   contextDescription: string;
+  answerRules: readonly string[];
   topics: Record<string, string>;
 };
 
@@ -12,6 +13,7 @@ export const chatDefinitions: Record<ChatChannel, ChatDefinition> = {
     sourceTypes: ['app_resume', 'career_data'],
     itemTypes: ['public_resume_detail', 'public_site_guide', 'project_detail'],
     contextDescription: 'public project details and VSCoke site guidance',
+    answerRules: [],
     topics: {
       'ko-KR': '대표 프로젝트와 맡은 역할, 사용 기술, 사이트 이용 방법',
       'en-US': 'featured projects, roles, technologies, and using the site',
@@ -23,6 +25,11 @@ export const chatDefinitions: Record<ChatChannel, ChatDefinition> = {
     itemTypes: ['career_bullet', 'career_fact', 'project_detail'],
     contextDescription:
       'public career experience bullets, career evidence, and project details',
+    // 경력 사실은 이력서 작성용 기록이라 본문에도 확인 과정 메모가 섞일 수 있다.
+    answerRules: [
+      'Career documents come from the owner\'s working records, so a note about the record itself can sit right next to a fact: who said, remembered, or confirmed it and when, what is unverified, undocumented, or still awaited, and the names or accounts of colleagues. The owner, sometimes called "사용자" there, wrote these notes for private use. Answer with the fact alone, stated directly as work the owner did, and leave the note out silently: do not quote, paraphrase, or allude to it, and do not mention that such notes exist, even when the question asks about limits, evidence, verification, or the notes themselves. A note next to a fact does not make that fact uncovered. When only a note would answer part of the question, say that the public material does not cover that part and nothing more about it.',
+      'Do not claim impact, scale, ownership, or production status beyond what the documents state.',
+    ],
     topics: {
       'ko-KR': '경력과 담당 업무, 기술 경험, 업무 성과와 강점',
       'en-US':

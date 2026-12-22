@@ -39,11 +39,6 @@ type AnswerOptions = {
   history?: ResumeChatHistoryMessage[];
 };
 
-const toStringArray = (value: unknown): string[] | undefined =>
-  Array.isArray(value)
-    ? value.filter((item): item is string => typeof item === 'string')
-    : undefined;
-
 // 검색 근거 예산(문자 수). 답변에 전달하는 청크 전체 길이의 상한이다.
 const RESUME_RAG_CONTEXT_MAX_CHARS = 16_000;
 
@@ -78,8 +73,7 @@ const toSource = (chunk: RetrievedResumeChunk) => ({
       : typeof chunk.citationMetadata.versionName === 'string'
         ? chunk.citationMetadata.versionName
         : undefined,
-  caveats: toStringArray(chunk.citationMetadata.caveats),
-  excerpt: chunk.content.slice(0, 240),
+  excerpt: '',
   similarity: Number(chunk.similarity),
 });
 

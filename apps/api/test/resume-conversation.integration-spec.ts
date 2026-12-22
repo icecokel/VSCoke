@@ -178,6 +178,38 @@ describe('ResumeConversationService PostgreSQL integration', () => {
     );
   });
 
+  it('예전 턴에 저장된 검색 원문과 한계는 재요청·기록 응답으로 내보내지 않는다', async () => {
+    const access = await createConversation();
+    const request = {
+      conversationId: access.id,
+      requestId: randomUUID(),
+      question: '합성 질문',
+      locale: 'ko-KR',
+      resumeKey,
+    };
+    const source = {
+      title: '공개 근거',
+      sourcePath: 'career-data',
+      sourceKey: 'career-bullet/legacy',
+      similarity: 0.8,
+    };
+    const generate = jest.fn().mockResolvedValue({
+      ...answer,
+      sources: [
+        { ...source, excerpt: 'Private excerpt', caveats: ['Private caveat'] },
+      ],
+    });
+    const run = () =>
+      service.runTurn(request, access.token, 'resume', generate);
+
+    const expected = [{ ...source, excerpt: '' }];
+    expect((await run()).sources).toEqual(expected);
+    expect((await run()).sources).toEqual(expected);
+    expect(generate).toHaveBeenCalledTimes(1);
+    const { turns } = await service.history(access.id, access.token);
+    expect(turns.map((turn) => turn.sources)).toEqual([expected]);
+  });
+
   it('대화 맥락·재시도·접근키·CASCADE 삭제를 실제 제약으로 보장한다', async () => {
     const access = await createConversation();
     const request = {

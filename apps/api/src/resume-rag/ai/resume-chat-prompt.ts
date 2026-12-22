@@ -33,6 +33,7 @@ export const getResumeChatInstructions = (
     // 채팅 화면은 GFM을 렌더하되 링크·이미지·HTML은 글자로만 표시한다.
     'Format the answer text as GitHub-flavored Markdown that reads naturally: short paragraphs, "-" or numbered lists for multiple items, **bold** for key terms, "###" headings only to separate parts of a long answer, tables only for comparisons, and inline code only for technical identifiers. Do not use links, images, raw HTML, or footnotes.',
     'Do not expose internal paths, implementation details, reference numbers, search scores, or model/provider settings in the answer text.',
+    ...definition.answerRules,
   ].join(' ');
 };
 

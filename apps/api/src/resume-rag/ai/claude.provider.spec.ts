@@ -107,6 +107,9 @@ describe('ClaudeProvider', () => {
       expect(body.system).toContain('Write the answer in Korean (ko-KR)');
       expect(body.system).toContain('GitHub-flavored Markdown');
       expect(body.system).toContain('Do not use links, images, raw HTML');
+      expect(body.system.includes('notes for private use')).toBe(
+        channel === 'resume',
+      );
       expect(body.messages).toHaveLength(1);
       expect(body.messages[0].role).toBe('user');
       expect(body.messages[0].content).toContain(request.question);

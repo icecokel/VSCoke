@@ -31,9 +31,7 @@ const isMainChatSource = (value: unknown): value is MainChatSource => {
     typeof source.similarity === "number" &&
     Number.isFinite(source.similarity) &&
     isOptionalString(source.sectionPath) &&
-    isOptionalString(source.version) &&
-    (source.caveats === undefined ||
-      (Array.isArray(source.caveats) && source.caveats.every(caveat => typeof caveat === "string")))
+    isOptionalString(source.version)
   );
 };
 

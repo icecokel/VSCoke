@@ -221,7 +221,11 @@ describe('ResumeRagService', () => {
           title: 'Source',
           sourcePath: 'docs/source.md',
           sourceKey: 'source#section',
-          citationMetadata: { sectionPath: 'A', version: 'current' },
+          citationMetadata: {
+            sectionPath: 'A',
+            version: 'current',
+            caveats: ['내부 메모'],
+          },
           similarity: 0.91,
         },
       ]),
@@ -247,12 +251,15 @@ describe('ResumeRagService', () => {
       answer: '근거 기반 답변',
       grounded: true,
       sources: [
-        expect.objectContaining({
+        {
           title: 'Source',
           sourcePath: 'docs/source.md',
+          sourceKey: 'source#section',
           sectionPath: 'A',
+          version: 'current',
+          excerpt: '',
           similarity: 0.91,
-        }),
+        },
       ],
     });
     expect(answer).toHaveBeenCalledWith(
@@ -534,8 +541,8 @@ describe('공통 채팅 인사 처리', () => {
 });
 
 describe('독립 사실의 맥락 경계', () => {
-  it('전체 context 예산에 못 들어가는 사실은 표현 한계를 자르지 않고 통째로 제외한다', async () => {
-    const fact = `${'승인된 공개 사실 '.repeat(220)}\n\n측정 조건: 제한된 테스트 환경\n\n표현 한계: 전체 트래픽으로 일반화하지 않는다`;
+  it('전체 context 예산에 못 들어가는 사실은 자르지 않고 통째로 제외한다', async () => {
+    const fact = `${'승인된 공개 사실 '.repeat(220)}\n\n수치: 10 ms`;
     const contexts = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((index) => ({
       id: `fact-${index}`,
       title: '공개 사실',
@@ -557,7 +564,7 @@ describe('독립 사실의 맥락 경계', () => {
       createChatLogService().chatLogService,
     );
     await service.answer({
-      question: '공개 사실의 측정 조건은?',
+      question: '공개 사실의 수치는?',
       locale: 'ko-KR',
       resumeKey: 'fe',
     });
@@ -568,15 +575,6 @@ describe('독립 사실의 맥락 경계', () => {
     expect(provided.length).toBeGreaterThan(0);
     expect(provided.length).toBeLessThan(contexts.length);
     expect(provided.every((context) => context.content === fact)).toBe(true);
-    expect(
-      provided.every(
-        (context) =>
-          context.content.includes('측정 조건: 제한된 테스트 환경') &&
-          context.content.includes(
-            '표현 한계: 전체 트래픽으로 일반화하지 않는다',
-          ),
-      ),
-    ).toBe(true);
     expect(
       provided.reduce((length, context) => length + context.content.length, 0),
     ).toBeLessThanOrEqual(16000);

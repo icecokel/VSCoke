@@ -66,6 +66,27 @@ test("내부 탭으로 이동한 게임은 돌아오면 일시정지된 상태�
   await expect(page.getByTestId("sky-drop-game")).toHaveAttribute("data-state", "playing");
 });
 
+test("다른 탭에서 돌아온 판은 지난 효과음을 다시 울리지 않는다", async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLMediaElement.prototype.play = async () => {
+      const { dataset } = document.documentElement;
+      dataset.plays = String(Number(dataset.plays ?? 0) + 1);
+    };
+  });
+  await gotoWithRetry(page, "/ko-KR/game");
+  await start(page);
+  await page.keyboard.press("q");
+  await page.keyboard.press("Escape");
+  const plays = await page.locator("html").getAttribute("data-plays");
+  expect(Number(plays)).toBeGreaterThan(0);
+  const tabs = page.getByTestId("history-tab-rail");
+  await tabs.getByRole("button", { name: /game/i }).first().click();
+  await expect(page).toHaveURL(/\/game$/);
+  await tabs.getByRole("button", { name: game.skyDrop.title }).first().click();
+  await expect(page.getByTestId("sky-drop-paused")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-plays", plays!);
+});
+
 // 실제 DOM에 보이는 색을 이용해서 3개를 맞춘다. 런타임 상태·점수·판정은 조작하지 않는다.
 const matchThree = async (page: Page) => {
   const board = await page.getByTestId("sky-drop-block").evaluateAll(elements => {
@@ -121,6 +142,31 @@ test("DOM 보드가 Canvas 없이 시작하고 QWE·취소·키 반복 방지가
   await page.keyboard.press("e");
   expect(await counts(page)).toEqual([2, 4, 3]);
   await expect(page.locator('[data-held="true"]')).toHaveCount(0);
+});
+
+test("게임 바깥을 누른 뒤에도 조작 키가 듣고 열린 메뉴의 키는 가로채지 않는다", async ({
+  page,
+}) => {
+  await start(page);
+  const frame = (await page.getByTestId("sky-drop-game").boundingBox())!;
+  await page.mouse.click(frame.x + frame.width + 80, frame.y + frame.height / 2);
+  await expect(page.locator("body")).toBeFocused();
+  await page.keyboard.press("q");
+  await page.keyboard.press("w");
+  expect(await counts(page)).toEqual([2, 4, 3]);
+
+  await page.getByRole("button", { name: ko.menu.language, exact: true }).click();
+  await expect(page.getByRole("menu")).toBeVisible();
+  await page.keyboard.press("q");
+  expect(await counts(page)).toEqual([2, 4, 3]);
+  await expect(page.locator('[data-held="true"]')).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await expect(page.getByTestId("sky-drop-game")).toHaveAttribute("data-state", "playing");
+
+  await page.mouse.click(frame.x + frame.width + 80, frame.y + frame.height / 2);
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("sky-drop-paused")).toBeVisible();
 });
 
 test("새 줄과 맞닿은 블록이 놀라고 일시정지 후 표정이 돌아온다", async ({ page }) => {

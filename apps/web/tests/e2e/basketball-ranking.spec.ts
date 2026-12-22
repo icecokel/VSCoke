@@ -46,7 +46,7 @@ test("랭킹 장애를 재시도해 빈 랭킹으로 복구하고 게임을 시�
     response.fulfill(isAvailable ? { json: [] } : { status: 503, json: {} }),
   );
   await gotoWithRetry(page, route);
-  await expect(page.getByText(ko.Game.loadFailed)).toBeVisible();
+  await expect(page.getByText(ko.Game.apiUnavailable)).toBeVisible();
   await expect(page.getByRole("button", { name: copy.start, exact: true })).toBeEnabled();
   isAvailable = true;
   await page.getByRole("button", { name: copy.retry }).click();

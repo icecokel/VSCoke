@@ -16,6 +16,10 @@ import { clearSkyDropPendingScore, parsePendingSkyDropScore } from "./sky-drop-s
 import { useSkyDropSound } from "./use-sky-drop-sound";
 import styles from "./sky-drop.module.css";
 
+// 글자를 입력하거나 메뉴·대화상자를 쓰는 동안에는 그쪽 키 조작이 우선이다.
+const ownKeyboardSelector =
+  'input, textarea, select, [contenteditable="true"], [role="menu"], [role="dialog"], [role="alertdialog"]';
+
 export const SkyDropGame = () => {
   const path = `/${useLocale()}/game/sky-drop`;
   const game = useTranslations("Game");
@@ -95,14 +99,48 @@ export const SkyDropGame = () => {
     unlockSound();
     dispatch({ type: "start", seed: Math.floor(Math.random() * 2 ** 32), now: performance.now() });
   }, [unlockSound, path]);
-  const select = (column: number) => {
-    unlockSound();
-    dispatch({ type: "select", column, now: performance.now() });
-  };
-  const resume = () => {
+  const select = useCallback(
+    (column: number) => {
+      unlockSound();
+      dispatch({ type: "select", column, now: performance.now() });
+    },
+    [unlockSound],
+  );
+  const resume = useCallback(() => {
     unlockSound();
     dispatch({ type: "resume", now: performance.now() });
-  };
+  }, [unlockSound]);
+
+  // 게임 바깥을 눌러 포커스가 빠져도 판은 계속 진행되므로 조작 키는 화면 전체에서 받는다.
+  useEffect(() => {
+    if (state.status !== "playing" && state.status !== "paused") return;
+
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.repeat ||
+        event.isComposing ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey
+      )
+        return;
+      if (event.target instanceof Element && event.target.closest(ownKeyboardSelector)) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        if (state.status === "playing") dispatch({ type: "pause", now: performance.now() });
+        else resume();
+        return;
+      }
+      const column = ["KeyQ", "KeyW", "KeyE"].indexOf(event.code);
+      if (state.status === "playing" && column >= 0) {
+        event.preventDefault();
+        select(column);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [state.status, select, resume]);
   const exit = () => {
     skyDropSession.current = null;
     clearSkyDropPendingScore();
@@ -127,33 +165,6 @@ export const SkyDropGame = () => {
     event.preventDefault();
     target.focus();
   };
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (
-      event.repeat ||
-      event.nativeEvent.isComposing ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.altKey
-    )
-      return;
-    if (
-      event.target instanceof HTMLElement &&
-      event.target.closest("input, textarea, select, [contenteditable=true]")
-    )
-      return;
-    if (event.key === "Escape" && (state.status === "playing" || state.status === "paused")) {
-      event.preventDefault();
-      event.stopPropagation();
-      if (state.status === "playing") dispatch({ type: "pause", now: performance.now() });
-      else resume();
-      return;
-    }
-    const column = ["KeyQ", "KeyW", "KeyE"].indexOf(event.code);
-    if (state.status === "playing" && column >= 0) {
-      event.preventDefault();
-      select(column);
-    }
-  };
   const seconds = Math.floor(state.elapsedMs / 1000);
   const clock = `${Math.floor(seconds / 60)
     .toString()
@@ -166,7 +177,7 @@ export const SkyDropGame = () => {
       data-testid="sky-drop-game"
       data-state={state.status}
     >
-      <div ref={contentRef} className={styles.content} tabIndex={-1} onKeyDown={onKeyDown}>
+      <div ref={contentRef} className={styles.content} tabIndex={-1}>
         {state.status === "ready" ? (
           <GameReadyScreen onStart={start} isReady={isRestored} />
         ) : state.status === "over" ? (

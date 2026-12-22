@@ -1,13 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { useCustomRouter } from "@/hooks/use-custom-router";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, Play, Trophy } from "lucide-react";
+import { ArrowLeft, Play, RefreshCw, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GameConstants } from "./game-constants";
-import { getGameRanking, type GameHistory } from "@/services/score-service";
-import { toast } from "sonner";
+import { useGameRanking } from "@/hooks/use-game-ranking";
 import { SkyDropBlockFace } from "./sky-drop-block-face";
 import styles from "./sky-drop.module.css";
 
@@ -19,29 +17,8 @@ interface GameReadyScreenProps {
 export const GameReadyScreen = ({ onStart, isReady }: GameReadyScreenProps) => {
   const t = useTranslations("Game");
   const router = useCustomRouter();
-  const [topRanking, setTopRanking] = useState<GameHistory[]>([]);
-  const [isRankingLoading, setIsRankingLoading] = useState(true);
-
-  useEffect(() => {
-    let isActive = true;
-    const loadRanking = async () => {
-      try {
-        const ranking = await getGameRanking("SKY_DROP");
-        if (isActive) setTopRanking(ranking.slice(0, 3));
-      } catch {
-        if (isActive) {
-          toast.error(t("apiUnavailable"), { id: "api-unavailable" });
-          setTopRanking([]);
-        }
-      } finally {
-        if (isActive) setIsRankingLoading(false);
-      }
-    };
-    void loadRanking();
-    return () => {
-      isActive = false;
-    };
-  }, [t]);
+  const { rankings, status, reload } = useGameRanking("SKY_DROP");
+  const topRanking = rankings.slice(0, 3);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto" data-testid="sky-drop-ready">
@@ -83,8 +60,19 @@ export const GameReadyScreen = ({ onStart, isReady }: GameReadyScreenProps) => {
             <Trophy className="size-4 text-yellow-500" aria-hidden="true" />
             {t("leaderboardTitle")}
           </h2>
-          {isRankingLoading ? (
+          {status === "loading" ? (
             <p className="text-sm text-muted-foreground">{t("leaderboardLoading")}</p>
+          ) : status === "error" ? (
+            <div
+              role="status"
+              className="flex flex-col items-center gap-2 text-center text-sm text-muted-foreground"
+            >
+              <p>{t("apiUnavailable")}</p>
+              <Button type="button" variant="ghost" className="min-h-11" onClick={reload}>
+                <RefreshCw aria-hidden="true" />
+                {t("arcadeBasketball.retry")}
+              </Button>
+            </div>
           ) : topRanking.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("leaderboardEmpty")}</p>
           ) : (

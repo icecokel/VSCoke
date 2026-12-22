@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import {
   escapeRegExp,
   expectWordleKeyboardButtons,
@@ -235,6 +235,34 @@ test.describe("Wordle 입력과 화면 크기", () => {
     await page.keyboard.press("Enter");
     await expect(row.locator(".bg-green-600")).toHaveCount(5);
   });
+
+  for (const { name, press } of [
+    {
+      name: "공유 버튼",
+      press: (page: Page) => page.getByTestId("share-link-button").click(),
+    },
+    {
+      name: "상단 탭",
+      press: (page: Page) =>
+        page
+          .getByTestId("history-tab-rail")
+          .getByRole("button", { name: loadMessages("ko-KR").Game.wordleTitle, exact: true })
+          .click(),
+    },
+  ]) {
+    test(`${name}을 마우스로 누른 뒤에도 물리 키보드로 입력·제출한다`, async ({ page }) => {
+      await page.evaluate(() => {
+        Object.defineProperty(navigator, "share", { configurable: true, value: async () => {} });
+      });
+      const row = page.locator(".grid-rows-6 > .grid-cols-5").first();
+      await page.keyboard.type("AP");
+      await press(page);
+      await page.keyboard.type("PLE");
+      await expect(row).toHaveText("APPLE");
+      await page.keyboard.press("Enter");
+      await expect(row.locator(".bg-green-600")).toHaveCount(5);
+    });
+  }
 
   test("키보드로 화면 키를 누르면 포커스를 유지한다", async ({ page }) => {
     const key = page.getByRole("button", { name: "A", exact: true });

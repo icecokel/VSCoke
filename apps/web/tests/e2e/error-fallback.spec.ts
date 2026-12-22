@@ -68,22 +68,26 @@ test.describe("오류/네트워크 장애 fallback", () => {
     expect(chatRequests).toBe(1);
   });
 
-  test("랭킹 API 실패 시 빈 상태 메시지로 fallback 된다", async ({ page }) => {
+  test("Sky Drop 랭킹 API 실패는 빈 랭킹과 구분해 알리고 다시 불러온다", async ({ page }) => {
     const { locale, messages } = await resolveLocaleAndMessages(page);
+    let isAvailable = false;
 
-    await page.route("**/game/ranking*", async route => {
-      await route.fulfill({
-        status: 500,
-        contentType: "application/json",
-        body: JSON.stringify({ message: "forced error" }),
-      });
-    });
+    await page.route("**/game/ranking*", route =>
+      route.fulfill(
+        isAvailable ? { json: [] } : { status: 500, json: { message: "forced error" } },
+      ),
+    );
 
     await gotoWithRetry(page, `/${locale}/game/sky-drop`);
 
     await expect(page.getByTestId("game-start-button")).toBeVisible();
     await expect(page.getByText(messages.Game.apiUnavailable)).toBeVisible({ timeout: 10000 });
-    await expect(page.getByText(messages.Game.leaderboardEmpty)).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText(messages.Game.leaderboardEmpty)).toHaveCount(0);
+
+    isAvailable = true;
+    await page.getByRole("button", { name: messages.Game.arcadeBasketball.retry }).click();
+    await expect(page.getByText(messages.Game.leaderboardEmpty)).toBeVisible();
+    await expect(page.getByText(messages.Game.apiUnavailable)).toHaveCount(0);
   });
 
   test("Wordle 단어 API 실패 시 판 영역에 연결 안내를 유지한다", async ({ page }) => {

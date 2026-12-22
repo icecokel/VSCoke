@@ -97,8 +97,8 @@ Bearer CAREER_DATA_WRITE_KEY(32자 이상, 서버 전용)로 아래 조회·쓰�
   dependencies를 받고 상세·의존성·검색 갱신을 처리한다.
 - POST /career-data/facts/:id/publish: expectedRevision을 받아 confirmed/public 사실을
   독립 RAG 보강 자료로 명시 등록한다. 현재 사실 원문의 locale은 ko-KR이며 자동 번역하지 않는다.
-  공개 본문·측정 조건·표현 한계를 합친 결과가 기존 컨텍스트 예산 4000자를 넘으면 400으로
-  거부한다. 저장 원본은 더 길 수 있지만 검색 시 한계를 조용히 자르지 않는다.
+  한계 기록(kind=limitation)이나 확인 과정 메모뿐인 사실, 제목·본문·수치를 합쳐 기존 컨텍스트
+  예산 4000자를 넘는 사실은 400으로 거부한다. 저장 원본은 더 길 수 있지만 조용히 자르지 않는다.
 
 관리 쓰기는 동일 transaction advisory lock 또는 동등한 잠금으로 직렬화한다. expected
 revision/current version 불일치는 409. 권한 있는 내부 저장도 공개 시에는 공개·확인된 사실,
@@ -145,13 +145,18 @@ DB 상세의 sourceKey=resume-detail/<slug>, itemType=project_detail, metadata.s
 불렛 원문은 관리 저장 서비스가 PUT /career-data와 DELETE /career-data/:kind/:id 트랜잭션 안에서
 자동으로 맞춘다. 대상은 현재 ready/public이고 경험 publicTitle이 있으며, 연결 사실이 하나 이상이고
 모두 미삭제·confirmed·public·검토 당시 fact_revision과 같은 불렛이다. 원문은 회사·publicTitle,
-불렛 문구, 연결 키워드 label, 연결 사실의 내용·측정 조건·표현 한계로 만든다.
-sourceRefs/reviewNote/evidence locator는 넣지 않는다. 공개 여부는 동결 snapshot이 아니라 현재
+불렛 문구, 연결 키워드 label, 연결 사실의 내용과 수치(metric의 value·unit·period)로 만든다.
+원문은 모델을 거쳐 방문자에게 보이므로 이력서 작성용 내부 메모를 넣지 않는다. claimBoundary,
+metric의 measured_by·environment·conditions, evidence, sourceRefs, reviewNote와 한계
+기록(kind=limitation)을 빼고, 사실 본문에서도 누가 말했는지·기억에 의한 것인지·누구의 커밋인지를
+적은 문장은 뺀다. 이 규칙에 걸리지 않는 메모 표현은 resume 채널의 답변 규칙이 옮기지 않게 한다.
+공개 여부는 동결 snapshot이 아니라 현재
 불렛·경험·사실 상태로 판단하므로, 불렛 private/retired/삭제나 연결 사실의 철회·수정은 다음
 검색부터 즉시 제외된다. 원문 hash는 내용만으로 계산한다. 같은 원문으로 돌아오면(공개→비공개→공개,
 문구 되돌림) 기존 행과 임베딩을 재활성화하고, 내용이 바뀌면 새 행을 만들고 이전 행은 current에서 내린다.
 삭제 tombstone 행은 되살리지 않는다. 운영 사전 적재처럼 원문이 아직 없는 불렛은 네 배열이 모두
-빈 PUT /career-data 한 번으로 생성한 뒤 resume:index로 임베딩한다.
+빈 PUT /career-data 한 번으로 생성한 뒤 resume:index로 임베딩한다. 원문 구성 규칙을 바꾼 배포도
+기존 원문을 스스로 고치지 않으므로 배포 뒤 같은 절차를 한 번 실행한다.
 
 contentHash는 공개 본문/공개 메타정보를 포함하고 내부 메모는 노출하지 않는다.
 관리 저장 서비스가 발행 원문을 생성·원자 교체하며 importer가 이를 임의로 덮어쓰지 않는다.
@@ -162,7 +167,8 @@ DB active 원문을 durable 작업 대상으로 삼아 생성한다. 새 큐 서
 완료한 인덱싱은 isCurrent와 공개 조건을 재확인한 뒤에만 활성화한다. 원문은 즉시, 벡터는
 인덱싱 뒤에 반영된다. 긴 원문의 키워드 조회는 질문에 맞는 제한 길이 청크를 선정한다. hybrid 병합은
 같은 청크를 합치되 한 원문에서 최대 3개 청크까지 함께 전달해 긴 상세의 여러 근거를 잃지 않는다.
-독립 사실의 조건·한계는 컨텍스트에서 보존한다.
+독립 사실은 컨텍스트에서 자르지 않고 통째로 전달한다. 검색 원문은 모델에게만 전달하며 채팅 응답의
+출처에는 싣지 않는다.
 
 career_bullet/career_fact는 resume 채널에만 허용한다. resume 채널은 career_bullet,
 career_fact, project_detail을 검색한다. main은 프로젝트 상세와 사이트 안내의 기존 범위를
@@ -370,10 +376,10 @@ slug/revision이다. 상세의 public/private와 현재 의존성으로 조회·
 
 `POST /career-data/facts/143812d0-f7ea-4e51-bba6-cfe4a1615101/publish` 본문은
 `{"expectedRevision":1}`이며 성공 data는 sourceItemId다. 독립 발행은 현재 confirmed/public
-fact와 경험 publicTitle을 요구한다. 공개 원문은 회사/publicTitle·fact content·근거 kind와
-as_of·metric 전체 측정 조건·claimBoundary를 포함한다. locator/sourceRefs/reviewNote는
-제외한다. 검색 컨텍스트 예산에 맞춰 합성 공개 원문이 4000자를 넘으면 400으로 거부하며
-원본 저장 상한과 별개다. 뒤를 자르거나 표현 한계를 누락해 발행하지 않는다.
+fact와 경험 publicTitle을 요구한다. 공개 원문은 회사/publicTitle과 불렛 원문과 같은 규칙으로 고른
+fact의 내용·수치만 포함한다. 한계 기록이나 확인 과정 메모뿐인 사실은 400으로 거부한다. 검색
+컨텍스트 예산에 맞춰 합성 공개 원문이 4000자를 넘어도 400으로 거부하며 원본 저장 상한과 별개다.
+뒤를 잘라 발행하지 않는다.
 
 Preview는 한 REPEATABLE READ snapshot에서 문서와 career.projects.fileRef 상세를 읽는다.
 프로젝트 등장 순서대로 중복 slug를 제거하며 필요한 상세가 없거나 철회됐으면 503이다.

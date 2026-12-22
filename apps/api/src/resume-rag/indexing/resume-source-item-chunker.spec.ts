@@ -51,9 +51,9 @@ describe('ResumeSourceItemChunker', () => {
     ]);
   });
 
-  it('독립 사실은 작은 chunkSize에서도 근거와 표현 한계를 분리하지 않는다', () => {
+  it('독립 사실은 작은 chunkSize에서도 사실과 수치를 분리하지 않는다', () => {
     const bodyText =
-      '주장: 렌더링 개선\n\n측정 조건: 제한된 테스트 환경\n\n표현 한계: 전체 트래픽 성능으로 일반화하지 않는다';
+      '합성 회사 · 합성 프로젝트\n\n렌더링을 개선했다\n\n수치: 10 ms';
     expect(
       chunker
         .chunk(

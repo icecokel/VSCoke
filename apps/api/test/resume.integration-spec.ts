@@ -104,6 +104,11 @@ describe('공통 경력 PostgreSQL 원자적 저장', () => {
     }
   });
   const key = () => `test-${randomUUID()}`;
+  const insertChunk = (sourceItemId: string, sourceKey: string) =>
+    db.query(
+      `INSERT INTO resume_vector_chunks("sourceItemId","chunkIndex",content,"contentHash","sourceType","itemType",title,locale,"sourcePath","sourceKey",visibility,status,"citationMetadata","embeddingProvider","embeddingModel","embeddingDimensions",embedding,"chunkerVersion","chunkConfigHash","indexedAt") VALUES($1,0,'Synthetic bullet','synthetic','career_data','career_bullet','Synthetic','ko-KR','career-data',$2,'public','active','{}'::jsonb,'synthetic','synthetic',2,'[1,0]'::vector,'synthetic','synthetic',now())`,
+      [sourceItemId, sourceKey],
+    );
   const core = async () => {
     const experienceId = randomUUID(),
       factId = randomUUID(),
@@ -477,7 +482,7 @@ describe('공통 경력 PostgreSQL 원자적 저장', () => {
       ConflictException,
     );
   });
-  it('독립 사실은 측정 조건·표현 한계까지 4000자를 넘으면 부분 발행하지 않는다', async () => {
+  it('독립 사실은 제목을 합쳐 4000자를 넘으면 부분 발행하지 않는다', async () => {
     const { batch, factId } = await core();
     await writer.upsertData(
       plainToInstance(CareerDataUpsertDto, {
@@ -488,8 +493,7 @@ describe('공통 경력 PostgreSQL 원자적 저장', () => {
           {
             ...batch.facts[0],
             expectedRevision: 1,
-            content: 'x'.repeat(3900),
-            claimBoundary: 'boundary'.repeat(100),
+            content: 'x'.repeat(3990),
           },
         ],
       }),
@@ -709,6 +713,102 @@ describe('공통 경력 PostgreSQL 원자적 저장', () => {
       ),
     ).rejects.toThrow(ConflictException);
   });
+  it('검색 원문에는 사실과 수치만 싣고 내부 메모가 든 예전 원문은 빈 저장 한 번으로 교체한다', async () => {
+    const { batch, bulletId, factId } = await core();
+    const limitationId = randomUUID(),
+      recordNoteId = randomUUID();
+    const metric = {
+      value: 10,
+      unit: 'ms',
+      period: '2026-10',
+      measured_by: 'Private measurer',
+      environment: 'Private environment',
+      conditions: 'Private conditions',
+    };
+    await writer.upsertData(
+      plainToInstance(CareerDataUpsertDto, {
+        experiences: [],
+        keywords: [],
+        facts: [
+          {
+            ...batch.facts[0],
+            expectedRevision: 1,
+            content:
+              '연구노트 기록: Synthetic v1.2 fact. 사용자가 2026-10-01에 끝났다고 말했다. Second sentence.',
+            metric,
+            claimBoundary: 'Private boundary',
+          },
+          {
+            ...batch.facts[0],
+            id: limitationId,
+            kind: 'limitation',
+            content: 'Private limitation',
+          },
+          {
+            ...batch.facts[0],
+            id: recordNoteId,
+            content: '본인 기억에 따른 합성 사실이다.',
+          },
+        ],
+        bullets: [
+          {
+            ...batch.bullets[0],
+            expectedRevision: 1,
+            facts: [
+              { factId, factRevision: 2 },
+              { factId: limitationId, factRevision: 1 },
+              { factId: recordNoteId, factRevision: 1 },
+            ],
+          },
+        ],
+      }),
+    );
+    const sourceKey = `career-bullet/${bulletId}/ko-KR`;
+    const current = () =>
+      db.query<{ id: string; status: string; bodyText: string }[]>(
+        `SELECT id,status,"bodyText" FROM resume_source_items WHERE "sourceKey"=$1 AND "isCurrent"`,
+        [sourceKey],
+      );
+    const body = [
+      'Synthetic Co · Public project',
+      'Synthetic bullet',
+      '관련 기술·역량: Synthetic technology',
+      '',
+      '근거 사실:',
+      '- Synthetic v1.2 fact. Second sentence.',
+      '  수치: 10 ms (2026-10)',
+    ].join('\n');
+    const [published] = await current();
+    expect(published).toMatchObject({ status: 'active', bodyText: body });
+    for (const id of [limitationId, recordNoteId])
+      await expect(writer.publishFact(id, 1)).rejects.toThrow(
+        '발행할 수 없습니다',
+      );
+
+    // 원문 구성을 바꾸기 전에 만든 행과 임베딩을 재현한다.
+    await db.query(
+      `UPDATE resume_source_items SET "bodyText"=$2,"contentHash"=$3 WHERE id=$1`,
+      [published.id, `${body}\n  표현 한계: Private boundary`, 'f'.repeat(64)],
+    );
+    await insertChunk(published.id, sourceKey);
+    await writer.upsertData(
+      plainToInstance(CareerDataUpsertDto, {
+        experiences: [],
+        facts: [],
+        bullets: [],
+        keywords: [],
+      }),
+    );
+    const [replaced] = await current();
+    expect(replaced.id).not.toBe(published.id);
+    expect(replaced).toMatchObject({ status: 'active', bodyText: body });
+    expect(
+      await db.query(
+        `SELECT s.status AS source, c.status AS chunk FROM resume_source_items s JOIN resume_vector_chunks c ON c."sourceItemId"=s.id WHERE s.id=$1`,
+        [published.id],
+      ),
+    ).toEqual([{ source: 'inactive', chunk: 'inactive' }]);
+  });
   it('불렛 RAG 원문은 live 공개 조건을 따르고 같은 원문으로 돌아오면 임베딩을 재사용한다', async () => {
     const { batch, bulletId, experienceId, factId } = await core();
     const sourceKey = `career-bullet/${bulletId}/ko-KR`;
@@ -733,10 +833,7 @@ describe('공통 경력 PostgreSQL 원자적 저장', () => {
     expect(published.bodyText).not.toContain('private/internal.md');
     expect(published.bodyText).not.toContain('internal note');
     expect(await eligible()).toEqual([published.id]);
-    await db.query(
-      `INSERT INTO resume_vector_chunks("sourceItemId","chunkIndex",content,"contentHash","sourceType","itemType",title,locale,"sourcePath","sourceKey",visibility,status,"citationMetadata","embeddingProvider","embeddingModel","embeddingDimensions",embedding,"chunkerVersion","chunkConfigHash","indexedAt") VALUES($1,0,'Synthetic bullet','synthetic','career_data','career_bullet','Synthetic','ko-KR','career-data',$2,'public','active','{}'::jsonb,'synthetic','synthetic',2,'[1,0]'::vector,'synthetic','synthetic',now())`,
-      [published.id, sourceKey],
-    );
+    await insertChunk(published.id, sourceKey);
     const chunkStatus = async () =>
       (
         await db.query<{ status: string }[]>(

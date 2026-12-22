@@ -24,6 +24,7 @@ import type {
 } from './dto/resume-conversation.dto';
 import type { ResumeRagChatRequestDto } from './dto/resume-rag-chat-request.dto';
 import type { ResumeRagChatResponseDto } from './dto/resume-rag-chat-response.dto';
+import type { ResumeRagSourceDto } from './dto/resume-rag-source.dto';
 import { assertPublicResume } from './resume-source-eligibility';
 import { redactResumeRagChatQuestion } from './resume-rag-chat-log.service';
 import {
@@ -40,12 +41,23 @@ const tokenHash = (token: string): string =>
   createHash('sha256').update(token).digest('hex');
 const unavailable = (): NotFoundException =>
   new NotFoundException('Conversation not found or expired');
+// 예전에 저장한 턴에는 검색 원문 일부와 내부 메모가 남아 있어 화면에 필요한 값만 돌려준다.
+const toPublicSources = (sources: ResumeRagSourceDto[]): ResumeRagSourceDto[] =>
+  sources.map((source) => ({
+    title: source.title,
+    sourcePath: source.sourcePath,
+    sourceKey: source.sourceKey,
+    sectionPath: source.sectionPath,
+    version: source.version,
+    excerpt: '',
+    similarity: source.similarity,
+  }));
 const toResponse = (turn: ResumeChatTurn): ResumeRagChatResponseDto => ({
   conversationId: turn.conversationId,
   requestId: turn.requestId,
   answer: turn.answer,
   grounded: turn.grounded,
-  sources: turn.sources,
+  sources: toPublicSources(turn.sources),
 });
 
 @Injectable()
@@ -170,7 +182,7 @@ export class ResumeConversationService
         question: turn.question,
         answer: turn.answer,
         grounded: turn.grounded,
-        sources: turn.sources,
+        sources: toPublicSources(turn.sources),
         createdAt: turn.createdAt.toISOString(),
       })),
     };

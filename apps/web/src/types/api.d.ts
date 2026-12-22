@@ -1052,7 +1052,10 @@ export interface components {
       sourceKey: string;
       sectionPath?: string;
       version?: string;
-      caveats?: string[];
+      /**
+       * @deprecated
+       * @description 항상 빈 문자열이다. 검색 원문은 브라우저로 보내지 않는다.
+       */
       excerpt: string;
       similarity: number;
     };

@@ -70,6 +70,37 @@ const canonicalJson = (value: unknown): string => {
 export const careerContentHash = (value: unknown): string =>
   createHash('sha256').update(canonicalJson(value)).digest('hex');
 
+type SourceFact = {
+  content: string;
+  metric: {
+    value: number | string;
+    unit: string;
+    period: string | null;
+  } | null;
+};
+// 사실 본문에도 확인 과정 메모(누가 말했는지, 기억에 의한 것인지, 누구의 커밋인지)가 문장으로
+// 섞여 있다. 여기 걸리지 않는 표현은 답변 규칙(chat-definition의 answerRules)이 막는다.
+const recordNotePattern =
+  /사용자 ?(?:확인|기억|진술)|사용자가 .*말했|본인 (?:확인|기억|진술|회고)|기억나지 않|현재 자료로|커밋\)/;
+// 검색 원문은 모델을 거쳐 방문자에게 보인다. claim_boundary, 근거 종류·기준일과 metric의 서술
+// 칸(measured_by·environment·conditions)은 이력서 작성용 내부 메모라 싣지 않는다.
+const factSourceLines = ({ content, metric }: SourceFact): string[] => {
+  const text = content
+    .replace(/^연구노트 기록:\s*/, '')
+    .split(/(?<=[.!?]\s)/)
+    .filter((sentence) => !recordNotePattern.test(sentence))
+    .join('')
+    .trim();
+  return [
+    ...(text ? [text] : []),
+    ...(metric
+      ? [
+          `수치: ${metric.value} ${metric.unit}${metric.period ? ` (${metric.period})` : ''}`,
+        ]
+      : []),
+  ];
+};
+
 @Injectable()
 export class CareerDataService {
   constructor(private readonly dataSource: DataSource) {}
@@ -851,24 +882,16 @@ export class CareerDataService {
       const experience = dependencies.find(
         (dependency) => dependency.kind === 'experience',
       )!.snapshot;
+      const lines = factSourceLines(fact as Row & SourceFact);
+      if (fact.kind === 'limitation' || !lines.length)
+        throw new BadRequestException(
+          '한계 기록이나 확인 과정 메모뿐인 사실은 공개 검색 원문으로 발행할 수 없습니다.',
+        );
       const title = `${String(experience.company)} · ${String(experience.public_title)}`;
-      const evidence = fact.evidence as { kind: string; as_of: string }[];
-      const body = [
-        title,
-        String(fact.content),
-        `근거 종류와 기록 기준일: ${[...new Set(evidence.map((entry) => `${entry.kind} (${entry.as_of})`))].join(', ')}`,
-        ...(fact.metric
-          ? [`수치와 측정 조건: ${JSON.stringify(fact.metric)}`]
-          : []),
-        ...(fact.claim_boundary
-          ? [
-              `표현 한계: ${typeof fact.claim_boundary === 'string' ? fact.claim_boundary : ''}`,
-            ]
-          : []),
-      ].join('\n\n');
+      const body = [title, ...lines].join('\n\n');
       if (body.length > 4000)
         throw new BadRequestException(
-          '공개 사실의 본문·측정 조건·표현 한계는 합계 4000자 이하여야 합니다.',
+          '공개 사실의 제목·본문·수치는 합계 4000자 이하여야 합니다.',
         );
       return {
         sourceItemId: await this.publishSource(
@@ -991,15 +1014,8 @@ export class CareerDataService {
     );
     if (!bullets.length) return;
     const bulletIds = bullets.map(({ id }) => id);
-    const facts = await manager.query<
-      {
-        bullet_id: string;
-        content: string;
-        metric: unknown;
-        claim_boundary: string | null;
-      }[]
-    >(
-      'SELECT bf.bullet_id,f.content,f.metric,f.claim_boundary FROM career_bullet_facts bf JOIN career_facts f ON f.id=bf.fact_id WHERE bf.bullet_id=ANY($1) AND bf.deleted_at IS NULL ORDER BY bf.bullet_id,f.id',
+    const facts = await manager.query<(SourceFact & { bullet_id: string })[]>(
+      `SELECT bf.bullet_id,f.content,f.metric FROM career_bullet_facts bf JOIN career_facts f ON f.id=bf.fact_id WHERE bf.bullet_id=ANY($1) AND bf.deleted_at IS NULL AND f.kind<>'limitation' ORDER BY bf.bullet_id,f.id`,
       [bulletIds],
     );
     const keywords = await manager.query<
@@ -1031,26 +1047,22 @@ export class CareerDataService {
       const labels = keywords
         .filter((keyword) => keyword.bullet_id === bullet.id)
         .map((keyword) => keyword.label);
+      const factLines = facts
+        .filter((fact) => fact.bullet_id === bullet.id)
+        .map((fact) => factSourceLines(fact).join('\n  '))
+        .filter(Boolean)
+        .map((lines) => `- ${lines}`);
+      // 빈 줄이 청크 경계다. 제목이나 키워드만 담긴 청크가 원문당 검색 자리를 차지하지 않게
+      // 본문에 붙이고, 사실은 하나씩 나눠 문장 중간에서 잘리지 않게 한다.
       const body = [
-        title,
-        bullet.text,
-        ...(labels.length ? [`관련 기술·역량: ${labels.join(', ')}`] : []),
         [
-          '근거 사실:',
-          ...facts
-            .filter((fact) => fact.bullet_id === bullet.id)
-            .map((fact) =>
-              [
-                `- ${fact.content}`,
-                ...(fact.metric
-                  ? [`  수치와 측정 조건: ${JSON.stringify(fact.metric)}`]
-                  : []),
-                ...(fact.claim_boundary
-                  ? [`  표현 한계: ${fact.claim_boundary}`]
-                  : []),
-              ].join('\n'),
-            ),
+          title,
+          bullet.text,
+          ...(labels.length ? [`관련 기술·역량: ${labels.join(', ')}`] : []),
         ].join('\n'),
+        ...(factLines.length
+          ? [`근거 사실:\n${factLines[0]}`, ...factLines.slice(1)]
+          : []),
       ].join('\n\n');
       const contentHash = careerContentHash({
         itemType: 'career_bullet',

@@ -32,7 +32,6 @@ test("인증 헤더 없이 메인 채팅 질문과 생성 타입 응답을 전�
             sourcePath: "resume/projects.md",
             sourceKey: "vscoke-main-chat",
             sectionPath: "프로젝트/VSCoke",
-            caveats: ["공개 범위만 포함"],
             excerpt: "프로젝트와 이력서를 함께 질문할 수 있습니다.",
             similarity: 0.92,
           },

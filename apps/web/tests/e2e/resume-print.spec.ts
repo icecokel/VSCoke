@@ -174,3 +174,48 @@ for (const includeDetails of [false, true]) {
     expect(layout.paragraphLines).toEqual({ orphans: "3", widows: "3" });
   });
 }
+
+for (const path of [
+  "/ko-KR/readme",
+  "/ko-KR/resume/oprimed-medical-frontend-productization",
+  "/ko-KR/blog/journal/resume-rag-chat-design-decisions",
+]) {
+  test(`${path}를 인쇄하면 내용이 잘리지 않고 진한 글자로 나온다`, async ({ page }) => {
+    await gotoWithRetry(page, path);
+    if (path.includes("/blog/")) {
+      await expect(page.locator("article [role=img] svg")).toHaveCount(5, { timeout: 30_000 });
+    }
+    // A4 본문 폭에서 측정한다.
+    await page.setViewportSize({ width: 703, height: 1062 });
+    await page.emulateMedia({ media: "print" });
+    const layout = await page.locator("#main-scroll-container").evaluate(container => {
+      const clipped: string[] = [];
+      for (let element: Element | null = container; element; element = element.parentElement) {
+        const { overflowY } = getComputedStyle(element);
+        if (overflowY !== "visible" && element.scrollHeight > element.clientHeight + 1) {
+          clipped.push(element.id || element.className);
+        }
+      }
+      for (const element of container.querySelectorAll("pre, [role=img]")) {
+        if (element.scrollWidth > element.clientWidth + 1) clipped.push(element.outerHTML);
+      }
+      const canvas = document.createElement("canvas").getContext("2d", {
+        willReadFrequently: true,
+      })!;
+      const luminance = [...container.querySelectorAll("h1, h2, h3, p, li")]
+        .filter(element => !element.closest("[role=img]"))
+        .map(element => {
+          canvas.fillStyle = getComputedStyle(element).color;
+          canvas.fillRect(0, 0, 1, 1);
+          const [red, green, blue] = canvas.getImageData(0, 0, 1, 1).data;
+          return (0.2126 * red + 0.7152 * green + 0.0722 * blue) / 255;
+        });
+      return { clipped, height: container.scrollHeight, brightest: Math.max(...luminance) };
+    });
+    expect(layout.clipped).toEqual([]);
+    expect(layout.height).toBeGreaterThan(1062);
+    expect(layout.brightest).toBeLessThan(0.5);
+    const pdf = await page.pdf({ preferCSSPageSize: true });
+    expect(pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)!.length).toBeGreaterThan(1);
+  });
+}

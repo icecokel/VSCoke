@@ -3,7 +3,7 @@ import messages from "../../messages/ko-KR.json";
 import englishMessages from "../../messages/en-US.json";
 import japaneseMessages from "../../messages/ja-JP.json";
 import type { ResumeDocument } from "@/services/resume-service";
-import { gotoWithRetry } from "./test-helpers";
+import { gotoWithRetry, waitForHistoryPaths } from "./test-helpers";
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL;
 
@@ -239,6 +239,8 @@ for (const viewport of [
       const errors: Error[] = [];
       page.on("pageerror", error => errors.push(error));
       await gotoWithRetry(page, "/ko-KR/readme?resume=pe");
+      // Next는 시작할 때 처음 주소를 다시 써서, 그 전에 바꾼 해시는 사라진다.
+      await waitForHistoryPaths(page, ["/readme"]);
       for (const hash of ["%E0%A4%A", "career_999"]) {
         await page.locator("#main-scroll-container").evaluate(element => {
           element.scrollTop = 400;
@@ -279,6 +281,19 @@ for (const viewport of [
 }
 
 test.describe("이력서 조회", () => {
+  test("업무 설명의 백틱은 기호 대신 코드로 표시한다", async ({ page }) => {
+    test.skip(process.env.PLAYWRIGHT_RESUME_FIXTURE !== "1", "테스트 fixture 서버가 필요합니다.");
+    for (const path of ["readme", "resume/preview"]) {
+      await gotoWithRetry(page, `/ko-KR/${path}?resume=inline-code`);
+      if (path === "readme") {
+        await page.getByRole("button", { name: messages.readmePage.expand, exact: true }).click();
+      }
+      const task = page.locator("#main-scroll-container li").filter({ hasText: "Group with" });
+      await expect(task).toHaveText("Group with Promise.all.");
+      await expect(task.locator("code")).toHaveText("Promise.all");
+    }
+  });
+
   test("마지막 링크와 문서 하단 질문창이 겹치지 않는다", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await gotoWithRetry(page, "/ko-KR/readme");

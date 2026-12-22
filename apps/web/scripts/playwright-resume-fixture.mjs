@@ -66,6 +66,7 @@ const resumeKeys = [
   "empty-headings",
   "anchor-collisions",
   "print",
+  "inline-code",
 ];
 const documents = resumeKeys.flatMap((key, index) =>
   legacyDocuments
@@ -121,6 +122,19 @@ const documents = resumeKeys.flatMap((key, index) =>
                         ...(project.fileRef
                           ? { fileRef: careerIndex === 0 ? "print-figure" : "print-markdown" }
                           : {}),
+                      })),
+                    })),
+                  }
+                : {}),
+              ...(key === "inline-code"
+                ? {
+                    careers: document.careers.slice(0, 1).map(career => ({
+                      ...career,
+                      projects: career.projects.slice(0, 1).map(project => ({
+                        ...project,
+                        descriptions: [
+                          { subtitle: "Synthetic subtitle", tasks: ["Group with `Promise.all`."] },
+                        ],
                       })),
                     })),
                   }

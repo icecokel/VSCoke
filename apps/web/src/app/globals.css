@@ -366,7 +366,7 @@ body {
 
   html,
   body,
-  body div:has(.resume-preview-page),
+  body div:has(#main-scroll-container, .resume-preview-page),
   [data-slot="sidebar-wrapper"],
   [data-slot="sidebar-inset"],
   #main-scroll-container,
@@ -380,6 +380,45 @@ body {
   body,
   .resume-preview-page {
     background: #ffffff !important;
+  }
+
+  /* 어두운 화면의 밝은 글자는 흰 종이에서 흐려진다. 미리보기는 이미 밝은 문서라 바꾸지 않는다. */
+  :root:not(:has(.resume-preview-page)) {
+    --background: #ffffff;
+    --foreground: #181818;
+    --card: #ffffff;
+    --card-foreground: #181818;
+    --secondary: #f4f4f5;
+    --secondary-foreground: #181818;
+    --muted: #f4f4f5;
+    --muted-foreground: #52525b;
+    --border: #d7d7d7;
+    --color-white: #181818;
+    --color-gray-50: #181818;
+    --color-gray-100: #181818;
+    --color-gray-200: #262626;
+    --color-gray-300: #323232;
+    --color-gray-400: #4c4c4c;
+    --color-gray-500: #aaaaaa;
+    --color-gray-600: #d7d7d7;
+    --color-gray-700: #ffffff;
+    --color-gray-750: #ffffff;
+    --color-gray-800: #ffffff;
+    --color-gray-900: #ffffff;
+    --color-blue-100: #005a9e;
+    --color-yellow-200: #7a6400;
+  }
+
+  /* 종이에서는 옆으로 스크롤할 수 없다. */
+  #main-scroll-container pre {
+    white-space: pre-wrap !important;
+    overflow-wrap: anywhere;
+  }
+
+  #main-scroll-container [role="img"] svg {
+    width: auto;
+    max-width: 100% !important;
+    height: auto;
   }
 
   body div:has(.resume-preview-page) {

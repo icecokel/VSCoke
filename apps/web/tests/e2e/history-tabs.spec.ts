@@ -222,6 +222,22 @@ test.describe("히스토리 탭 상태머신", () => {
     });
   }
 
+  for (const { path, title } of [
+    { path: "/package", title: "package.json" },
+    { path: "/hobby/espresso/bean-fritz-jal-doeeo-gasina", title: "프릳츠 잘 되어 가시나" },
+  ]) {
+    test(`${path}를 주소로 열어도 탭과 문서 제목에 이름을 표시한다`, async ({ page }) => {
+      await installHistoryFixture(page, []);
+      await visit(page, `/${getTestLocale()}${path}`);
+      const tab = page.getByTestId("history-tab-rail").locator(`div[id='${path}']`);
+      await expect(tab.getByRole("button", { name: title, exact: true })).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
+      await expect(page).toHaveTitle(new RegExp(escapeRegExp(title)));
+    });
+  }
+
   test("색인에 없는 일반 탭도 저장된 제목을 보존한다", async ({ page }) => {
     const locale = getTestLocale();
     const path = "/package";

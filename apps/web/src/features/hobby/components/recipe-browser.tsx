@@ -151,7 +151,7 @@ const RecipeDetail = ({
                 key={`${recipe.name}-step-${index}`}
                 className="flex gap-3 text-sm leading-6 text-gray-200"
               >
-                <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-blue-300 text-xs font-bold text-gray-950">
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-blue-300 text-xs font-bold text-white">
                   {index + 1}
                 </span>
                 <span>{step}</span>

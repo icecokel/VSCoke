@@ -82,18 +82,16 @@ for (const [locale, messages] of [
         );
       }
     }
+    // 예전에 저장된 slug 제목도 파일 이름으로 바로잡는다.
     assert.equal(
-      getHistoryTitle("/package", t, { documents, documentTitle: "package.json" }),
+      getHistoryTitle("/package", t, { documents, documentTitle: "package" }),
       "package.json",
     );
     assert.equal(
       getHistoryTitle("/blog/post", t, { documentTitle: "Saved post title" }),
       "Saved post title",
     );
-    assert.equal(
-      getHistoryTitle("/package", t, { navigationTitle: "package.json" }),
-      "package.json",
-    );
+    assert.equal(getHistoryTitle("/unknown", t, { navigationTitle: "Link title" }), "Link title");
     assert.equal(getHistoryTitle("/", t, { documents }), messages.historyTabs.home);
     assert.equal(getHistoryTitle("/", t, { documentTitle: "Home" }), messages.historyTabs.home);
     assert.equal(getHistoryTitle("/unknown/path?query=1#section", t, { documents }), "path");

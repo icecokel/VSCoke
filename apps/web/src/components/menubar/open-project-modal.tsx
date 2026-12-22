@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import useSnackBar from "@/components/base-ui/snack-bar/hooks/use-snack-bar";
 import BaseText from "@/components/base-ui/text";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type RefObject } from "react";
 import Icon, { TKind } from "@/components/base-ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 import { pokeLoungeSiteUrl, siteUrl } from "@/lib/site-url";
@@ -19,6 +19,7 @@ import { pokeLoungeSiteUrl, siteUrl } from "@/lib/site-url";
 interface IOpenProjectModalProps {
   open: boolean;
   onClose: () => void;
+  returnFocusRef: RefObject<HTMLButtonElement | null>;
 }
 
 interface ICategory {
@@ -114,6 +115,11 @@ const OpenProjectModal = (props: IOpenProjectModalProps) => {
         className="bg-gray-750 border-gray-500 max-w-3xl p-0 rounded-xl"
         showCloseButton={false}
         aria-describedby={undefined}
+        onCloseAutoFocus={event => {
+          // 이 창을 연 메뉴 항목은 이미 사라져 기본 동작으로는 포커스가 돌아갈 곳이 없다.
+          event.preventDefault();
+          props.returnFocusRef.current?.focus();
+        }}
       >
         <VisuallyHidden>
           <DialogTitle>{t("openProject")}</DialogTitle>

@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 
 import Chip from "@/components/base-ui/chip";
+import { InlineCodeText } from "@/features/resume/components/inline-code-text";
 
 import AchievementBox from "./achievement-box";
 import type { Description } from "./types";
@@ -46,7 +47,7 @@ const DescriptionItem = ({ description, heading: Heading }: DescriptionItemProps
         <ul className="ml-4 mb-3">
           {description.tasks.map((task, index) => (
             <li key={index} className="text-gray-300 text-sm mb-1 list-disc">
-              {task}
+              <InlineCodeText text={task} />
             </li>
           ))}
         </ul>

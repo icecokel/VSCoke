@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { ResumePreviewActions } from "@/features/resume-preview/components/resume-preview-actions";
+import { InlineCodeText } from "@/features/resume/components/inline-code-text";
 import { ResumeLocaleUnavailable } from "@/features/resume/components/resume-locale-unavailable";
 import { calculateTotalExperience } from "@/features/resume/lib/total-experience";
 import {
@@ -215,7 +216,9 @@ const ResumePreviewPage = async ({ params, searchParams }: ResumePreviewPageProp
                                           className="mt-2.5 size-1 shrink-0 rounded-full bg-blue-400"
                                           aria-hidden="true"
                                         />
-                                        <span>{task}</span>
+                                        <span>
+                                          <InlineCodeText text={task} />
+                                        </span>
                                       </li>
                                     ))}
                                   </ul>

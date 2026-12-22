@@ -320,7 +320,8 @@ test.describe("i18n 무결성", () => {
       .flatMap(project => project.descriptions)
       .find(item => item.subtitle && (item.detail || item.tasks?.length));
     expect(description).toBeDefined();
-    const body = description!.detail ?? description!.tasks![0];
+    // 업무 문장의 백틱은 코드 모양으로 바뀌어 글자로는 보이지 않는다.
+    const body = description!.detail ?? description!.tasks![0].replaceAll("`", "");
     const [subtitleBox, bodyBox] = await Promise.all([
       page.getByRole("heading", { name: description!.subtitle, exact: true }).first().boundingBox(),
       page.getByText(body, { exact: true }).first().boundingBox(),

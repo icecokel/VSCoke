@@ -65,6 +65,28 @@ test.describe("취미 게임 섹션", () => {
     await expect(board.locator(".bg-green-600")).toHaveCount(5);
   });
 
+  test("Wordle 판정이 화면에 나온 순간 누른 글자도 입력된다", async ({ page }) => {
+    const { locale } = await resolveLocaleAndMessages(page);
+    await mockWordleWord(page);
+    await page.route("**/wordle/check", route =>
+      route.fulfill({ json: { success: true, data: { exists: true } } }),
+    );
+    await gotoWithRetry(page, `/${locale}/game/wordle`);
+    await expect(page.getByTestId("wordle-loading")).toBeHidden();
+    const board = page.getByTestId("wordle-board");
+    await board.evaluate(element => {
+      const observer = new MutationObserver(() => {
+        if (!element.querySelector(".animate-flip")) return;
+        observer.disconnect();
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: "C" }));
+      });
+      observer.observe(element, { attributes: true, childList: true, subtree: true });
+    });
+    await page.keyboard.type("BREAD");
+    await page.keyboard.press("Enter");
+    await expect(board).toHaveText("BREADC");
+  });
+
   test("Wordle 진행 중인 판은 다른 탭에 다녀와도 이어지고 재시작하면 새 판이 된다", async ({
     page,
   }) => {

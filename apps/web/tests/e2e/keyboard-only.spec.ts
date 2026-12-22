@@ -270,6 +270,20 @@ test.describe("키보드 전용 시나리오", () => {
     await expect(page).toHaveURL(new RegExp(`/${escapeRegExp(locale)}/readme`));
   });
 
+  test("프로젝트 열기 창을 닫으면 창을 연 파일 버튼으로 돌아온다", async ({ page }) => {
+    const { locale, messages } = await resolveLocaleAndMessages(page);
+    await visit(page, `/${locale}`);
+    const fileButton = page.locator("#menubar").getByRole("button", { name: messages.menu.file });
+    await fileButton.press("Enter");
+    await page.getByRole("menuitem", { name: messages.menu.openProject }).press("Enter");
+    const dialog = page.getByRole("dialog", { name: messages.menu.openProject });
+    await expect(dialog).toBeVisible();
+    await expect(page.locator("[data-slot='dropdown-menu-content']")).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(fileButton).toBeFocused();
+  });
+
   test("블로그 대시보드 자동완성을 선택할 수 있다", async ({ page }) => {
     const { locale } = await resolveLocaleAndMessages(page);
     await visit(page, `/${locale}/blog/dashboard`);

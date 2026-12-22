@@ -34,6 +34,7 @@ export const getHistoryTitle = (
   if (pathname === "/") return t("home");
   if (pathname === "/resume/question") return t("resumeQuestion");
   if (pathname === "/resume/preview") return t("resumePreview");
+  if (pathname === "/package") return "package.json";
   if (/^\/share\/[^/]+$/.test(pathname)) return t("share");
 
   const slug = pathname.split("/").pop() || pathname;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { useWordle } from "@/hooks/use-wordle";
 import { WordleBoard } from "@/components/wordle/wordle-board";
 import { WordleKeyboard } from "@/components/wordle/wordle-keyboard";
@@ -52,7 +52,8 @@ export default function WordlePage() {
   }, []);
 
   // 윈도우 키보드 이벤트 리스너
-  useEffect(() => {
+  // useEffect로 바꿔 달면 판정이 화면에 나온 뒤에도 잠시 이전 리스너가 남아 글자를 버린다.
+  useLayoutEffect(() => {
     const listener = (e: KeyboardEvent) => {
       if (e.key === "Tab") pressedControl.current = null;
       if (isIgnoredWordleKey(e)) return;

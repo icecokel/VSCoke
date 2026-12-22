@@ -9,7 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useTranslations } from "next-intl";
-import { Fragment } from "react";
+import { Fragment, useRef } from "react";
 import { LanguageMenu } from "./language-menu";
 
 interface IMenuItem {
@@ -29,6 +29,7 @@ const Menubar = () => {
   const t = useTranslations("menu");
 
   const project = useBoolean();
+  const fileButtonRef = useRef<HTMLButtonElement>(null);
 
   const MENULIST: IMenu[] = [
     {
@@ -58,6 +59,7 @@ const Menubar = () => {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
+                  ref={index === 0 ? fileButtonRef : undefined}
                   type="button"
                   className="cursor-pointer text-gray-300 hover:rounded-xs hover:bg-gray-300 hover:text-black focus-visible:rounded-xs focus-visible:ring-2 focus-visible:ring-blue-300 focus-visible:outline-none"
                 >
@@ -81,7 +83,11 @@ const Menubar = () => {
         ))}
       </div>
 
-      <OpenProjectModal open={project.value} onClose={project.onFalse} />
+      <OpenProjectModal
+        open={project.value}
+        onClose={project.onFalse}
+        returnFocusRef={fileButtonRef}
+      />
     </>
   );
 };

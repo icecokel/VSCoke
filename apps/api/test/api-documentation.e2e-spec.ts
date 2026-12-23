@@ -37,6 +37,7 @@ const requiredOpenApiPaths = [
   '/health',
   '/client-errors',
   '/main-chat',
+  '/main-chat/model',
   '/recipes',
   '/recipes/{id}',
   '/career-data',

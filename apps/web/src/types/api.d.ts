@@ -123,6 +123,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/main-chat/model": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 답변 생성에 사용하는 모델 조회 */
+    get: operations["MainChatController_getModel"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/main-chat": {
     parameters: {
       query?: never;
@@ -1021,6 +1038,13 @@ export interface components {
       createdAt: string;
       /** @description 공개 사용자 정보 */
       user: components["schemas"]["GameHistoryUserDto"];
+    };
+    MainChatModelDto: {
+      /**
+       * @description 답변 생성에 사용하는 모델 ID
+       * @example claude-sonnet-5-5
+       */
+      model: string;
     };
     ResumeRagChatRequestDto: {
       /**
@@ -2064,6 +2088,39 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+      /** @description 분류되지 않은 서버 오류 */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+    };
+  };
+  MainChatController_getModel: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 현재 설정된 답변 모델 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {boolean} */
+            success: true;
+            data: components["schemas"]["MainChatModelDto"];
+          };
         };
       };
       /** @description 분류되지 않은 서버 오류 */

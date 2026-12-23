@@ -126,6 +126,7 @@ OpenAI 호환 임베딩을 선택하면 `RAG_AI_BASE_URL/API_KEY`를 사용한�
 
 | API                                   | 역할                                               |
 | ------------------------------------- | -------------------------------------------------- |
+| GET /main-chat/model                  | 답변에 쓰는 모델 ID 조회(메인 채팅 상단 표시)      |
 | POST /resume-rag/conversations        | channel(main/resume), locale로 대화 생성           |
 | GET /resume-rag/conversations/:id     | 최근 대화 복원                                     |
 | DELETE /resume-rag/conversations/:id  | 대화 및 질문·답변 삭제                             |

@@ -12,7 +12,7 @@ export type ResumeRagConfig = {
   embeddingModel?: string;
   embeddingDimensions?: number;
   chatProvider?: string;
-  chatModel?: string;
+  chatModel: string;
   chatTimeoutMs: number;
   anthropicApiKey?: string;
   aiBaseUrl?: string;
@@ -177,17 +177,16 @@ export const requireClaudeConfig = (
   config: ResumeRagConfig,
 ): RequiredClaudeConfig => {
   const providerConfig = requireChatProviderConfig(config);
-  const missing = [
-    config.chatModel ? null : 'RAG_CHAT_MODEL',
-    config.anthropicApiKey ? null : 'ANTHROPIC_API_KEY',
-  ].filter((value): value is string => Boolean(value));
+  const missing = [config.anthropicApiKey ? null : 'ANTHROPIC_API_KEY'].filter(
+    (value): value is string => Boolean(value),
+  );
   if (missing.length > 0) {
     throw new Error(`Missing Resume RAG Claude config: ${missing.join(', ')}`);
   }
 
   return {
     chatProvider: providerConfig.chatProvider,
-    chatModel: config.chatModel as string,
+    chatModel: config.chatModel,
     chatTimeoutMs: config.chatTimeoutMs,
     anthropicApiKey: config.anthropicApiKey as string,
   };

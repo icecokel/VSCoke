@@ -107,7 +107,6 @@
     "techTitle": "Core Tech Stack",
     "mainChat": {
       "workspaceTitle": "Project · Site Chat",
-      "publicAccess": "GPT-5.6 Luna · xhigh",
       "title": "Ask about projects and the site",
       "description": "Answers use public project details and site guidance. For overall career questions, use the resume chat.",
       "navigationLabel": "Main pages",
@@ -800,7 +799,7 @@
     "sources": "{count, plural, one {# source} other {# sources}}",
     "similarity": "{score}% match",
     "pending": {
-      "title": "Searching evidence and generating an answer with Codex",
+      "title": "Searching evidence and generating an answer",
       "description": "The API is retrieving public resume evidence from the DB and generating an answer."
     },
     "pendingHintLabel": "Experience & mindset",
@@ -838,7 +837,7 @@
       },
       "service-unavailable": {
         "title": "Answer generation is not ready",
-        "description": "Codex app-server, embedding settings, or vector indexing needs attention."
+        "description": "An answer can't be generated right now. Please try again shortly."
       },
       "rate-limited": {
         "title": "Request limit reached",

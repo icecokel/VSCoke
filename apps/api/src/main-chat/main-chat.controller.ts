@@ -21,6 +21,7 @@ import {
   Header,
   Headers,
   Controller,
+  Get,
   HttpCode,
   HttpStatus,
   Post,
@@ -33,6 +34,7 @@ import {
   MAIN_CHAT_REQUEST_LIMIT,
   MainChatRateLimitGuard,
 } from './main-chat-rate-limit.guard';
+import { MainChatModelDto } from './dto/main-chat-model.dto';
 import { MainChatService } from './main-chat.service';
 
 const rateLimitResponseHeaders = {
@@ -57,6 +59,21 @@ export class MainChatController {
     private readonly mainChatService: MainChatService,
     private readonly conversations: ResumeConversationService,
   ) {}
+
+  @Get('model')
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({ summary: '답변 생성에 사용하는 모델 조회' })
+  @ApiOkResponse({
+    description: '현재 설정된 답변 모델',
+    type: MainChatModelDto,
+  })
+  @ApiInternalServerErrorResponse({
+    type: ApiErrorResponseDto,
+    description: '분류되지 않은 서버 오류',
+  })
+  getModel(): MainChatModelDto {
+    return this.mainChatService.getModel();
+  }
 
   @Post()
   @ApiNotFoundResponse({

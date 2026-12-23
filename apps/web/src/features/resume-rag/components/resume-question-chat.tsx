@@ -244,7 +244,7 @@ const PendingAnswer = () => {
   return (
     <div className="mr-auto w-full max-w-3xl overflow-hidden border border-gray-700 bg-gray-950/80 text-gray-100">
       <div className="border-b border-gray-800 bg-gray-900 px-3 py-2 text-xs text-gray-400">
-        codex.response
+        resume.response
       </div>
       <div className="p-3">
         <div className="flex items-start gap-2 text-sm text-gray-300">
@@ -669,7 +669,7 @@ export const ResumeQuestionChat = ({ initialChatId, resumeKey }: ResumeQuestionC
               ) : (
                 <div className="w-full max-w-3xl overflow-hidden border border-gray-700 bg-gray-950/80 text-gray-100">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-800 bg-gray-900 px-3 py-2 text-xs text-gray-400">
-                    <span>codex.response</span>
+                    <span>resume.response</span>
                     <span
                       className={
                         message.grounded

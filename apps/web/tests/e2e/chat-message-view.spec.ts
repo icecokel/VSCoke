@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page, type Route } from "@playwright/test";
+import en from "../../messages/en-US.json";
+import ja from "../../messages/ja-JP.json";
 import ko from "../../messages/ko-KR.json";
 import { gotoWithRetry, mockResumeConversationStorage } from "./test-helpers";
 
@@ -206,5 +208,60 @@ for (const { width, height } of [
       element.scrollTop = element.scrollHeight;
     });
     await expect(composer).toBeInViewport({ ratio: 1 });
+  });
+}
+
+test("메인 채팅은 서버가 알린 모델 이름을 본문 이동 없이 보이고 확인하지 못하면 비운다", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  let pending: Route | undefined;
+  await page.route("**/main-chat/model", route => {
+    pending = route;
+  });
+  await gotoWithRetry(page, "/ja-JP");
+  const header = page.locator("main header");
+  const label = page.getByTestId("main-chat-model");
+  await expect.poll(() => Boolean(pending)).toBe(true);
+  const heightBefore = (await header.boundingBox())!.height;
+  await pending!.fulfill({ json: { success: true, data: { model: "claude-fixture-9-9" } } });
+  await expect(label).toHaveText("Claude Fixture 9.9");
+  expect((await header.boundingBox())!.height).toBe(heightBefore);
+
+  pending = undefined;
+  await page.reload();
+  await expect.poll(() => Boolean(pending)).toBe(true);
+  const failed = page.waitForResponse("**/main-chat/model");
+  await pending!.fulfill({ status: 404, json: { success: false } });
+  await (await failed).finished();
+  // 이름은 처음부터 비어 있으므로 실패 처리와 렌더링이 끝난 뒤에도 없는지 확인한다.
+  await page.waitForTimeout(500);
+  await expect(label).toHaveCount(0);
+});
+
+for (const [locale, messages] of [
+  ["ko-KR", ko],
+  ["en-US", en],
+  ["ja-JP", ja],
+] as const) {
+  test(`${locale} 이력 질문은 쓰지 않는 모델 이름을 알리지 않는다`, async ({ page }) => {
+    await mockResumeConversationStorage(page);
+    let pending: Route | undefined;
+    await page.route("**/resume-rag/chat", route => {
+      pending = route;
+    });
+    await gotoWithRetry(page, `/${locale}/resume/question`);
+    const input = page.getByRole("textbox", { name: messages.resumeRag.composerLabel });
+    await input.fill("test question");
+    await input.press("Enter");
+    await expect(page.getByText(messages.resumeRag.pending.title)).toBeVisible();
+    const main = page.locator("#main-scroll-container");
+    await expect(main).not.toContainText(/codex/i);
+    await expect.poll(() => Boolean(pending)).toBe(true);
+    await pending!.fulfill({ status: 503, json: { success: false } });
+    await expect(
+      page.getByText(messages.resumeRag.failure["service-unavailable"].description),
+    ).toBeVisible();
+    await expect(main).not.toContainText(/codex/i);
   });
 }

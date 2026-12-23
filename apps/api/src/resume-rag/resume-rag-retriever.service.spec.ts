@@ -12,6 +12,7 @@ const createConfig = (
   minSimilarity: 0.1,
   chunkSize: 1200,
   chunkOverlap: 120,
+  chatModel: 'claude-sonnet-5-5',
   chatTimeoutMs: 45_000,
   allowedVisibilities: ['public'],
   allowedSourceTypes: ['app_resume', 'career_data'],

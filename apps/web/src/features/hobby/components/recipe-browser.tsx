@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { filterRecipes } from "@/features/hobby/lib/recipes";
 import type { Recipe } from "@/features/hobby/types/recipe";
-import { usePathname, useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 
 type RecipeBrowserProps = {
@@ -166,31 +165,29 @@ const RecipeDetail = ({
 
 export const RecipeBrowser = ({ recipes, hasLoadedRecipes }: RecipeBrowserProps) => {
   const t = useTranslations("hobby.recipes");
-  // 공통 라우터의 back은 탭도 닫으므로 같은 탭의 query 이동은 Next 라우터로 처리한다.
-  const router = useRouter();
-  const pathname = usePathname();
+  // 상세 선택과 검색어는 이미 받은 목록만으로 그릴 수 있다. Next 라우터로 주소를 바꾸면 매번 서버를
+  // 다녀오고 오프라인에서는 화면이 깨지므로 history API를 쓴다. Next가 useSearchParams를 맞춰 준다.
   const searchParams = useSearchParams();
   const urlQuery = searchParams.get("q") ?? "";
   const recipeId = searchParams.get("recipe");
   const [query, setQuery] = useState(urlQuery);
-  const [pendingRecipeId, setPendingRecipeId] = useState<string | null>(null);
-  const openedFromList = useRef<string | null>(null);
+  const [historyWrite, setHistoryWrite] = useState<(() => void) | null>(null);
   const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const requestedQuery = useRef<string | null>(null);
 
   const filteredRecipes = useMemo(() => filterRecipes(recipes, query), [query, recipes]);
   const selectedRecipe = recipes.find(recipe => recipe.id === recipeId);
-  const getSearchUrl = (value: string) => {
-    const params = new URLSearchParams(searchParams);
-    if (value) params.set("q", value);
-    else params.delete("q");
-    params.delete("recipe");
-    const queryString = params.toString();
-    return `${pathname}${queryString ? `?${queryString}` : ""}`;
+  // next-intl의 pathname에는 언어 접두사가 없어 실제 주소를 기준으로 만든다.
+  const getListUrl = (value: string): URL => {
+    const url = new URL(window.location.href);
+    if (value) url.searchParams.set("q", value);
+    else url.searchParams.delete("q");
+    url.searchParams.delete("recipe");
+    return url;
   };
 
   useEffect(() => {
-    // 직접 요청한 query의 응답이 늦어져도 그 사이 입력한 검색어는 유지한다.
+    // 직접 요청한 query의 반영이 늦어져도 그 사이 입력한 검색어는 유지한다.
     if (requestedQuery.current === urlQuery) {
       requestedQuery.current = null;
       return;
@@ -206,37 +203,26 @@ export const RecipeBrowser = ({ recipes, hasLoadedRecipes }: RecipeBrowserProps)
     [],
   );
 
+  // Next는 history API 연결을 상위 컴포넌트의 effect에서 설치한다. 첫 렌더 직후에는 아직 연결 전일 수 있고,
+  // 그때 주소를 바꾸면 Next가 변경을 모르고 history 항목에 둔 복원 정보도 지워진다. 주소 변경을 state에
+  // 담으면 React가 앞선 effect를 모두 끝낸 뒤에 실행한다.
   useEffect(() => {
-    if (hasLoadedRecipes && recipeId !== null && !selectedRecipe) {
-      const params = new URLSearchParams(searchParams);
-      params.delete("recipe");
-      router.replace(`${pathname}${params.size ? `?${params}` : ""}`, { scroll: false });
-    }
-  }, [hasLoadedRecipes, pathname, recipeId, router, searchParams, selectedRecipe]);
+    if (!historyWrite) return;
+    historyWrite();
+    setHistoryWrite(null);
+  }, [historyWrite]);
 
   useEffect(() => {
-    if (!pendingRecipeId || urlQuery !== query || recipeId !== null) return;
-    const params = new URLSearchParams(searchParams);
-    params.set("recipe", pendingRecipeId);
-    openedFromList.current = pendingRecipeId;
-    setPendingRecipeId(null);
-    router.push(`${pathname}?${params}`, { scroll: false });
-  }, [pathname, pendingRecipeId, query, recipeId, router, searchParams, urlQuery]);
+    if (!hasLoadedRecipes || recipeId === null || selectedRecipe) return;
+    setHistoryWrite(() => () => {
+      const url = new URL(window.location.href);
+      // 그사이 다른 history 항목으로 옮겨 갔다면 그 항목의 주소는 건드리지 않는다.
+      if (url.searchParams.get("recipe") !== recipeId) return;
+      url.searchParams.delete("recipe");
+      window.history.replaceState(null, "", url);
+    });
+  }, [hasLoadedRecipes, recipeId, selectedRecipe]);
 
-  useEffect(() => {
-    if (!recipeId || openedFromList.current !== recipeId) return;
-    const listUrl = new URL(window.location.href);
-    listUrl.searchParams.delete("recipe");
-    // 현재 항목에 복귀 출처만 붙여 Next 복원 정보와 history 항목 수를 보존한다.
-    window.history.replaceState(
-      {
-        ...window.history.state,
-        recipeListEntry: { listUrl: listUrl.href, detailUrl: window.location.href },
-      },
-      "",
-    );
-    openedFromList.current = null;
-  }, [recipeId]);
   const emptyMessage = recipes.length === 0 ? t("empty") : t("noResults");
   const labels = {
     backToList: t("backToList"),
@@ -251,22 +237,33 @@ export const RecipeBrowser = ({ recipes, hasLoadedRecipes }: RecipeBrowserProps)
 
   const handleSearch = (value: string) => {
     setQuery(value);
-    setPendingRecipeId(null);
     if (searchTimer.current) clearTimeout(searchTimer.current);
     searchTimer.current = setTimeout(() => {
-      requestedQuery.current = value;
-      router.replace(getSearchUrl(value), { scroll: false });
+      setHistoryWrite(() => () => {
+        requestedQuery.current = value;
+        window.history.replaceState(null, "", getListUrl(value));
+      });
     }, 300);
   };
 
   const handleSelect = (id: string) => {
     if (searchTimer.current) clearTimeout(searchTimer.current);
-    setPendingRecipeId(id);
-    // 상세 push 전에 검색어 replace를 확정해 Back으로 돌아갈 목록을 남긴다.
-    if (query !== urlQuery) {
-      requestedQuery.current = query;
-      router.replace(getSearchUrl(query), { scroll: false });
-    }
+    setHistoryWrite(() => () => {
+      // 상세를 쌓기 전에 입력 중인 검색어를 현재 항목에 확정해 Back으로 돌아갈 목록을 남긴다.
+      const listUrl = getListUrl(query);
+      if (listUrl.href !== window.location.href) {
+        requestedQuery.current = query;
+        window.history.replaceState(null, "", listUrl);
+      }
+      const detailUrl = new URL(listUrl);
+      detailUrl.searchParams.set("recipe", id);
+      // 목록에서 연 상세만 "목록으로"가 Back과 같은 항목으로 돌아가도록 출처를 함께 남긴다.
+      window.history.pushState(
+        { recipeListEntry: { listUrl: listUrl.href, detailUrl: detailUrl.href } },
+        "",
+        detailUrl,
+      );
+    });
   };
 
   const handleBack = () => {
@@ -274,9 +271,9 @@ export const RecipeBrowser = ({ recipes, hasLoadedRecipes }: RecipeBrowserProps)
     const listUrl = new URL(window.location.href);
     listUrl.searchParams.delete("recipe");
     if (entry?.detailUrl === window.location.href && entry.listUrl === listUrl.href) {
-      router.back();
+      window.history.back();
     } else {
-      router.replace(`${pathname}${listUrl.search}${listUrl.hash}`, { scroll: false });
+      setHistoryWrite(() => () => window.history.replaceState(null, "", listUrl));
     }
   };
 

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { recipes } from "../fixtures/hobby-api";
 import {
   escapeRegExp,
@@ -14,6 +14,16 @@ const locale = (process.env.PLAYWRIGHT_LOCALE as Locale | undefined) ?? "ko-KR";
 const messages = loadMessages(locale);
 const recipe = recipes[0];
 const query = recipe.ingredients[0].split(" ")[0];
+
+/** hydration 전의 클릭은 사라지고, 휴대폰 폭에서는 늦게 나타나는 상단 줄이 본문을 밀어 클릭이 빗나간다. */
+const waitUntilInteractive = async (page: Page) => {
+  await expect(
+    page.getByTestId("history-tab-rail").locator("button[aria-current='page']"),
+  ).toHaveCount(1);
+  if ((page.viewportSize()?.width ?? 0) < 768) {
+    await expect(page.getByTestId("sidebar-trigger-mobile")).toBeVisible();
+  }
+};
 
 test.afterEach(async ({ request }) => {
   if (process.env.PLAYWRIGHT_RESUME_FIXTURE === "1") await setHobbyApiAvailable(request, true);
@@ -107,6 +117,7 @@ test("레시피 검색 맥락은 Back·Forward·새로고침·목록 복귀 후�
   await expect(page).toHaveURL(detailUrl);
   await expect(detail).toBeVisible();
   await expect(search).toHaveValue(query);
+  await waitUntilInteractive(page);
   await page.getByRole("button", { name: labels.backToList, exact: true }).click();
   await expect(page).toHaveURL(listUrl);
   await expect(items).toHaveCount(2);
@@ -132,6 +143,7 @@ test("직접 연 상세는 검색어를 복원하고 목록 버튼으로 현재 
   await page.reload();
   await expect(page.getByRole("heading", { name: recipe.name, exact: true })).toBeVisible();
   await expect(page.getByRole("searchbox", { name: labels.searchLabel })).toHaveValue(query);
+  await waitUntilInteractive(page);
   await page.getByRole("button", { name: labels.backToList, exact: true }).click();
   params.delete("recipe");
   await expect(page).toHaveURL(`${path}?${params}`);
@@ -165,6 +177,15 @@ test("잘못된 레시피 선택은 오류 없이 검색어와 다른 query를 �
     await expect(
       page.getByTestId("history-tab-rail").locator("div[id^='/hobby/recipes']"),
     ).toHaveCount(1);
+    // 교체한 항목에서도 상세를 열었다가 Back으로 목록에 돌아올 수 있어야 한다.
+    await waitUntilInteractive(page);
+    await page
+      .getByRole("button", { name: labels.detailAria.replace("{name}", recipe.name), exact: true })
+      .click();
+    await expect(page.getByRole("heading", { name: recipe.name, exact: true })).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL(`/${locale}/hobby/recipes?${params}`);
+    await expect(page.getByRole("button", { name: labels.backToList, exact: true })).toHaveCount(0);
     await page.goBack();
     await expect(page).toHaveURL(`/${locale}/blog`);
   }
@@ -173,6 +194,7 @@ test("잘못된 레시피 선택은 오류 없이 검색어와 다른 query를 �
 test("디바운스 전에 상세를 열어도 입력한 검색어를 목록 history에 반영한다", async ({ page }) => {
   const labels = messages.hobby.recipes;
   await visit(page, `/${locale}/hobby/recipes`);
+  await waitUntilInteractive(page);
   const search = page.getByRole("searchbox", { name: labels.searchLabel });
   await search.click();
   await search.fill(query);
@@ -187,38 +209,79 @@ test("디바운스 전에 상세를 열어도 입력한 검색어를 목록 hist
   await expect(page).toHaveURL(`/${locale}/hobby/recipes?${new URLSearchParams({ q: query })}`);
 });
 
-test("늦게 완료된 검색 이동이 더 최근 입력을 덮어쓰지 않는다", async ({ page }) => {
-  await visit(page, `/${locale}/hobby/recipes`);
-  await expect(
-    page.getByTestId("history-tab-rail").locator("button[aria-current='page']"),
-  ).toHaveCount(1);
-  let release = () => {};
-  let hasStarted = false;
-  const released = new Promise<void>(resolve => {
-    release = resolve;
+/** 레시피 화면이 서버에 다시 요청한 RSC 주소를 모은다. */
+const collectRecipeRscRequests = (page: Page): string[] => {
+  const urls: string[] = [];
+  page.on("request", request => {
+    const url = new URL(request.url());
+    if (!url.pathname.endsWith("/hobby/recipes")) return;
+    if (request.headers().rsc === "1" || url.searchParams.has("_rsc")) urls.push(request.url());
   });
-  await page.route(`**/${locale}/hobby/recipes?**`, async route => {
-    if (new URL(route.request().url()).searchParams.get("q") === query) {
-      hasStarted = true;
-      await released;
-    }
-    await route.continue();
-  });
-  const search = page.getByRole("searchbox", { name: messages.hobby.recipes.searchLabel });
+  return urls;
+};
+
+test("검색·상세 열기·목록 복귀는 서버를 다시 다녀오지 않는다", async ({ page }) => {
+  const labels = messages.hobby.recipes;
+  const path = `/${locale}/hobby/recipes`;
+  await visit(page, path);
+  await waitUntilInteractive(page);
+  const rscRequests = collectRecipeRscRequests(page);
+  const search = page.getByRole("searchbox", { name: labels.searchLabel });
   const latestQuery = recipe.ingredients[0];
+  const openDetail = page.getByRole("button", {
+    name: labels.detailAria.replace("{name}", recipe.name),
+    exact: true,
+  });
+
+  await search.click();
+  await search.fill(query);
+  await expect(page).toHaveURL(`${path}?${new URLSearchParams({ q: query })}`);
+  // 주소에 반영된 이전 검색어가 그 뒤에 입력한 검색어를 덮어쓰지 않는다.
+  await search.fill(latestQuery);
+  await expect(page).toHaveURL(`${path}?${new URLSearchParams({ q: latestQuery })}`);
+  await expect(search).toHaveValue(latestQuery);
+  await openDetail.click();
+  await expect(page).toHaveURL(
+    `${path}?${new URLSearchParams({ q: latestQuery, recipe: recipe.id })}`,
+  );
+  await expect(page.getByRole("heading", { name: recipe.name, exact: true })).toBeVisible();
+  await page.getByRole("button", { name: labels.backToList, exact: true }).click();
+  await expect(page).toHaveURL(`${path}?${new URLSearchParams({ q: latestQuery })}`);
+  await expect(openDetail).toBeVisible();
+  await search.fill("");
+  await expect(page).toHaveURL(path);
+  await page.waitForLoadState("networkidle");
+  expect(rscRequests).toEqual([]);
+});
+
+test("오프라인에서도 이미 받은 레시피의 상세를 열고 목록으로 돌아온다", async ({
+  page,
+  context,
+}) => {
+  const labels = messages.hobby.recipes;
+  const path = `/${locale}/hobby/recipes`;
+  await visit(page, path);
+  await waitUntilInteractive(page);
+  const detail = page.getByRole("heading", { name: recipe.name, exact: true });
+  const openDetail = page.getByRole("button", {
+    name: labels.detailAria.replace("{name}", recipe.name),
+    exact: true,
+  });
+  await context.setOffline(true);
   try {
-    await search.click();
-    await search.fill(query);
-    await expect.poll(() => hasStarted).toBe(true);
-    await search.fill(latestQuery);
-    release();
-    await expect(page).toHaveURL(
-      `/${locale}/hobby/recipes?${new URLSearchParams({ q: latestQuery })}`,
-    );
-    await expect(search).toHaveValue(latestQuery);
-    await search.fill("");
-    await expect(page).toHaveURL(`/${locale}/hobby/recipes`);
+    await openDetail.click();
+    await expect(page).toHaveURL(`${path}?${new URLSearchParams({ recipe: recipe.id })}`);
+    await expect(detail).toBeVisible();
+    await expect(page.getByText(recipe.ingredients[0], { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: labels.backToList, exact: true }).click();
+    await expect(page).toHaveURL(path);
+    await expect(openDetail).toBeVisible();
+    await openDetail.click();
+    await expect(detail).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL(path);
+    await expect(openDetail).toBeVisible();
   } finally {
-    release();
+    await context.setOffline(false);
   }
 });

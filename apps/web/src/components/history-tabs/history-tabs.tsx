@@ -14,7 +14,7 @@ import {
   ContextMenuItem,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
-import { useRouter } from "@/i18n/navigation";
+import { useLoaderPush } from "@/hooks/use-loader-push";
 import { useEffect, useRef, useState } from "react";
 import { twMerge } from "tailwind-merge";
 import { getHistoryTitle } from "@/lib/history-title";
@@ -37,7 +37,7 @@ export const HistoryTabs = ({ children }: TParentNode) => {
     syncCurrentPath,
   } = useHistory();
   const documents = useStaticSearchIndex();
-  const router = useRouter();
+  const push = useLoaderPush();
   const t = useTranslations("historyTabs");
   const getTabTitle = (path: string, title: string): string =>
     getHistoryTitle(path, t, { documentTitle: title, documents });
@@ -83,10 +83,10 @@ export const HistoryTabs = ({ children }: TParentNode) => {
       // 다음 탭을 활성화하고, 같은 경로에서도 대기 중인 이동을 무효화한다.
       if (nextTab) {
         change(nextTab);
-        if (nextTab.path === currentPath) router.push(nextTab.path);
+        if (nextTab.path === currentPath) push(nextTab.path);
       } else {
         // 탭이 하나밖에 없는데 닫은 경우 (예: 홈으로 이동)
-        router.push("/");
+        push("/");
       }
     }
 
@@ -99,13 +99,13 @@ export const HistoryTabs = ({ children }: TParentNode) => {
     if (foundTab) {
       setHistory([{ ...foundTab, isActive: true, lastAccessedAt: Date.now() }]);
       requestBlogReadingRestore(foundTab.path);
-      router.push(foundTab.path);
+      push(foundTab.path);
     }
   };
 
   const handleCloseAll = () => {
     setHistory([]);
-    router.push("/");
+    push("/");
   };
 
   const handleDragStart = ({ currentTarget: { id } }: React.MouseEvent<HTMLDivElement>) => {

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import messages from "../../messages/ko-KR.json";
-import { fetchResumeDocument } from "./test-helpers";
+import { fetchResumeDocument, visit, waitForHistoryHydration } from "./test-helpers";
 
 test("이력서 API 장애를 표시하고 복구 후 재시도한다", async ({ page, request }) => {
   test.skip(process.env.PLAYWRIGHT_RESUME_FIXTURE !== "1", "테스트 fixture 서버가 필요합니다.");
@@ -60,4 +60,28 @@ test("유효한 이력서의 연결 상세 누락은 복구 가능한 오류로 
   } finally {
     await setAvailable(true);
   }
+});
+
+test("화면 코드를 받지 못한 오류는 다시 시도로 복구한다", async ({ page }) => {
+  await visit(page, "/ko-KR/blog");
+  // hydration 전에 누르면 문서 이동이 되어 오류 화면 대신 빈 문서가 남는다.
+  await waitForHistoryHydration(page);
+  await page.getByRole("button", { name: messages.sidebar.explorer, exact: true }).click();
+  const sidebar = page.locator("[data-slot='sidebar-content']").first();
+  await sidebar.getByText("hobby", { exact: true }).click();
+  const target = sidebar.getByText("recipes.json", { exact: true });
+  await expect(target).toBeVisible();
+
+  const chunks = "**/_next/static/chunks/**";
+  await page.route(chunks, route => route.abort());
+  await target.click();
+  await expect(page.getByRole("heading", { name: messages.errorTracking.title })).toBeVisible();
+
+  await page.unroute(chunks);
+  await page.getByRole("button", { name: messages.errorTracking.retry }).click();
+  await expect(
+    page.getByRole("heading", { name: messages.hobby.recipes.title, exact: true }),
+  ).toBeVisible();
+  await expect(page).toHaveURL("/ko-KR/hobby/recipes");
+  await expect(page.getByRole("heading", { name: messages.errorTracking.title })).toHaveCount(0);
 });

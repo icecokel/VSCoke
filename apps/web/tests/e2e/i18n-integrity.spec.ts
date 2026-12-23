@@ -317,21 +317,26 @@ test.describe("i18n 무결성", () => {
     }
 
     await page.getByRole("button", { name: loadMessages("ko-KR").readmePage.expand }).click();
-    const description = document.careers
+    const [item] = document.careers
       .flatMap(career => career.projects)
-      .flatMap(project => project.descriptions)
-      .find(item => item.subtitle && (item.detail || item.tasks?.length));
-    expect(description).toBeDefined();
+      .flatMap(({ title, descriptions }) =>
+        descriptions.map(description => ({ title, description })),
+      )
+      .filter(({ description }) => description.detail || description.tasks?.length);
+    expect(item).toBeDefined();
+    const { title, description } = item;
+    // 소제목이 없는 이력서는 프로젝트 제목 아래에 본문을 바로 보여 준다.
+    const headingName = description.subtitle.trim() || title;
     // 업무 문장의 백틱은 코드 모양으로 바뀌어 글자로는 보이지 않는다.
-    const body = description!.detail ?? description!.tasks![0].replaceAll("`", "");
-    const [subtitleBox, bodyBox] = await Promise.all([
-      page.getByRole("heading", { name: description!.subtitle, exact: true }).first().boundingBox(),
+    const body = description.detail ?? description.tasks![0].replaceAll("`", "");
+    const [headingBox, bodyBox] = await Promise.all([
+      page.getByRole("heading", { name: headingName, exact: true }).first().boundingBox(),
       page.getByText(body, { exact: true }).first().boundingBox(),
     ]);
 
-    expect(subtitleBox).not.toBeNull();
+    expect(headingBox).not.toBeNull();
     expect(bodyBox).not.toBeNull();
-    expect(bodyBox!.y).toBeGreaterThanOrEqual(subtitleBox!.y + subtitleBox!.height);
+    expect(bodyBox!.y).toBeGreaterThanOrEqual(headingBox!.y + headingBox!.height);
   });
 
   test("언어 전환 후 URL/쿠키/새로고침/루트 리다이렉트가 일치한다", async ({ page }) => {

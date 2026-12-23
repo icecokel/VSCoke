@@ -245,6 +245,25 @@ describe('GameController', () => {
       expect(result).toEqual(expectedResult);
     });
 
+    it('한글 이름은 성과 이름을 붙여 표시 이름으로 돌려준다', async () => {
+      const req: TestRequest = {
+        user: createUser({ firstName: '길동', lastName: '홍' }),
+      };
+      service.createHistory.mockResolvedValue(
+        createGameHistory({ user: req.user }),
+      );
+      service.getUserRank.mockResolvedValue(1);
+      service.getUserBestScore.mockResolvedValue(100);
+
+      const result = await controller.createResult(req, {
+        score: 100,
+        gameType: GameType.SKY_DROP,
+        playTime: 30,
+      });
+
+      expect(result.user.displayName).toBe('홍길동');
+    });
+
     // Failure Case 1: Service throws an error (e.g., DB error)
     it('should throw InternalServerErrorException if service fails', async () => {
       const dto: CreateGameHistoryDto = {
@@ -381,6 +400,19 @@ describe('GameController', () => {
       const result = await controller.getGameResult(id);
 
       expect(result.user.displayName).toBe('Hong Gildong');
+    });
+
+    it.each([
+      [{ firstName: '길동', lastName: '홍' }, '홍길동'],
+      [{ firstName: 'Gil', lastName: '' }, 'Gil'],
+    ])('공유 결과의 표시 이름을 %j에서 %s로 만든다', async (name, expected) => {
+      service.findHistoryById.mockResolvedValue(
+        createGameHistory({ user: createUser(name) }),
+      );
+
+      const result = await controller.getGameResult('test-uuid');
+
+      expect(result.user.displayName).toBe(expected);
     });
 
     // Failure Case 1: ID not found (Service throws NotFoundException)

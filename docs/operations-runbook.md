@@ -163,8 +163,10 @@ migration을 되돌리지 않는다. 반복 시작 제한에 걸리면 관리자
 ## Claude 답변 생성 장애
 
 이력 질문·메인 채팅 답변이 timeout이나 공급자 오류로 실패하고 health는 정상이면 API의
-`chat.answer` 로그에서 stage가 `query-rewrite`인지 `answer`인지 확인한다. 질문·대화·키 원문을
-로그에 추가하지 않는다. upstream 오류 원문은 API 응답에 포함하지 않는다.
+`chat.answer` 로그에서 stage가 `retrieval`인지 `answer`인지 확인한다. 후속 질문 재작성 실패는 요청을
+실패시키지 않고 원문 질문으로 검색을 이어 가며, `chat.provider` 경고 로그(`task: rewrite-query`,
+`outcome: failed`)만 남긴다. 질문·대화·키 원문을 로그에 추가하지 않는다. upstream 오류 원문은 API
+응답에 포함하지 않는다.
 
 1. 운영 Secret의 `RAG_CHAT_PROVIDER=claude`, `RAG_CHAT_MODEL=claude-sonnet-5-5`와
    `ANTHROPIC_API_KEY` 설정 여부를 확인한다. 이전 Codex 값이 남아 있으면 교체한다.

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
   chatDefinitions,
@@ -49,6 +50,55 @@ describe('채팅 정의', () => {
       expect(chunks).toHaveLength(1);
       expect(chunks[0].content).toBe(item.bodyText);
     }
+  });
+
+  describe.each(['main', 'resume'] as const)(
+    '%s 채팅의 답변 규칙',
+    (channel) => {
+      const rules = chatDefinitions[channel].answerRules.join(' ');
+
+      it('연락처 값 대신 README 화면의 실제 연락 버튼으로 안내한다', () => {
+        const messages = JSON.parse(
+          readFileSync(
+            resolve(__dirname, '../../../web/messages/ko-KR.json'),
+            'utf8',
+          ),
+        ) as { readmePage: { contact: string } };
+        expect(rules).toContain('contact button on the README screen');
+        expect(rules).toContain('/readme');
+        expect(rules).toContain(`"${messages.readmePage.contact}"`);
+        expect(rules).toContain('never state or guess them');
+        expect(rules).not.toMatch(/@|\d{2,4}[-.\s]\d{3,4}[-.\s]\d{4}/);
+      });
+
+      it('검색된 일부 문서로 전체 경력이나 총 경력 연수를 단정하지 않는다', () => {
+        expect(rules).toContain("not the owner's whole career");
+        expect(rules).toContain(
+          'do not add up employment periods to compute total years of experience',
+        );
+        expect(rules).toContain(
+          'full career history, employment periods, education, or total years of experience',
+        );
+      });
+
+      it('채용 판단과 약점 질문에는 판단 대신 자료 내용을 요약한다', () => {
+        expect(rules).toContain('do not give a verdict or recommendation');
+        expect(rules).toContain('do not recast them as weaknesses or concerns');
+        expect(rules).toContain('merely absent from the retrieved material');
+      });
+    },
+  );
+
+  it('이력서 채팅은 기록 메모와 과장 금지 규칙을 그대로 둔다', () => {
+    expect(chatDefinitions.resume.answerRules[0]).toContain(
+      'wrote these notes for private use',
+    );
+    expect(chatDefinitions.resume.answerRules[1]).toBe(
+      'Do not claim impact, scale, ownership, or production status beyond what the documents state.',
+    );
+    expect(chatDefinitions.main.answerRules.join(' ')).not.toContain(
+      'notes for private use',
+    );
   });
 
   it.each(['ko-KR', 'en-US', 'ja-JP'])(
@@ -107,5 +157,13 @@ describe('채팅 정의', () => {
     expect(items.some((item) => item.bodyText.includes('/game/wordle'))).toBe(
       true,
     );
+    const contactGuide = items.find((item) => item.bodyText.includes('연락처'));
+    expect(contactGuide?.bodyText).toContain('/readme');
+    expect(contactGuide?.bodyText).toContain('`연락하기` 버튼');
+    expect(
+      items.some((item) =>
+        /@|\d{2,4}[-.\s]\d{3,4}[-.\s]\d{4}/.test(item.bodyText),
+      ),
+    ).toBe(false);
   });
 });

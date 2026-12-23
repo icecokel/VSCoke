@@ -1,4 +1,7 @@
-import { createResumeRagSearchTokens } from './resume-rag-keyword-gate';
+import {
+  createResumeRagQueryTokens,
+  createResumeRagSearchTokens,
+} from './resume-rag-keyword-gate';
 
 describe('resume-rag keyword search', () => {
   it('새 경험의 고유명과 관심 분야도 검색할 수 있다', () => {
@@ -136,6 +139,34 @@ describe('resume-rag keyword search', () => {
     expect(createResumeRagSearchTokens('게임 결과 중복 입력')).toEqual(
       expect.arrayContaining(['게임', '점수', '중복', '입력', '결과', '제출']),
     );
+  });
+
+  it('질문에 직접 나온 영어 대명사·한정사는 검색어로 쓰지 않는다', () => {
+    expect(createResumeRagQueryTokens('What did he do for them?')).toEqual([]);
+    expect(
+      createResumeRagQueryTokens(
+        'Which companies has she worked at, and what did they build at each of their teams?',
+      ),
+    ).toEqual(['companies', 'worked', 'build', 'teams']);
+    expect(
+      createResumeRagQueryTokens('Show me all of his other Redis work'),
+    ).toEqual(['redis', 'work']);
+  });
+
+  it('회사 이름 all of them을 물으면 별칭 확장어로 all과 them을 남긴다', () => {
+    expect(
+      createResumeRagQueryTokens('What did you do at All of Them?'),
+    ).toEqual([]);
+    for (const question of [
+      'What did you do at All of Them?',
+      'allofthem에서 맡은 일',
+      '올오브뎀 경험',
+    ]) {
+      expect(createResumeRagSearchTokens(question)).toEqual(
+        expect.arrayContaining(['all', 'them', 'allofthem', '보험']),
+      );
+    }
+    expect(createResumeRagSearchTokens('What did he do for them?')).toEqual([]);
   });
 
   it('사이트 질문도 검색 후보로 만들되 다른 메뉴로 확장하지 않는다', () => {

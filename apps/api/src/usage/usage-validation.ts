@@ -10,7 +10,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
 const localePattern = '(?:ko-KR|en-US|ja-JP)';
 const staticRoutePattern = new RegExp(
-  `^/${localePattern}(?:/(?:package|readme|blog|blog/dashboard|game|game/(?:beat-jev|sky-drop|wordle|poke-lounge)|hobby/(?:espresso|recipes)|resume/(?:preview|question)))?$`,
+  `^/${localePattern}(?:/(?:package|readme|blog|blog/dashboard|game|game/(?:beat-jev|sky-drop|wordle|poke-lounge|arcade-basketball)|hobby/(?:espresso|recipes)|resume/(?:preview|question)))?$`,
 );
 const dynamicRoutePattern = new RegExp(
   `^(/${localePattern})/(share|hobby/espresso|resume|blog(?:/preview)?)/([A-Za-z0-9_-]{1,100}(?:/[A-Za-z0-9_-]{1,100})*)$`,

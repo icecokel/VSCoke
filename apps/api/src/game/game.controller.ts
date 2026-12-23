@@ -30,6 +30,7 @@ import { GameHistoryResponseDto } from './dto/game-history-response.dto';
 import { GameRankingHistoryDto } from './dto/game-ranking-history.dto';
 import { GoogleAuthGuard } from '../auth/google-auth.guard';
 import { GameType } from './enums/game-type.enum';
+import { formatGameDisplayName } from './game-display-name';
 import { User } from '../auth/entities/user.entity';
 
 type AuthenticatedRequest = Request & { user: User };
@@ -117,7 +118,10 @@ export class GameController {
       gameType: history.gameType,
       createdAt: history.createdAt,
       user: {
-        displayName: `${history.user.firstName} ${history.user.lastName}`,
+        displayName: formatGameDisplayName(
+          history.user.firstName,
+          history.user.lastName,
+        ),
       },
       rank: currentRank,
       bestScore,
@@ -210,7 +214,10 @@ export class GameController {
       gameType: history.gameType,
       createdAt: history.createdAt,
       user: {
-        displayName: `${history.user.firstName} ${history.user.lastName}`,
+        displayName: formatGameDisplayName(
+          history.user.firstName,
+          history.user.lastName,
+        ),
       },
     };
   }

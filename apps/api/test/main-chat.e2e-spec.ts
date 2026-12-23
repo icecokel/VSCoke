@@ -13,6 +13,7 @@ import { MainChatController } from '../src/main-chat/main-chat.controller';
 import { MainChatRateLimitGuard } from '../src/main-chat/main-chat-rate-limit.guard';
 import { MainChatService } from '../src/main-chat/main-chat.service';
 import { ResumeRagOriginGuard } from '../src/resume-rag/resume-rag-origin.guard';
+import { RESUME_RAG_CONFIG } from '../src/resume-rag/resume-rag.config';
 import { ResumeRagService } from '../src/resume-rag/resume-rag.service';
 
 const publicOrigin = 'http://localhost:3000';
@@ -52,6 +53,10 @@ describe('MainChatController (e2e)', () => {
           provide: ResumeRagService,
           useValue: { answer },
         },
+        {
+          provide: RESUME_RAG_CONFIG,
+          useValue: { chatModel: 'claude-fixture-9-9' },
+        },
       ],
     }).compile();
 
@@ -73,6 +78,18 @@ describe('MainChatController (e2e)', () => {
     if (app) {
       await app.close();
     }
+  });
+
+  it('GET /main-chat/model은 설정된 답변 모델만 공개한다', async () => {
+    const response = await request(httpServer).get('/main-chat/model');
+
+    expect(response.status).toBe(200);
+    expect(response.headers['cache-control']).toBe('no-store');
+    expect(response.body).toEqual({
+      success: true,
+      data: { model: 'claude-fixture-9-9' },
+    });
+    expect(answer).not.toHaveBeenCalled();
   });
 
   it.each([

@@ -1,5 +1,6 @@
 import { ApiError, apiClient } from "@/lib/api-client";
 import { chatRequestTimeoutMs } from "@/lib/chat-request-timeout";
+import type { components } from "@/types/api";
 import type {
   MainChatRateLimit,
   MainChatRequest,
@@ -85,6 +86,25 @@ export const readMainChatRateLimitFromError = (error: unknown): MainChatRateLimi
   if (!(error instanceof ApiError) || !error.headers) return undefined;
 
   return readMainChatRateLimit(error.headers);
+};
+
+const claudeModelPattern = /^claude-([a-z]+)-(\d+)(?:-(\d{1,2}))?$/;
+
+/** 모르는 형식은 틀린 이름을 지어내지 않고 ID를 그대로 쓴다. */
+export const getModelLabel = (model: string): string => {
+  const match = claudeModelPattern.exec(model);
+  if (!match) return model;
+  const [, family, major, minor] = match;
+  return `Claude ${family[0].toUpperCase()}${family.slice(1)} ${major}${minor ? `.${minor}` : ""}`;
+};
+
+export const getMainChatModel = async (): Promise<string> => {
+  const { model } = await apiClient.get<Partial<components["schemas"]["MainChatModelDto"]>>(
+    "/main-chat/model",
+    { cache: "no-store", signal: AbortSignal.timeout(5_000) },
+  );
+  if (typeof model !== "string" || !model.trim()) throw new MainChatContractError();
+  return model;
 };
 
 export const askMainChat = async (

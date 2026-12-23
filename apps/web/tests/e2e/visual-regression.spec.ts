@@ -23,6 +23,10 @@ test.describe("비주얼 회귀", () => {
     const title = pageCase.ready === "package" ? "웹 앱 package.json" : "화면";
     test(`${pageCase.path} ${title} 시각 회귀 체크`, async ({ page }) => {
       if (pageCase.ready === "game") await mockBeatJevAvailability(page);
+      if (pageCase.ready === "home")
+        await page.route("**/main-chat/model", route =>
+          route.fulfill({ json: { success: true, data: { model: "claude-sonnet-5-5" } } }),
+        );
       await page.addInitScript(() => {
         localStorage.setItem(
           "vscoke-history",
@@ -57,6 +61,7 @@ test.describe("비주얼 회귀", () => {
         await expect(
           page.getByRole("textbox", { name: ko.home.mainChat.placeholder }),
         ).toBeEnabled();
+        await expect(page.getByTestId("main-chat-model")).toBeVisible();
       } else if (pageCase.ready === "blog") {
         await expect(page.getByRole("heading", { level: 3, name: "블로그" })).toBeVisible();
       } else if (pageCase.ready === "dashboard") {

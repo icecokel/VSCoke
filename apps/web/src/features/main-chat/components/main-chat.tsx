@@ -25,7 +25,12 @@ import { groupChatSources, getChatSourceLabel, getChatSourceLink } from "@/lib/c
 import { ChatAnswer, preloadChatAnswer } from "@/components/chat/chat-answer";
 import { CustomLink } from "@/components/custom-link";
 import type { MainChatSource } from "../types";
-import { askMainChat, readMainChatRateLimitFromError } from "../lib/main-chat-service";
+import {
+  askMainChat,
+  getMainChatModel,
+  getModelLabel,
+  readMainChatRateLimitFromError,
+} from "../lib/main-chat-service";
 import {
   canSubmitMainChat,
   createInitialMainChatState,
@@ -89,6 +94,7 @@ export const MainChat = () => {
   const { push, prefetch } = useCustomRouter();
   const [state, dispatch] = useReducer(mainChatReducer, undefined, createInitialMainChatState);
   const [question, setQuestion] = useState("");
+  const [model, setModel] = useState<string | null>(null);
   const isSubmittingRef = useRef(false);
   const latestQuestionRef = useLatestQuestionScroll(state.status === "submitting");
   const lengthMessageId = useId();
@@ -117,6 +123,13 @@ export const MainChat = () => {
       setQuestion(current => current || unanswered);
     }
   }, [restoredTurns, leftQuestion]);
+
+  useEffect(() => {
+    // 확인하지 못한 모델은 추측해 보여 주지 않고 표시를 비운다.
+    getMainChatModel()
+      .then(setModel)
+      .catch(() => setModel(null));
+  }, []);
 
   useEffect(() => {
     const storedRateLimit = readStoredChatRateLimit("main");
@@ -209,15 +222,21 @@ export const MainChat = () => {
   return (
     <main className="min-h-full bg-gray-950 text-gray-100">
       <section className="mx-auto flex min-h-[calc(100svh-4rem)] w-full max-w-4xl flex-col px-4 py-8 md:px-6 md:py-12">
-        <header className="flex items-center justify-between border-b border-gray-800 pb-4">
-          <div>
-            <p className="text-xs font-semibold tracking-[0.24em] text-blue-200">VSCOKE</p>
-            <h1 className="mt-1 text-lg font-semibold text-gray-100">{t("workspaceTitle")}</h1>
+        <header className="border-b border-gray-800 pb-4">
+          {/* 모델 이름이 늦게 나와도 제목이 줄바꿈되거나 본문이 밀리지 않게 짧은 첫 줄에 둔다. */}
+          <div className="flex items-center justify-between gap-3 text-xs">
+            <p className="font-semibold tracking-[0.24em] text-blue-200">VSCOKE</p>
+            {model && (
+              <span
+                className="flex min-w-0 items-center gap-1.5 text-gray-400"
+                data-testid="main-chat-model"
+              >
+                <span className="size-1.5 shrink-0 rounded-full bg-blue-300" />
+                <span className="truncate">{getModelLabel(model)}</span>
+              </span>
+            )}
           </div>
-          <span className="flex items-center gap-1.5 text-xs text-gray-400">
-            <span className="size-1.5 rounded-full bg-blue-300" />
-            {t("publicAccess")}
-          </span>
+          <h1 className="mt-1 text-lg font-semibold text-gray-100">{t("workspaceTitle")}</h1>
         </header>
         <ResumeConversationToolbar
           isRestoring={conversation.isRestoring}

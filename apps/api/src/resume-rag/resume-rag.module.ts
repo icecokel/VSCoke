@@ -85,6 +85,7 @@ import { ResumeRagService } from './resume-rag.service';
     },
   ],
   exports: [
+    RESUME_RAG_CONFIG,
     ResumeConversationService,
     ResumeRagOriginGuard,
     ResumeRagService,

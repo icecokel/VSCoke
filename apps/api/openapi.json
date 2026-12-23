@@ -393,6 +393,46 @@
         "tags": ["Game"]
       }
     },
+    "/main-chat/model": {
+      "get": {
+        "operationId": "MainChatController_getModel",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "현재 설정된 답변 모델",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["success", "data"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [true]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/MainChatModelDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "분류되지 않은 서버 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "답변 생성에 사용하는 모델 조회",
+        "tags": ["Main Chat"]
+      }
+    },
     "/main-chat": {
       "post": {
         "operationId": "MainChatController_chat",
@@ -4233,6 +4273,17 @@
           }
         },
         "required": ["score", "rank", "createdAt", "user"]
+      },
+      "MainChatModelDto": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "답변 생성에 사용하는 모델 ID",
+            "example": "claude-sonnet-5-5"
+          }
+        },
+        "required": ["model"]
       },
       "ResumeRagChatRequestDto": {
         "type": "object",

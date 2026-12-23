@@ -13,6 +13,30 @@ afterEach(() => {
   globalThis.fetch = originalFetch;
 });
 
+test("서버가 알린 모델 ID를 화면 이름으로 바꾸고 모르는 형식은 그대로 쓴다", async () => {
+  const { getMainChatModel, getModelLabel } = await loadMainChatService();
+  let requestedUrl = "";
+  globalThis.fetch = async input => {
+    requestedUrl = String(input);
+    return Response.json({ success: true, data: { model: "claude-sonnet-5-5" } });
+  };
+
+  assert.equal(await getMainChatModel(), "claude-sonnet-5-5");
+  assert.equal(requestedUrl, "https://api.example.com/main-chat/model");
+  assert.equal(getModelLabel("claude-sonnet-5-5"), "Claude Sonnet 5.5");
+  assert.equal(getModelLabel("claude-fable-5"), "Claude Fable 5");
+  assert.equal(getModelLabel("claude-haiku-4-5-20251001"), "claude-haiku-4-5-20251001");
+  assert.equal(getModelLabel("claude-fable-5-20260101"), "claude-fable-5-20260101");
+  assert.equal(getModelLabel("other/model"), "other/model");
+});
+
+test("모델 이름이 없는 응답은 오류로 처리한다", async () => {
+  const { getMainChatModel, MainChatContractError } = await loadMainChatService();
+  globalThis.fetch = async () => Response.json({ success: true, data: {} });
+
+  await assert.rejects(getMainChatModel(), MainChatContractError);
+});
+
 test("인증 헤더 없이 메인 채팅 질문과 생성 타입 응답을 전달한다", async () => {
   const { askMainChat } = await loadMainChatService();
   let requestedUrl = "";

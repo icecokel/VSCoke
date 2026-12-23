@@ -8,11 +8,21 @@ const response = {
   sources: [],
 };
 
+const config = { chatModel: 'claude-sonnet-5-5' };
+
 describe('MainChatService', () => {
+  it('답변 생성에 쓰는 설정의 모델을 그대로 알린다', () => {
+    const service = new MainChatService({} as ResumeRagService, {
+      chatModel: 'claude-fixture-9-9',
+    });
+
+    expect(service.getModel()).toEqual({ model: 'claude-fixture-9-9' });
+  });
+
   it('인사와 프로젝트 질문이 함께 있으면 프로젝트 질문으로 처리한다', async () => {
     const answer = jest.fn().mockResolvedValue(response);
     const resumeRagService = { answer } as unknown as ResumeRagService;
-    const service = new MainChatService(resumeRagService);
+    const service = new MainChatService(resumeRagService, config);
     const request = {
       question: '안녕하세요, 대표 프로젝트를 알려주세요',
       locale: 'ko-KR',
@@ -31,7 +41,7 @@ describe('MainChatService', () => {
   ])('%s 질문을 기존 공개 근거 답변 흐름에 전달한다', async (_, question) => {
     const answer = jest.fn().mockResolvedValue(response);
     const resumeRagService = { answer } as unknown as ResumeRagService;
-    const service = new MainChatService(resumeRagService);
+    const service = new MainChatService(resumeRagService, config);
 
     await expect(
       service.answer({ question, locale: 'ko-KR' }),
@@ -47,7 +57,7 @@ describe('MainChatService', () => {
       .fn()
       .mockRejectedValue(new ServiceUnavailableException('provider failed'));
     const resumeRagService = { answer } as unknown as ResumeRagService;
-    const service = new MainChatService(resumeRagService);
+    const service = new MainChatService(resumeRagService, config);
 
     await expect(
       service.answer({ question: '프로젝트 질문', locale: 'ko-KR' }),

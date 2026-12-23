@@ -107,7 +107,6 @@
     "techTitle": "主な技術スタック",
     "mainChat": {
       "workspaceTitle": "プロジェクト・サイトチャット",
-      "publicAccess": "GPT-5.6 Luna · xhigh",
       "title": "プロジェクトやサイトについて質問してください",
       "description": "公開プロジェクトの詳細とサイト案内をもとに回答します。経歴全般は履歴書チャットで質問してください。",
       "navigationLabel": "主要ページ",
@@ -800,7 +799,7 @@
     "sources": "根拠 {count}件",
     "similarity": "類似度 {score}%",
     "pending": {
-      "title": "根拠検索とCodex応答を生成中",
+      "title": "根拠を検索して回答を生成中",
       "description": "DBに登録された公開経歴の根拠を探し、回答を生成しています。"
     },
     "pendingHintLabel": "経歴と考え",
@@ -838,7 +837,7 @@
       },
       "service-unavailable": {
         "title": "回答生成の準備が完了していません",
-        "description": "Codex app-server、埋め込み設定、またはベクトルインデックスの状態を確認してください。"
+        "description": "現在、回答を生成できません。しばらくしてからもう一度お試しください。"
       },
       "rate-limited": {
         "title": "リクエスト上限に達しました",

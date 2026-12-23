@@ -303,6 +303,8 @@ test.describe("i18n 무결성", () => {
 
     await visit(page, "/ko-KR/readme");
     await page.setViewportSize({ width: 390, height: 844 });
+    // 상단 탐색기 줄은 뒤늦게 생기며 본문을 밀어내므로, 그 전에 누르면 클릭이 버튼을 빗나간다.
+    await expect(page.getByTestId("sidebar-trigger-mobile")).toBeVisible();
 
     await expect(page.getByRole("heading", { name: document.title, exact: true })).toBeVisible();
     for (const [index, career] of document.careers.entries()) {

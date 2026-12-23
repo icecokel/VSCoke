@@ -211,16 +211,11 @@ test.describe("취미 게임 섹션", () => {
     await expect(page.getByTestId("game-start-button")).toBeVisible({ timeout: 30000 });
     await expect(page.getByTestId("game-exit-button")).toBeVisible();
 
-    const removedFishDriftResponse = await gotoWithRetry(
-      page,
-      `/${locale}/game/fish-drift`,
-      1,
-      false,
-    );
-    expect(removedFishDriftResponse?.status()).toBe(404);
-
-    const removedDoomResponse = await gotoWithRetry(page, `/${locale}/doom`, 1, false);
-    expect(removedDoomResponse?.status()).toBe(404);
+    // 404 화면은 열리자마자 홈으로 이동하면서 이어지는 page.goto를 끊으므로 상태 코드만 요청한다.
+    for (const removedPath of ["game/fish-drift", "doom"]) {
+      const response = await page.request.get(`/${locale}/${removedPath}`);
+      expect(response.status(), removedPath).toBe(404);
+    }
 
     await mockWordleWord(page);
     await gotoWithRetry(page, `/${locale}/game/wordle`);
@@ -312,6 +307,7 @@ test.describe("Wordle 입력과 화면 크기", () => {
   test("모바일 직접 진입 후 키보드로 같은 언어의 게임 센터에 복귀한다", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await gotoWithRetry(page, "/en-US/game/wordle");
+    await expect(page.getByTestId("wordle-loading")).toBeHidden();
     const link = page.getByRole("link", {
       name: loadMessages("en-US").Game.viewOtherGames,
       exact: true,

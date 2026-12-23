@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
-import { rmSync } from "node:fs";
+import { globSync, rmSync } from "node:fs";
+import { dirname } from "node:path";
 import { startResumeFixture } from "./playwright-resume-fixture.mjs";
 
 const nodeCommand = process.execPath;
@@ -117,6 +118,21 @@ const waitForServer = async timeoutMs => {
   throw new Error(`Timed out waiting for Playwright server at ${readyUrl}`);
 };
 
+// next dev는 화면을 처음 요청받을 때 컴파일한다. 느린 CI에서는 이 시간이 expect 대기 제한(5초)을 넘기므로
+// 테스트 전에 모든 화면을 한 번씩 연다. 동시에 열면 Next가 prerender-manifest.json을 겹쳐 써서 깨뜨리므로
+// 하나씩 연다.
+const warmUpRoutes = async () => {
+  // 동적 구간은 인증 API도 받는 값인 session으로 채운다. 나머지 화면은 404로 응답해도 컴파일이 끝난다.
+  const routes = globSync("**/{page.tsx,route.ts}", { cwd: "src/app" }).map(file =>
+    `/${dirname(file)}`.replace("[locale]", "ko-KR").replace(/\[[^\]]+\]/g, "session"),
+  );
+
+  for (const route of [...routes, "/ko-KR/not-found", "/sitemap.xml", "/robots.txt"]) {
+    const response = await fetch(`${baseURL}${route}`);
+    await response.arrayBuffer();
+  }
+};
+
 const run = async () => {
   process.on("SIGINT", () => finish(130));
   process.on("SIGTERM", () => finish(143));
@@ -142,6 +158,7 @@ const run = async () => {
     });
 
     await waitForServer(120_000);
+    if (process.env.CI) await warmUpRoutes();
   }
 
   playwright = spawn(pnpmCommand, ["exec", "playwright", ...playwrightArgs], {

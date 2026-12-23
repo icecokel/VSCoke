@@ -137,7 +137,8 @@ export const resolveLocaleAndMessages = async (page: Page) => {
   return { locale, messages: loadMessages(locale) };
 };
 
-export const gotoWithRetry = async (page: Page, routePath: string, attempts = 4, strict = true) => {
+export const gotoWithRetry = async (page: Page, routePath: string) => {
+  const attempts = 4;
   let latest: Awaited<ReturnType<Page["goto"]>> | null = null;
   let lastError: unknown;
 
@@ -155,12 +156,10 @@ export const gotoWithRetry = async (page: Page, routePath: string, attempts = 4,
     await page.waitForTimeout(250 * (attempt + 1));
   }
 
-  if (strict) {
-    if (lastError && !latest) {
-      throw lastError;
-    }
-    expect(latest?.status(), `${routePath} 응답 상태가 비정상입니다.`).toBeLessThan(400);
+  if (lastError && !latest) {
+    throw lastError;
   }
+  expect(latest?.status(), `${routePath} 응답 상태가 비정상입니다.`).toBeLessThan(400);
   return latest;
 };
 

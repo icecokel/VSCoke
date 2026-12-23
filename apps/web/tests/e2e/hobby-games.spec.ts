@@ -307,6 +307,7 @@ test.describe("Wordle 입력과 화면 크기", () => {
   test("모바일 직접 진입 후 키보드로 같은 언어의 게임 센터에 복귀한다", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await gotoWithRetry(page, "/en-US/game/wordle");
+    await expect(page.getByTestId("wordle-loading")).toBeHidden();
     const link = page.getByRole("link", {
       name: loadMessages("en-US").Game.viewOtherGames,
       exact: true,

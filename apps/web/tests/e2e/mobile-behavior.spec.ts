@@ -13,6 +13,7 @@ import {
 import type { ResumeDocument } from "@/services/resume-service";
 import { getAllPosts } from "../../src/lib/blog";
 import ko from "../../messages/ko-KR.json";
+import { recipes } from "../fixtures/hobby-api";
 
 test.describe.configure({ mode: "serial" });
 
@@ -331,5 +332,41 @@ test.describe("모바일 전용 동작", () => {
     await expect(chatHint).toBeVisible();
 
     await expect(chatHint).toBeHidden({ timeout: 5000 });
+  });
+
+  test("아래쪽 레시피를 열면 상세의 위쪽이 보이고 목록으로 돌아오면 누른 카드로 돌아온다", async ({
+    page,
+  }) => {
+    test.skip(process.env.PLAYWRIGHT_RESUME_FIXTURE !== "1", "테스트 fixture 서버가 필요합니다.");
+    const labels = ko.hobby.recipes;
+    const contentLength = (recipe: (typeof recipes)[number]) =>
+      recipe.ingredients.length + recipe.recipe.length;
+    const recipe = recipes.reduce((longest, recipe) =>
+      contentLength(recipe) > contentLength(longest) ? recipe : longest,
+    );
+    // fixture의 레시피는 짧다. 상세가 화면보다 길어 위쪽이 가려지는 조건을 낮은 화면으로 만든다.
+    await page.setViewportSize({ width: page.viewportSize()!.width, height: 480 });
+    await gotoWithRetry(page, "/ko-KR/hobby/recipes");
+    // 상단 줄이 나타나 본문이 내려간 뒤에 눌러야 빗나가지 않는다.
+    await expect(page.getByTestId("sidebar-trigger-mobile")).toBeVisible();
+    const card = page.getByRole("button", {
+      name: labels.detailAria.replace("{name}", recipe.name),
+      exact: true,
+    });
+    await card.scrollIntoViewIfNeeded();
+    const container = page.locator("#main-scroll-container");
+    expect(await container.evaluate(element => element.scrollTop)).toBeGreaterThan(200);
+    await card.tap();
+
+    const title = page.getByRole("heading", { name: recipe.name, exact: true });
+    const back = page.getByRole("button", { name: labels.backToList, exact: true });
+    await expect(title).toBeInViewport({ ratio: 1 });
+    await expect(back).toBeInViewport({ ratio: 1 });
+    await expect(title).toBeFocused();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+
+    await back.tap();
+    await expect(card).toBeFocused();
+    await expect(card).toBeInViewport({ ratio: 1 });
   });
 });

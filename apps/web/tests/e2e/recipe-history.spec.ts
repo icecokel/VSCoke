@@ -107,20 +107,27 @@ test("레시피 검색 맥락은 Back·Forward·새로고침·목록 복귀 후�
     ),
   ).toBe(true);
 
+  await expect(detail).toBeFocused();
+
   await page.goBack();
   await expect(page).toHaveURL(listUrl);
   await expect(search).toHaveValue(query);
   await expect(items).toHaveCount(2);
+  await expect(openDetail).toBeFocused();
   await page.goForward();
   await expect(detail).toBeVisible();
+  await expect(detail).toBeFocused();
   await page.reload();
   await expect(page).toHaveURL(detailUrl);
   await expect(detail).toBeVisible();
   await expect(search).toHaveValue(query);
   await waitUntilInteractive(page);
+  // 주소로 바로 연 상세는 사용자가 옮기지 않은 초점을 가져가지 않는다.
+  await expect(detail).not.toBeFocused();
   await page.getByRole("button", { name: labels.backToList, exact: true }).click();
   await expect(page).toHaveURL(listUrl);
   await expect(items).toHaveCount(2);
+  await expect(openDetail).toBeFocused();
   await page.goForward();
   await expect(detail).toBeVisible();
   await page.goBack();
@@ -207,6 +214,34 @@ test("디바운스 전에 상세를 열어도 입력한 검색어를 목록 hist
   await page.goBack();
   await expect(page.getByRole("searchbox", { name: labels.searchLabel })).toHaveValue(query);
   await expect(page).toHaveURL(`/${locale}/hobby/recipes?${new URLSearchParams({ q: query })}`);
+});
+
+test("검색창에 초점이 남은 채 카드를 눌러도 상세 제목으로 초점을 옮긴다", async ({ page }) => {
+  const labels = messages.hobby.recipes;
+  await visit(page, `/${locale}/hobby/recipes`);
+  await waitUntilInteractive(page);
+  const search = page.getByRole("searchbox", { name: labels.searchLabel });
+  const openDetail = page.getByRole("button", {
+    name: labels.detailAria.replace("{name}", recipe.name),
+    exact: true,
+  });
+  const detail = page.getByRole("heading", { name: recipe.name, exact: true });
+  await search.focus();
+  // Safari는 누른 버튼에 초점을 주지 않는다. 초점 이동 없는 클릭으로 같은 조건을 만든다.
+  await openDetail.dispatchEvent("click");
+  await expect(detail).toBeFocused();
+  await search.focus();
+  await page.getByRole("button", { name: labels.backToList, exact: true }).dispatchEvent("click");
+  await expect(openDetail).toBeFocused();
+
+  // Back·Forward는 사용자가 다른 곳에 둔 초점을 가져가지 않는다.
+  await search.focus();
+  await page.goForward();
+  await expect(detail).toBeVisible();
+  await expect(search).toBeFocused();
+  await page.goBack();
+  await expect(openDetail).toBeVisible();
+  await expect(search).toBeFocused();
 });
 
 /** 레시피 화면이 서버에 다시 요청한 RSC 주소를 모은다. */

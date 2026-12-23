@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, ExternalLink, Search } from "lucide-react";
 
@@ -45,6 +45,7 @@ const RecipeListItem = ({
   return (
     <button
       type="button"
+      data-recipe-id={recipe.id}
       aria-label={labels.detailAria(recipe.name)}
       onClick={onSelect}
       className="group flex min-h-32 w-full cursor-pointer flex-col justify-between rounded-lg border border-gray-700 bg-gray-900 p-4 text-left transition-colors hover:border-blue-300/70 hover:bg-gray-850 focus-visible:border-blue-300 focus-visible:ring-2 focus-visible:ring-blue-300/30 focus-visible:outline-none"
@@ -68,6 +69,7 @@ const RecipeListItem = ({
 const RecipeDetail = ({
   recipe,
   labels,
+  titleRef,
   onBack,
 }: {
   recipe: Recipe;
@@ -78,6 +80,7 @@ const RecipeDetail = ({
     steps: string;
     summary: (recipe: Recipe) => string;
   };
+  titleRef: RefObject<HTMLHeadingElement | null>;
   onBack: () => void;
 }) => {
   const sourceUrl = recipe.source?.url;
@@ -115,7 +118,9 @@ const RecipeDetail = ({
 
       <div className="border-b border-gray-800 pb-5">
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-2xl font-bold text-gray-50 md:text-3xl">{recipe.name}</h2>
+          <h2 ref={titleRef} tabIndex={-1} className="text-2xl font-bold text-gray-50 md:text-3xl">
+            {recipe.name}
+          </h2>
           {recipe.tags.map(tag => (
             <RecipeTag key={`${recipe.name}-detail-${tag}`}>{tag}</RecipeTag>
           ))}
@@ -177,6 +182,11 @@ export const RecipeBrowser = ({ recipes, hasLoadedRecipes }: RecipeBrowserProps)
 
   const filteredRecipes = useMemo(() => filterRecipes(recipes, query), [query, recipes]);
   const selectedRecipe = recipes.find(recipe => recipe.id === recipeId);
+  const selectedRecipeId = selectedRecipe?.id ?? null;
+  const shownRecipeId = useRef(selectedRecipeId);
+  const detailTitleRef = useRef<HTMLHeadingElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const isSwitchRequested = useRef(false);
   // next-intl의 pathname에는 언어 접두사가 없어 실제 주소를 기준으로 만든다.
   const getListUrl = (value: string): URL => {
     const url = new URL(window.location.href);
@@ -223,6 +233,45 @@ export const RecipeBrowser = ({ recipes, hasLoadedRecipes }: RecipeBrowserProps)
     });
   }, [hasLoadedRecipes, recipeId, selectedRecipe]);
 
+  // 상세와 목록은 같은 자리를 바꿔 그린다. 누른 버튼이 사라지면 초점이 body로 떨어지고, 목록을 내려 둔
+  // 스크롤 위치가 남아 상세가 중간부터 보인다. 그리기 전에 맞춰 중간 화면이 비치지 않게 한다.
+  useLayoutEffect(() => {
+    const previousId = shownRecipeId.current;
+    const isRequested = isSwitchRequested.current;
+    shownRecipeId.current = selectedRecipeId;
+    isSwitchRequested.current = false;
+    // 주소로 바로 연 상세(첫 렌더)에서는 사용자가 옮기지 않은 초점과 스크롤을 건드리지 않는다.
+    if (previousId === selectedRecipeId) return;
+    // Back·Forward로 바뀔 때 검색창처럼 남아 있는 요소에 초점이 있으면 그대로 둔다. 카드나 "목록으로"를
+    // 직접 눌렀다면 옮긴다. Safari는 누른 버튼에 초점을 주지 않아 초점이 사라졌는지로는 알 수 없다.
+    const shouldMoveFocus =
+      isRequested || !document.activeElement || document.activeElement === document.body;
+
+    if (selectedRecipeId) {
+      const title = detailTitleRef.current;
+      const detail = title?.closest("article");
+      const container = document.getElementById("main-scroll-container");
+      if (title && detail && container) {
+        const view = container.getBoundingClientRect();
+        const offset = detail.getBoundingClientRect().top - view.top;
+        // scrollIntoView는 바깥 레이아웃까지 움직일 수 있어 컨테이너만 직접 옮긴다.
+        if (offset < 0 || title.getBoundingClientRect().bottom > view.bottom) {
+          container.scrollTop += offset;
+        }
+      }
+      if (shouldMoveFocus) title?.focus({ preventScroll: true });
+      return;
+    }
+
+    if (!shouldMoveFocus) return;
+    const list = listRef.current;
+    const openedCard = previousId
+      ? list?.querySelector<HTMLElement>(`[data-recipe-id="${CSS.escape(previousId)}"]`)
+      : null;
+    // 열었던 카드가 검색으로 걸러졌으면 첫 카드로, 카드가 없으면 안내 문구로 옮긴다.
+    (openedCard ?? list?.querySelector<HTMLElement>("[data-recipe-id]") ?? list)?.focus();
+  }, [selectedRecipeId]);
+
   const emptyMessage = recipes.length === 0 ? t("empty") : t("noResults");
   const labels = {
     backToList: t("backToList"),
@@ -248,6 +297,7 @@ export const RecipeBrowser = ({ recipes, hasLoadedRecipes }: RecipeBrowserProps)
 
   const handleSelect = (id: string) => {
     if (searchTimer.current) clearTimeout(searchTimer.current);
+    isSwitchRequested.current = true;
     setHistoryWrite(() => () => {
       // 상세를 쌓기 전에 입력 중인 검색어를 현재 항목에 확정해 Back으로 돌아갈 목록을 남긴다.
       const listUrl = getListUrl(query);
@@ -267,6 +317,7 @@ export const RecipeBrowser = ({ recipes, hasLoadedRecipes }: RecipeBrowserProps)
   };
 
   const handleBack = () => {
+    isSwitchRequested.current = true;
     const entry = window.history.state?.recipeListEntry;
     const listUrl = new URL(window.location.href);
     listUrl.searchParams.delete("recipe");
@@ -317,9 +368,14 @@ export const RecipeBrowser = ({ recipes, hasLoadedRecipes }: RecipeBrowserProps)
         </div>
 
         {selectedRecipe ? (
-          <RecipeDetail recipe={selectedRecipe} labels={labels} onBack={handleBack} />
+          <RecipeDetail
+            recipe={selectedRecipe}
+            labels={labels}
+            titleRef={detailTitleRef}
+            onBack={handleBack}
+          />
         ) : filteredRecipes.length > 0 ? (
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+          <div ref={listRef} className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
             {filteredRecipes.map(recipe => (
               <RecipeListItem
                 key={recipe.id}
@@ -330,7 +386,11 @@ export const RecipeBrowser = ({ recipes, hasLoadedRecipes }: RecipeBrowserProps)
             ))}
           </div>
         ) : (
-          <div className="rounded-lg border border-gray-800 bg-gray-900 px-4 py-12 text-center text-sm text-gray-400">
+          <div
+            ref={listRef}
+            tabIndex={-1}
+            className="rounded-lg border border-gray-800 bg-gray-900 px-4 py-12 text-center text-sm text-gray-400"
+          >
             {emptyMessage}
           </div>
         )}

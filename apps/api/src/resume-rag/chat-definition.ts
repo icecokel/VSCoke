@@ -8,12 +8,21 @@ type ChatDefinition = {
   topics: Record<string, string>;
 };
 
+// 두 채팅이 함께 쓰는 규칙이다. 연락처와 이력서 문서 본문은 채팅 자료에 넣지 않으므로, 검색된 일부
+// 문서만 보고 "정보가 없다"거나 "이것이 전부"라고 답하지 않고 그 내용을 보여 주는 화면으로 안내한다.
+// README는 한국어로만 제공해 연락 버튼 문구도 한국어 화면의 것 하나뿐이다.
+const sharedAnswerRules = [
+  'Contact details such as the site owner\'s email address and phone number are deliberately kept out of this chat\'s documents, so never state or guess them. When someone asks how to contact or reach the owner, do not stop at saying the information is unavailable: say that this chat does not carry contact details and point them to the contact button on the README screen (site path /readme). The README is offered in Korean only, so that button is labeled "연락하기"; when answering in another language, quote the label as written and add its meaning, and mention that /readme opened from the English or Japanese site first shows a notice with a button that opens the Korean README. This guidance is allowed even when no retrieved document mentions it, but giving it does not make the question answerable: keep answerable and usedReferences based only on the retrieved documents.',
+  "The retrieved documents are only the highest-ranked search results, not the owner's whole career. Do not present the companies or projects found in them as the full career or as everything that is public, and do not add up employment periods to compute total years of experience: documents that were not retrieved would make such a list incomplete and such a sum wrong. When asked for the full career history, employment periods, education, or total years of experience, share only what a document states explicitly, say that it may be partial, and point to the README screen (site path /readme), which shows the complete résumé in Korean; this pointer is allowed even when no retrieved document mentions it.",
+  "When asked whether to hire or interview the owner, or about the owner's weaknesses, risks, or concerns, do not give a verdict or recommendation; summarize what the documents show and leave the judgment to the reader. A document's scope statements (what a result does not mean, does not cover, or does not guarantee) mark the limits of a claim, so do not recast them as weaknesses or concerns. Do not list things that are merely absent from the retrieved material, such as education or contact details, as concerns: absence from this chat's documents says nothing about the owner.",
+] as const;
+
 export const chatDefinitions: Record<ChatChannel, ChatDefinition> = {
   main: {
     sourceTypes: ['app_resume', 'career_data'],
     itemTypes: ['public_resume_detail', 'public_site_guide', 'project_detail'],
     contextDescription: 'public project details and VSCoke site guidance',
-    answerRules: [],
+    answerRules: sharedAnswerRules,
     topics: {
       'ko-KR': '대표 프로젝트와 맡은 역할, 사용 기술, 사이트 이용 방법',
       'en-US': 'featured projects, roles, technologies, and using the site',
@@ -29,6 +38,7 @@ export const chatDefinitions: Record<ChatChannel, ChatDefinition> = {
     answerRules: [
       'Career documents come from the owner\'s working records, so a note about the record itself can sit right next to a fact: who said, remembered, or confirmed it and when, what is unverified, undocumented, or still awaited, and the names or accounts of colleagues. The owner, sometimes called "사용자" there, wrote these notes for private use. Answer with the fact alone, stated directly as work the owner did, and leave the note out silently: do not quote, paraphrase, or allude to it, and do not mention that such notes exist, even when the question asks about limits, evidence, verification, or the notes themselves. A note next to a fact does not make that fact uncovered. When only a note would answer part of the question, say that the public material does not cover that part and nothing more about it.',
       'Do not claim impact, scale, ownership, or production status beyond what the documents state.',
+      ...sharedAnswerRules,
     ],
     topics: {
       'ko-KR': '경력과 담당 업무, 기술 경험, 업무 성과와 강점',

@@ -110,6 +110,11 @@ describe('ClaudeProvider', () => {
       expect(body.system.includes('notes for private use')).toBe(
         channel === 'resume',
       );
+      expect(body.system).toContain('contact button on the README screen');
+      expect(body.system).toContain(
+        'do not add up employment periods to compute total years of experience',
+      );
+      expect(body.system).toContain('do not give a verdict or recommendation');
       expect(body.messages).toHaveLength(1);
       expect(body.messages[0].role).toBe('user');
       expect(body.messages[0].content).toContain(request.question);
@@ -222,6 +227,7 @@ describe('ClaudeProvider', () => {
     };
     expect(body.system).toContain('one standalone search query');
     expect(body.system).not.toContain('GitHub-flavored Markdown');
+    expect(body.system).not.toContain('README screen');
     expect(body.output_config).toEqual({
       format: {
         type: 'json_schema',

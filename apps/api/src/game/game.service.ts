@@ -11,6 +11,7 @@ import { User } from '../auth/entities/user.entity';
 import { CreateGameHistoryDto } from './dto/create-game-history.dto';
 import { GameRankingHistoryDto } from './dto/game-ranking-history.dto';
 import { GameType } from './enums/game-type.enum';
+import { formatGameDisplayName } from './game-display-name';
 import {
   buildNamedValidScoreCondition,
   buildPositionalValidScoreCondition,
@@ -177,7 +178,7 @@ export class GameService {
       createdAt:
         row.createdAt instanceof Date ? row.createdAt : new Date(row.createdAt),
       user: {
-        displayName: `${row.firstName} ${row.lastName}`.trim(),
+        displayName: formatGameDisplayName(row.firstName, row.lastName),
       },
     }));
   }

@@ -75,6 +75,7 @@ describe('usage event validation', () => {
   it.each([
     ['/ja-JP', '/ja-JP'],
     ['/en-US/game/wordle/', '/en-US/game/wordle'],
+    ['/ko-KR/game/arcade-basketball', '/ko-KR/game/arcade-basketball'],
     ['/ko-KR/share/private-token', '/ko-KR/share/:id'],
     ['/ko-KR/hobby/espresso/123', '/ko-KR/hobby/espresso/:id'],
     ['/ko-KR/resume/private-slug', '/ko-KR/resume/:slug'],
@@ -94,6 +95,7 @@ describe('usage event validation', () => {
     '/ko-KR/person@example.com',
     '/ko-KR/access/secret-token',
     '/ko-KR/game/wordle/secret-token',
+    '/ko-KR/game/arcade-basketball/secret-token',
     '/ko-KR/blog/%70rivate',
     '/ko-KR/share/id/extra',
     '/ko-KR?question=private',

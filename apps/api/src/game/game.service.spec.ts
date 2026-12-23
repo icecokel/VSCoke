@@ -219,14 +219,14 @@ describe('GameService', () => {
       repository.query.mockResolvedValue([
         {
           score: 200,
-          firstName: '홍길',
-          lastName: '동',
+          firstName: '길동',
+          lastName: '홍',
           createdAt: new Date('2024-01-01'),
         },
         {
           score: 150,
-          firstName: '김철',
-          lastName: '수',
+          firstName: '철수',
+          lastName: '김',
           createdAt: new Date('2024-01-02'),
         },
       ]);
@@ -242,13 +242,13 @@ describe('GameService', () => {
           score: 200,
           rank: 1,
           createdAt: new Date('2024-01-01'),
-          user: { displayName: '홍길 동' },
+          user: { displayName: '홍길동' },
         },
         {
           score: 150,
           rank: 2,
           createdAt: new Date('2024-01-02'),
-          user: { displayName: '김철 수' },
+          user: { displayName: '김철수' },
         },
       ]);
       expect(repository.find).not.toHaveBeenCalled();
@@ -258,8 +258,8 @@ describe('GameService', () => {
       const rows = [
         {
           score: 200,
-          firstName: '홍길',
-          lastName: '동',
+          firstName: '길동',
+          lastName: '홍',
           createdAt: new Date('2024-01-01'),
         },
       ];
@@ -277,7 +277,7 @@ describe('GameService', () => {
           score: 200,
           rank: 1,
           createdAt: new Date('2024-01-01'),
-          user: { displayName: '홍길 동' },
+          user: { displayName: '홍길동' },
         },
       ]);
     });

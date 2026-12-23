@@ -7,6 +7,7 @@ import {
   loadMessages,
   type Locale,
   resolveLocaleAndMessages,
+  resumeLocale,
   visit,
   waitForHistoryHydration,
   waitForHistoryPaths,
@@ -274,7 +275,7 @@ test.describe("히스토리 탭 상태머신", () => {
         page,
         request,
       }) => {
-        const locale = getTestLocale();
+        const locale = resumeLocale;
         const { data }: { data: ResumeDocument } = await (
           await request.get(
             `${process.env.NEXT_PUBLIC_API_URL}/resume?locale=${locale}&resume=${key}`,
@@ -332,7 +333,7 @@ test.describe("히스토리 탭 상태머신", () => {
       page,
       request,
     }) => {
-      const locale = getTestLocale();
+      const locale = resumeLocale;
       const messages = loadMessages(locale);
       const { data }: { data: ResumeDocument } = await (
         await request.get(`${process.env.NEXT_PUBLIC_API_URL}/resume?locale=${locale}`)
@@ -394,7 +395,7 @@ test.describe("히스토리 탭 상태머신", () => {
   }
 
   test("이미 이름이 있는 경력 탭은 URL 동기화 때 덮어쓰지 않는다", async ({ page, request }) => {
-    const locale = getTestLocale();
+    const locale = resumeLocale;
     const { data }: { data: ResumeDocument } = await (
       await request.get(`${process.env.NEXT_PUBLIC_API_URL}/resume?locale=${locale}&resume=fe`)
     ).json();
@@ -470,7 +471,8 @@ test.describe("히스토리 탭 상태머신", () => {
     page,
     request,
   }) => {
-    const { locale, messages } = await resolveLocaleAndMessages(page);
+    const locale = resumeLocale;
+    const messages = loadMessages(locale);
     const { data }: { data: ResumeDocument } = await (
       await request.get(`${process.env.NEXT_PUBLIC_API_URL}/resume?locale=${locale}`)
     ).json();
@@ -513,7 +515,7 @@ test.describe("히스토리 탭 상태머신", () => {
       page,
       request,
     }) => {
-      const locale = getTestLocale();
+      const locale = resumeLocale;
       const messages = loadMessages(locale);
       const { data }: { data: ResumeDocument } = await (
         await request.get(`${process.env.NEXT_PUBLIC_API_URL}/resume?locale=${locale}`)
@@ -626,7 +628,7 @@ test.describe("히스토리 탭 상태머신", () => {
     page,
     request,
   }) => {
-    const locale = getTestLocale();
+    const locale = resumeLocale;
     const { data: pe }: { data: ResumeDocument } = await (
       await request.get(`${process.env.NEXT_PUBLIC_API_URL}/resume?locale=${locale}&resume=pe`)
     ).json();

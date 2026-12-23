@@ -7,10 +7,10 @@ import { createResumeRagChatStorageKey } from "@/features/resume-rag/lib/resume-
 test("생략만 PE를 선택하고 명시한 key를 URL에 유지한다", () => {
   assert.equal(getResumeKey(undefined), "pe");
   assert.equal(getResumeKey(""), "");
-  assert.equal(getResumeKey(["nexon", "pe"]), "");
+  assert.equal(getResumeKey(["targeted", "pe"]), "");
   assert.equal(
-    resumePath("/resume/question?chatId=chat", "nexon"),
-    "/resume/question?chatId=chat&resume=nexon",
+    resumePath("/resume/question?chatId=chat", "targeted"),
+    "/resume/question?chatId=chat&resume=targeted",
   );
 });
 

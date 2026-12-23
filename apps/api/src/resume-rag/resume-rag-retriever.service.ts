@@ -150,14 +150,10 @@ export class ResumeRagRetrieverService {
     private readonly embeddingProvider: EmbeddingProvider,
   ) {}
 
-  async assertSelection(request: {
-    locale: string;
-    resumeKey?: string;
-  }): Promise<void> {
+  async assertSelection(request: { resumeKey?: string }): Promise<void> {
     await assertPublicResume(
       (sql, parameters) => this.dataSource.query(sql, parameters),
       request.resumeKey ?? 'pe',
-      request.locale,
     );
   }
 

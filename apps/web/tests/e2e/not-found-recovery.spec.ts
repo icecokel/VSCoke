@@ -38,7 +38,7 @@ test.describe.configure({ mode: "serial" });
 
 test.describe("404 자동 복구", () => {
   for (const locale of ["ko-KR", "en-US", "ja-JP"] as const) {
-    test(`${locale} 같은 경로의 실패 query만 제거하고 FE 본문으로 복구한다`, async ({
+    test(`${locale} 같은 경로의 실패 query만 제거하고 FE 화면으로 복구한다`, async ({
       page,
       request,
     }) => {
@@ -52,8 +52,12 @@ test.describe("404 자동 복구", () => {
         }
       });
       const { data: fe } = await (
-        await request.get(`${process.env.NEXT_PUBLIC_API_URL}/resume?locale=${locale}&resume=fe`)
+        await request.get(`${process.env.NEXT_PUBLIC_API_URL}/resume?locale=ko-KR&resume=fe`)
       ).json();
+      const recovered =
+        locale === "ko-KR"
+          ? page.getByRole("heading", { name: fe.title, exact: true })
+          : page.getByTestId("resume-locale-unavailable");
       await installHistoryFixture(page, ["/readme", "/readme?resume=missing", "/readme?resume=fe"]);
       const response = await page.goto(`/${locale}/readme?resume=missing`);
       expect(response?.status()).toBe(404);
@@ -62,7 +66,7 @@ test.describe("404 자동 복구", () => {
       for (let attempt = 0; attempt < 2; attempt += 1) {
         if (attempt > 0) await page.reload();
         await expect(page).toHaveURL(new RegExp(`/${locale}/readme\\?resume=fe$`));
-        await expect(page.getByRole("heading", { name: fe.title, exact: true })).toBeVisible();
+        await expect(recovered).toBeVisible();
         await expect(
           page.getByText(loadMessages(locale).notFound.title, { exact: true }),
         ).toHaveCount(0);

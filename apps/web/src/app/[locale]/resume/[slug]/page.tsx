@@ -13,6 +13,7 @@ import {
   resumePath,
   type ResumeSearchParams,
 } from "@/features/resume/lib/resume-selection";
+import { routing } from "@/i18n/routing";
 import { ApiError } from "@/lib/api-client";
 import { getResumeDocument, getResumeDetailBySlug } from "@/services/resume-service";
 import { cache } from "react";
@@ -23,11 +24,14 @@ import { HistoryDocumentTitle } from "@/components/history-tabs/history-document
 
 export const dynamic = "force-dynamic";
 
+const returnLinkClassName =
+  "inline-flex items-center gap-1 text-gray-400 hover:text-yellow-200 mb-6";
+
 const getDocument = cache(getResumeDocument);
 
-const getDetail = cache(async (slug: string, locale: string, key?: string) => {
+const getDetail = cache(async (slug: string, key?: string) => {
   try {
-    if (key !== undefined) await getDocument(locale, key);
+    if (key !== undefined) await getDocument(key);
     return await getResumeDetailBySlug(slug);
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) notFound();
@@ -50,7 +54,7 @@ export const generateMetadata = async ({
   const { slug, locale } = await params;
   const selection = await searchParams;
   const key = getResumeKey(selection.resume);
-  const detail = await getDetail(slug, locale, selection.resume === undefined ? undefined : key);
+  const detail = await getDetail(slug, selection.resume === undefined ? undefined : key);
 
   if (!detail) {
     notFound();
@@ -80,15 +84,16 @@ const ResumeDetailPage = async ({ params, searchParams }: ResumeDetailPageProps)
   const { locale, slug } = await params;
   const selection = await searchParams;
   const key = getResumeKey(selection.resume);
-  const detail = await getDetail(slug, locale, selection.resume === undefined ? undefined : key);
+  const detail = await getDetail(slug, selection.resume === undefined ? undefined : key);
   const t = await getTranslations("resume");
   const tDetail = await getTranslations("resumeDetail");
+  const tUnavailable = await getTranslations("resumeLocaleUnavailable");
 
   if (!detail) {
     notFound();
   }
 
-  const resume = await getDocument(locale, key);
+  const resume = await getDocument(key);
   const careerIndex = resume.careers.findIndex(career =>
     career.projects.some(project => project.fileRef === slug),
   );
@@ -102,7 +107,7 @@ const ResumeDetailPage = async ({ params, searchParams }: ResumeDetailPageProps)
     author: {
       "@type": "Person",
       name: "icecokel",
-      url: `${siteUrl}/${locale}${resumePath("/readme", key)}`,
+      url: `${siteUrl}/${routing.defaultLocale}${resumePath("/readme", key)}`,
     },
   };
 
@@ -113,14 +118,22 @@ const ResumeDetailPage = async ({ params, searchParams }: ResumeDetailPageProps)
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-      <CustomLink
-        href={returnPath}
-        title="README"
-        className="inline-flex items-center gap-1 text-gray-400 hover:text-yellow-200 mb-6"
-      >
-        <Icon kind="arrow_back" size={18} />
-        <BaseText type="body2">{t("backToResume")}</BaseText>
-      </CustomLink>
+      {locale === routing.defaultLocale ? (
+        <CustomLink href={returnPath} title="README" className={returnLinkClassName}>
+          <Icon kind="arrow_back" size={18} />
+          <BaseText type="body2">{t("backToResume")}</BaseText>
+        </CustomLink>
+      ) : (
+        // 다른 언어의 README는 안내 화면이므로 보던 회사 위치를 잃지 않게 한국어 이력서로 바로 간다.
+        <a
+          href={`/${routing.defaultLocale}${returnPath}`}
+          hrefLang={routing.defaultLocale}
+          className={returnLinkClassName}
+        >
+          <Icon kind="arrow_back" size={18} />
+          <BaseText type="body2">{tUnavailable("openDefaultLocale")}</BaseText>
+        </a>
+      )}
 
       <div className="mb-6 flex justify-end gap-2">
         <ShareLinkButton title={detail.title} />

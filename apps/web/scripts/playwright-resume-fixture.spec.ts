@@ -71,14 +71,12 @@ test("취미 장애 제어는 이력서와 독립적이며 정상 응답으로 �
   }
 });
 
-test("이력서 fixture는 언어와 상세 조회를 제공하고 없는 경로는 404를 반환한다", async () => {
+test("이력서 fixture는 한국어 문서와 상세 조회를 제공하고 없는 경로는 404를 반환한다", async () => {
   const { server, url } = await startResumeFixture();
   try {
-    for (const locale of ["ko-KR", "en-US", "ja-JP"]) {
-      const response = await fetch(`${url}/resume?locale=${locale}`);
-      assert.equal(response.status, 200);
-      assert.equal((await response.json()).data.locale, locale);
-    }
+    const response = await fetch(`${url}/resume?locale=ko-KR`);
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).data.locale, "ko-KR");
     const summaries = (await (await fetch(`${url}/resume/details`)).json()).data;
     assert.ok(summaries.length > 0);
     assert.equal("content" in summaries[0], false);
@@ -124,7 +122,8 @@ test("fixture는 독립 문서 선택·metadata·snapshot 묶음과 명시 key 4
       "resume=",
       "resume=private",
       "resume=no-current",
-      "resume=ko-only&locale=en-US",
+      "resume=pe&locale=en-US",
+      "resume=pe&locale=ja-JP",
     ]) {
       assert.equal((await fetch(`${url}/resume?${query}`)).status, 404);
       assert.equal((await fetch(`${url}/resume/preview?${query}`)).status, 404);

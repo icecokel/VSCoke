@@ -9,37 +9,21 @@ export type ResumeDetailSummary = components["schemas"]["ResumeDetailSummaryDto"
 
 const resumeRequestOptions = { cache: "no-store" } as const;
 
-export const getResumeDocument = async (locale: string, resume = "pe"): Promise<ResumeDocument> => {
+/** 이력서는 기본 언어로만 제공하므로 화면 언어를 받지 않는다. */
+export const getResumeDocument = async (resume = "pe"): Promise<ResumeDocument> => {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(resume) || resume.length > 80)
     throw new ApiError(404, "Resume not found");
   return apiClient.get<ResumeDocument>(
-    `/resume?${new URLSearchParams({ locale, resume })}`,
+    `/resume?${new URLSearchParams({ locale: routing.defaultLocale, resume })}`,
     resumeRequestOptions,
   );
 };
 
-export const hasResumeDocument = async (locale: string, resume: string): Promise<boolean> => {
-  try {
-    await getResumeDocument(locale, resume);
-    return true;
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 404) return false;
-    throw error;
-  }
-};
-
-/** 요청 언어에는 없지만 기본 언어로는 공개된 이력서인지 확인한다. */
-export const isResumeOnlyInDefaultLocale = async (
-  locale: string,
-  resume: string,
-): Promise<boolean> =>
-  locale !== routing.defaultLocale && hasResumeDocument(routing.defaultLocale, resume);
-
-export const getResumePreview = async (locale: string, resume = "pe"): Promise<ResumePreview> => {
+export const getResumePreview = async (resume = "pe"): Promise<ResumePreview> => {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(resume) || resume.length > 80)
     throw new ApiError(404, "Resume not found");
   return apiClient.get<ResumePreview>(
-    `/resume/preview?${new URLSearchParams({ locale, resume })}`,
+    `/resume/preview?${new URLSearchParams({ locale: routing.defaultLocale, resume })}`,
     resumeRequestOptions,
   );
 };

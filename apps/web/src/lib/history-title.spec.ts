@@ -47,7 +47,7 @@ for (const [locale, messages] of [
       getHistoryTitle("/readme?resume=fe#career_1", t, { documentTitle: "README.md" }),
       "README.md · FE",
     );
-    assert.equal(getHistoryTitle("/readme?resume=nexon", t), "README.md · nexon");
+    assert.equal(getHistoryTitle("/readme?resume=targeted", t), "README.md · targeted");
   });
 
   test(`${locale} 경력 상세는 URL로 조회한 문서 이름을 쓰고 조회 전에는 slug를 쓴다`, () => {

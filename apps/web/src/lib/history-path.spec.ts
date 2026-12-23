@@ -96,7 +96,7 @@ test("대시보드 범주만 탭 정체성에서 제외하고 이동 URL은 보�
 test("명시한 다른 문서와 잘못된 선택, 다른 쿼리는 유지한다", () => {
   for (const query of [
     "resume=fe",
-    "resume=nexon",
+    "resume=targeted",
     "resume=",
     "resume=pe&resume=fe",
     "resume=pe&resume=pe",

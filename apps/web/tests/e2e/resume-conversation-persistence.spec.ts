@@ -126,8 +126,11 @@ for (const channel of ["main", "resume"] as const) {
     await expect.poll(() => new URL(page.url()).pathname + new URL(page.url()).search).toBe(path);
     if (channel === "resume")
       await expect(
-        page.getByRole("link", { name: messages.resume.backToResume, exact: true }),
-      ).toHaveAttribute("href", new RegExp(`^/${locale}/readme\\?resume=fe#career_\\d+$`));
+        page.getByRole("link", {
+          name: messages.resumeLocaleUnavailable.openDefaultLocale,
+          exact: true,
+        }),
+      ).toHaveAttribute("href", /^\/ko-KR\/readme\?resume=fe#career_\d+$/);
     expect(requests).toBe(1);
   });
 }

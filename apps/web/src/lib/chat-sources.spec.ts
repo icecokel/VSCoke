@@ -61,9 +61,9 @@ test("알려진 경력 출처만 공개 경로로 만들고 전달된 문서 선
     kind: "inferred",
     href: "/resume/first-project?resume=",
   });
-  assert.deepEqual(getChatSourceLink(source, "nexon"), {
+  assert.deepEqual(getChatSourceLink(source, "targeted"), {
     kind: "inferred",
-    href: "/resume/first-project?resume=nexon",
+    href: "/resume/first-project?resume=targeted",
   });
 });
 
@@ -89,7 +89,7 @@ test("명시된 안전한 publicUrl은 locale·문서 선택·query·hash를 재
     "https://example.test/resume?resume=pe&value=%20#Section",
     "HTTP://example.test/source",
     "/ja-JP/readme?resume=pe#career_1",
-    "/resume/project?resume=nexon&x=1#part",
+    "/resume/project?resume=targeted&x=1#part",
   ]) {
     assert.deepEqual(getChatSourceLink({ ...source, publicUrl }, "fe"), {
       kind: "public",

@@ -35,7 +35,7 @@ const ResumeQuestionPage = async ({ params, searchParams }: ResumeQuestionPagePr
   const { locale } = await params;
   const resumeKey = getResumeKey(resolvedSearchParams?.resume);
   try {
-    await getResumeDocument(locale, resumeKey);
+    await getResumeDocument(resumeKey);
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) notFound();
     throw error;

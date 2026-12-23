@@ -7,6 +7,7 @@ import {
   mockBeatJevAvailability,
   mockWordleWord,
   resolveLocaleAndMessages,
+  resumeLocale,
   SUPPORTED_LOCALES,
   type AppMessages,
   type Locale,
@@ -185,7 +186,8 @@ test.describe("코어 라우트 CTA 시나리오", () => {
   });
 
   test("README/Resume CTA 전체 동작", async ({ page }) => {
-    const { locale, messages } = await resolveLocaleAndMessages(page);
+    const locale = resumeLocale;
+    const messages = loadMessages(locale);
     const localeRegex = escapeRegExp(locale);
     await page.addInitScript(() => {
       Object.defineProperty(navigator, "clipboard", {
@@ -237,7 +239,8 @@ test.describe("코어 라우트 CTA 시나리오", () => {
   });
 
   test("개인 과제 상세에서 이력서로 돌아온다", async ({ page }) => {
-    const { locale, messages } = await resolveLocaleAndMessages(page);
+    const locale = resumeLocale;
+    const messages = loadMessages(locale);
     const localeRegex = escapeRegExp(locale);
     await visit(page, `/${locale}/readme`);
     const personalProject = page.getByRole("region", {

@@ -14,6 +14,8 @@ import { createTranslator } from "next-intl";
 export const SUPPORTED_LOCALES = ["ko-KR", "en-US", "ja-JP"] as const;
 export type Locale = (typeof SUPPORTED_LOCALES)[number];
 const DEFAULT_PLAYWRIGHT_LOCALE: Locale = "ko-KR";
+/** 이력서 본문은 한국어로만 제공하므로 PLAYWRIGHT_LOCALE과 무관하게 한국어 화면으로 검증한다. */
+export const resumeLocale: Locale = "ko-KR";
 
 export interface AppMessages {
   hobby: typeof KoreanMessages.hobby;
@@ -366,25 +368,19 @@ export const verifyResumeSearchAnchors = async (
   isMobile = false,
 ) => {
   const messages = loadMessages("ko-KR");
-  const readDocument = async (locale: Locale) => {
-    const response = await page.request.get(
-      `${process.env.NEXT_PUBLIC_API_URL}/resume?locale=${locale}&resume=${resumeKey}`,
-    );
-    expect(response.ok()).toBe(true);
-    return (await response.json()).data as ResumeDocument;
-  };
-  const document = await readDocument("ko-KR");
+  const response = await page.request.get(
+    `${process.env.NEXT_PUBLIC_API_URL}/resume?locale=ko-KR&resume=${resumeKey}`,
+  );
+  expect(response.ok()).toBe(true);
+  const document = (await response.json()).data as ResumeDocument;
   const career = document.careers.find(item => item.id === "oprimed")!;
   const projects = career.projects.filter(project => !project.fileRef);
   expect(projects.length).toBeGreaterThanOrEqual(2);
   const fragment = (projectId: string) =>
     `#${encodeURIComponent(`resume-project:oprimed:${projectId}`)}`;
   const path = (projectId: string) => `/readme?resume=${resumeKey}${fragment(projectId)}`;
-  const expectTarget = async (projectId: string, locale: Locale = "ko-KR") => {
-    const localized = await readDocument(locale);
-    const project = localized.careers
-      .find(item => item.id === career.id)!
-      .projects.find(item => item.id === projectId)!;
+  const expectTarget = async (projectId: string) => {
+    const project = career.projects.find(item => item.id === projectId)!;
     const heading = page
       .locator(`[id="resume-project:oprimed:${projectId}"] > header`)
       .getByRole("heading", { name: project.title, exact: true });
@@ -454,7 +450,8 @@ export const verifyResumeSearchAnchors = async (
       .getByRole("menuitem", { name: currentMessages.common[language], exact: true })
       .click();
     await expect(page).toHaveURL(`/${locale}${path(second)}`);
-    await expectTarget(second, locale);
+    if (locale === "ko-KR") await expectTarget(second);
+    else await expect(page.getByTestId("resume-locale-unavailable")).toBeVisible();
     await expect(tabs).toHaveCount(tabCount);
     currentLocale = locale;
   }

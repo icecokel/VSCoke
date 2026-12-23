@@ -207,7 +207,7 @@ skip하지 않으며, 원두의 여러 라운드와 레시피 재료 검색 데�
 - `migration:run:test`는 테스트 전용 migration runner에서 역사적 이력서 seed migration을
   같은 이름의 빈 legacy DDL로 치환한다. 운영 `migration:run`과 migration history는 바꾸지 않는다.
 - 통합 runner는 기존 취미 fixture를 유지하고 일회성 관리 키로 로컬 실제 API를 시작한 뒤
-  관리 API로 합성 경력 원본·PE/FE/Nexon의 세 locale 문서·연결 상세를 등록한다.
+  관리 API로 합성 경력 원본·한국어 PE/FE/대상 회사용 문서·연결 상세를 등록한다.
   관리 키와 DB 설정은 Playwright 프로세스에 전달하지 않으며 운영 데이터나 resume 저장소를 읽지 않는다.
 - 합성 문서 버전은 불변이므로 같은 테스트 DB의 재실행은 새 합성 버전을 추가한다.
   검증 종료 후 폐기용 테스트 DB 수명주기에서 제거한다.

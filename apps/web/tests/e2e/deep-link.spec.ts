@@ -3,9 +3,11 @@ import { readFile } from "node:fs/promises";
 import {
   escapeRegExp,
   gotoWithRetry,
+  loadMessages,
   readFirstBlogSlug,
   readFirstResumeSlug,
   resolveLocaleAndMessages,
+  resumeLocale,
 } from "./test-helpers";
 
 test.describe.configure({ mode: "serial" });
@@ -27,8 +29,8 @@ test.describe("딥링크 직접 진입", () => {
     await expect(page.locator("article.prose")).toBeVisible();
     await expect(page.getByRole("heading", { level: 2 })).toBeVisible();
 
-    await gotoWithRetry(page, `/${locale}/resume/preview`);
-    await expect(page).toHaveURL(new RegExp(`/${localeRegex}/resume/preview$`));
+    await gotoWithRetry(page, `/${resumeLocale}/resume/preview`);
+    await expect(page).toHaveURL(new RegExp(`/${resumeLocale}/resume/preview$`));
     await expect(page.getByTestId("resume-preview-document")).toBeVisible();
     await expect(page.getByTestId("resume-preview-save-pdf")).toBeVisible();
 
@@ -45,7 +47,7 @@ test.describe("딥링크 직접 진입", () => {
   });
 
   test("이력서만 인쇄할 수 있다", async ({ page }, testInfo) => {
-    const { locale } = await resolveLocaleAndMessages(page);
+    const locale = resumeLocale;
 
     await gotoWithRetry(page, `/${locale}/resume/preview`);
 
@@ -70,7 +72,8 @@ test.describe("딥링크 직접 진입", () => {
   });
 
   test("이력서에서 제안 연락 수단을 제공한다", async ({ page }) => {
-    const { locale, messages } = await resolveLocaleAndMessages(page);
+    const locale = resumeLocale;
+    const messages = loadMessages(locale);
 
     await gotoWithRetry(page, `/${locale}/readme`);
     await page.getByRole("button", { name: messages.readmePage.contact }).click();
@@ -88,7 +91,7 @@ test.describe("딥링크 직접 진입", () => {
   });
 
   test("현재 이력서에 연결된 경력기술서를 포함해 인쇄할 수 있다", async ({ page }, testInfo) => {
-    const { locale } = await resolveLocaleAndMessages(page);
+    const locale = resumeLocale;
 
     await gotoWithRetry(page, `/${locale}/resume/preview`);
 

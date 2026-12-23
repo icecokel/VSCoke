@@ -3,6 +3,7 @@ import {
   escapeRegExp,
   gotoWithRetry,
   loadMessages,
+  resumeLocale,
   SUPPORTED_LOCALES,
   verifyResumeSearchAnchors,
   type Locale,
@@ -181,6 +182,9 @@ test.describe("모바일 전용 동작", () => {
     page,
     request,
   }) => {
+    const { data }: { data: ResumeDocument } = await (
+      await request.get(`${process.env.NEXT_PUBLIC_API_URL}/resume?locale=ko-KR&resume=fe`)
+    ).json();
     let currentLocale: Locale = "ko-KR";
     await gotoWithRetry(page, "/ko-KR/readme?resume=fe#career_1");
     for (const [targetLocale, label] of [
@@ -198,13 +202,12 @@ test.describe("모바일 전용 동작", () => {
       await expect(page).toHaveURL(
         new RegExp(`/${escapeRegExp(targetLocale)}/readme\\?resume=fe#career_1$`),
       );
-      const { data }: { data: ResumeDocument } = await (
-        await request.get(
-          `${process.env.NEXT_PUBLIC_API_URL}/resume?locale=${targetLocale}&resume=fe`,
-        )
-      ).json();
-      await expect(page.getByRole("heading", { name: data.title, exact: true })).toBeVisible();
-      await expect(page.locator("#career_1")).toBeInViewport();
+      if (targetLocale === "ko-KR") {
+        await expect(page.getByRole("heading", { name: data.title, exact: true })).toBeVisible();
+        await expect(page.locator("#career_1")).toBeInViewport();
+      } else {
+        await expect(page.getByTestId("resume-locale-unavailable")).toBeVisible();
+      }
       expect(
         (await page.context().cookies()).find(cookie => cookie.name === "NEXT_LOCALE")?.value,
       ).toBe(targetLocale);
@@ -258,7 +261,7 @@ test.describe("모바일 전용 동작", () => {
   });
 
   test("이력서 프리뷰에 상세 경력을 보이고 PDF 저장 버튼을 우측 상단에 둔다", async ({ page }) => {
-    const locale = getMobileTestLocale();
+    const locale = resumeLocale;
 
     await gotoWithRetry(page, `/${locale}/resume/preview`);
 
@@ -314,7 +317,7 @@ test.describe("모바일 전용 동작", () => {
   });
 
   test("README 채팅은 모바일에서 아이콘과 첫 진입 안내로 표시한다", async ({ page }) => {
-    const locale = getMobileTestLocale();
+    const locale = resumeLocale;
 
     await gotoWithRetry(page, `/${locale}/readme`);
 

@@ -102,14 +102,12 @@ export interface AppMessages {
     call: string;
   };
   resume: {
-    careers: typeof KoreanMessages.resume.careers;
     viewDescription: string;
     backToResume: string;
     personalProjects: {
       title: string;
       viewDescription: string;
     };
-    links: string[];
   };
 }
 
@@ -362,17 +360,25 @@ export const mockResumeConversationStorage = async (page: Page) => {
   return { conversations, deleted, restored };
 };
 
+/** 이력서 본문은 DB 버전으로 바뀌므로 화면과 같은 API 응답을 기준으로 삼는다. */
+export const fetchResumeDocument = async (
+  request: APIRequestContext,
+  resumeKey = "pe",
+): Promise<ResumeDocument> => {
+  const response = await request.get(
+    `${process.env.NEXT_PUBLIC_API_URL}/resume?locale=ko-KR&resume=${resumeKey}`,
+  );
+  expect(response.ok()).toBe(true);
+  return (await response.json()).data as ResumeDocument;
+};
+
 export const verifyResumeSearchAnchors = async (
   page: Page,
   resumeKey: "pe" | "fe",
   isMobile = false,
 ) => {
   const messages = loadMessages("ko-KR");
-  const response = await page.request.get(
-    `${process.env.NEXT_PUBLIC_API_URL}/resume?locale=ko-KR&resume=${resumeKey}`,
-  );
-  expect(response.ok()).toBe(true);
-  const document = (await response.json()).data as ResumeDocument;
+  const document = await fetchResumeDocument(page.request, resumeKey);
   const career = document.careers.find(item => item.id === "oprimed")!;
   const projects = career.projects.filter(project => !project.fileRef);
   expect(projects.length).toBeGreaterThanOrEqual(2);

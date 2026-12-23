@@ -3,6 +3,7 @@ import {
   escapeRegExp,
   expectPath,
   expectWordleKeyboardButtons,
+  fetchResumeDocument,
   loadMessages,
   mockBeatJevAvailability,
   mockWordleWord,
@@ -216,7 +217,8 @@ test.describe("코어 라우트 CTA 시나리오", () => {
     await page.keyboard.press("Escape");
     await expect(contact).toBeHidden();
     await expect(page.locator('a[href="https://github.com/icecokel"]')).toBeVisible();
-    await expect(page.locator(`a[href="${messages.resume.links[2]}"]`)).toBeVisible();
+    const { links } = await fetchResumeDocument(page.request);
+    await expect(page.locator(`a[href="${links[2]}"]`)).toBeVisible();
 
     const resumeCta = page.getByRole("button", {
       name: new RegExp(`^${escapeRegExp(messages.resume.viewDescription)}$`),

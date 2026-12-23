@@ -4,54 +4,25 @@ import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import matter from "gray-matter";
 import { espressoBeans, recipes } from "../tests/fixtures/hobby-api.ts";
+import { resumeDocument } from "../tests/fixtures/resume-document.ts";
 
 const webRoot = fileURLToPath(new URL("..", import.meta.url));
-const readJson = path => JSON.parse(readFileSync(`${webRoot}/${path}`, "utf8"));
-const careers = readJson("src/constants/resume-data.json");
-const { resume, profile } = readJson("messages/ko-KR.json");
 const baseDocument = {
-  locale: "ko-KR",
-  name: resume.name,
-  title: resume.title,
-  contact: resume.contact,
-  introduction: resume.introduction,
-  totalExperience: resume.totalExperience,
-  lastUpdated: "2026.09",
-  careers: careers.map(career => {
-    const { projects, ...content } = resume.careers[career.id];
-    return {
-      id: career.id,
-      ...content,
-      projects: [
-        ...career.projects.map(project => ({
-          id: project.id,
-          ...projects[project.id],
-          ...(project.fileRef ? { fileRef: project.fileRef } : {}),
-        })),
-        ...(career.id === "oprimed"
-          ? ["developmentTooling", "backendOperations"].map((id, index) => {
-              const description = projects.medicalFrontendProductization.descriptions[index + 1];
+  ...resumeDocument,
+  careers: resumeDocument.careers.map(career =>
+    career.id === "oprimed"
+      ? {
+          ...career,
+          projects: [
+            ...career.projects,
+            ...["developmentTooling", "backendOperations"].map((id, index) => {
+              const description = career.projects[0].descriptions[index + 1];
               return { id, title: description.subtitle, descriptions: [description] };
-            })
-          : []),
-      ],
-    };
-  }),
-  education: resume.education,
-  skills: resume.skills,
-  certifications: resume.certifications.map((certification, index) =>
-    index === 0
-      ? { ...certification, name: profile.hybridCourse, details: [profile.hybridDesc] }
-      : certification,
+            }),
+          ],
+        }
+      : career,
   ),
-  links: resume.links,
-  personalProjects: [
-    {
-      id: "worxphere",
-      ...resume.personalProjects.worxphere,
-      fileRef: "worxphere-recruitment-board",
-    },
-  ],
 };
 const resumeKeys = [
   "pe",

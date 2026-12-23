@@ -7,6 +7,7 @@ import {
   SUPPORTED_LOCALES,
   verifyResumeSearchAnchors,
   type Locale,
+  fetchResumeDocument,
   formatMessage,
 } from "./test-helpers";
 import type { ResumeDocument } from "@/services/resume-service";
@@ -80,7 +81,7 @@ test.describe("모바일 전용 동작", () => {
   test("검색 색인 실패 안내의 재시도 버튼을 터치해 결과를 복구한다", async ({ page }) => {
     const locale = getMobileTestLocale();
     const messages = loadMessages(locale);
-    const company = messages.resume.careers.oprimed.company;
+    const { company } = (await fetchResumeDocument(page.request)).careers[0];
     let requests = 0;
     await page.route("**/api/hobby-search-index**", route => route.fulfill({ json: { data: [] } }));
     await page.route("**/api/resume-search-index**", async route => {
@@ -270,8 +271,8 @@ test.describe("모바일 전용 동작", () => {
     await expect(resumeDocument).toBeVisible();
     await expect(savePdfButton).toBeVisible();
     const messages = loadMessages(locale);
-    const career = messages.resume.careers.oprimed;
-    const project = career.projects.medicalFrontendProductization;
+    const [career] = (await fetchResumeDocument(page.request)).careers;
+    const [project] = career.projects;
     await expect(
       resumeDocument.getByRole("heading", { name: messages.resumePreview.experience, exact: true }),
     ).toBeVisible();
@@ -282,7 +283,7 @@ test.describe("모바일 전용 동작", () => {
       resumeDocument.getByRole("heading", { name: project.title, exact: true }),
     ).toBeVisible();
     const description = project.descriptions[0]?.detail;
-    if (!description) throw new Error("Oprimed 대표 프로젝트의 상세 이력 문구가 없습니다.");
+    if (!description) throw new Error("대표 프로젝트의 상세 이력 문구가 없습니다.");
     await expect(resumeDocument.getByText(description, { exact: true })).toBeVisible();
 
     const [documentBox, buttonBox] = await Promise.all([

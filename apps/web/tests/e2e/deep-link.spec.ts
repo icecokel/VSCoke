@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import {
   escapeRegExp,
+  fetchResumeDocument,
   gotoWithRetry,
   loadMessages,
   readFirstBlogSlug,
@@ -78,15 +79,16 @@ test.describe("딥링크 직접 진입", () => {
     await gotoWithRetry(page, `/${locale}/readme`);
     await page.getByRole("button", { name: messages.readmePage.contact }).click();
 
+    const { contact } = await fetchResumeDocument(page.request);
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole("link", { name: messages.profile.sendEmail })).toHaveAttribute(
       "href",
-      "mailto:red9runge@gmail.com",
+      `mailto:${contact.email}`,
     );
     await expect(dialog.getByRole("link", { name: messages.profile.call })).toHaveAttribute(
       "href",
-      "tel:+821020809652",
+      `tel:${contact.phone}`,
     );
   });
 

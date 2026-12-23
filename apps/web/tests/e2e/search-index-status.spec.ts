@@ -1,6 +1,7 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
 import type { SearchItem } from "@/types/search";
 import {
+  fetchResumeDocument,
   formatMessage,
   gotoWithRetry,
   loadMessages,
@@ -61,7 +62,7 @@ for (const failedSource of ["resume", "hobby"] as const) {
     page,
   }) => {
     const messages = loadMessages("ko-KR");
-    const company = messages.resume.careers.oprimed.company;
+    const { company } = (await fetchResumeDocument(page.request)).careers[0];
     const hobbyItem: SearchItem = {
       id: "hobby:fixture",
       type: "hobby",
@@ -221,7 +222,7 @@ for (const previousStatus of ["ready", "error"] as const) {
     page,
   }) => {
     const messages = loadMessages("ko-KR");
-    const company = messages.resume.careers.oprimed.company;
+    const { company } = (await fetchResumeDocument(page.request)).careers[0];
     const pending: Route[] = [];
     const hobbyItem: SearchItem = {
       id: "hobby:fixture",

@@ -77,7 +77,10 @@ export const BasketballScoreSubmit = ({ score }: SubmitProps) => {
     <div className="grid w-full max-w-xs gap-2" data-testid="basketball-score-submit">
       {result ? (
         <p role="status" className="text-sm text-orange-300">
-          {basketball("rankResult", { rank: result.rank ?? "—", best: result.bestScore ?? score })}
+          {basketball("rankResult", {
+            rank: result.allTimeRank ?? "—",
+            best: result.bestScore ?? score,
+          })}
         </p>
       ) : (
         <Button

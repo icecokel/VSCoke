@@ -100,7 +100,7 @@ test("로그인 복귀 후 농구 결과를 한 번 제출하고 등수를 표�
   await gotoWithRetry(page, route);
   await expect(page.getByTestId("basketball-result")).toBeVisible();
   await expect(page.getByTestId("basketball-score-submit")).toContainText(
-    copy.rankResult.replace("{rank}", "3").replace("{best}", "15"),
+    copy.rankResult.replace("{rank}", "2").replace("{best}", "15"),
   );
   expect(submissions).toBe(1);
   expect(

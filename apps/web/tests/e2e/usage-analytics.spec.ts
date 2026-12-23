@@ -33,6 +33,18 @@ test("화면 이동과 게임 시작을 같은 익명 방문자로 집계한다"
   expect(start.sessionId).toBe(first.sessionId);
 });
 
+test("농구 게임 화면 방문도 집계한다", async ({ page }) => {
+  const events: UsageEvent[] = [];
+  await page.route("**/usage/events", async route => {
+    events.push(route.request().postDataJSON() as UsageEvent);
+    await route.fulfill({ status: 202, contentType: "application/json", body: "{}" });
+  });
+  await gotoWithRetry(page, "/ko-KR/game/arcade-basketball");
+  await expect
+    .poll(() => events.filter(event => event.eventName === "page_view").map(event => event.path))
+    .toEqual(["/ko-KR/game/arcade-basketball"]);
+});
+
 test("집계 API 실패 중에도 페이지와 게임을 사용할 수 있다", async ({ page }) => {
   await page.route("**/usage/events", route => route.abort("failed"));
   await gotoWithRetry(page, "/ko-KR/game/sky-drop");

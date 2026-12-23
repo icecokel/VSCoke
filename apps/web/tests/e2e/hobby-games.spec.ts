@@ -544,6 +544,90 @@ test.describe("Wordle 완료한 판의 낮은 가로 화면", () => {
   }
 });
 
+test.describe("Wordle 판정 낭독", () => {
+  const openWordle = async (page: Page) => {
+    const { locale, messages } = await resolveLocaleAndMessages(page);
+    const word = await mockWordleWord(page);
+    await page.route("**/wordle/check", route =>
+      route.fulfill({ json: { success: true, data: { exists: true } } }),
+    );
+    await gotoWithRetry(page, `/${locale}/game/wordle`);
+    await expect(page.getByTestId("wordle-loading")).toBeHidden();
+    const label = (key: "wordleTileCorrect" | "wordleTilePresent" | "wordleTileAbsent") => {
+      return (letter: string) => messages.Game[key].replace("{letter}", letter);
+    };
+    return {
+      word,
+      correct: label("wordleTileCorrect"),
+      present: label("wordleTilePresent"),
+      absent: label("wordleTileAbsent"),
+    };
+  };
+  const submit = async (page: Page, guess: string, row: number) => {
+    await page.keyboard.type(guess);
+    await page.keyboard.press("Enter");
+    await expect(page.getByTestId("wordle-board").locator(".animate-flip")).toHaveCount(row * 5);
+  };
+
+  test("화면 키는 이름을 그대로 두고 판정을 설명으로 알린다", async ({ page }) => {
+    const { correct, present, absent } = await openWordle(page);
+    const key = (name: string) => page.getByRole("button", { name, exact: true });
+    await expect(key("P")).toHaveAccessibleDescription("");
+    await submit(page, "PLANT", 1);
+    await expect(key("P")).toHaveAccessibleDescription(present("P"));
+    await expect(key("A")).toHaveAccessibleDescription(present("A"));
+    await expect(key("N")).toHaveAccessibleDescription(absent("N"));
+    await expect(key("Q")).toHaveAccessibleDescription("");
+    await expect(key("Enter")).toHaveAccessibleDescription("");
+    await submit(page, "AMPLE", 2);
+    await expect(key("A")).toHaveAccessibleDescription(correct("A"));
+    await expect(key("P")).toHaveAccessibleDescription(correct("P"));
+    await expect(key("M")).toHaveAccessibleDescription(absent("M"));
+    await expect(page.getByTestId("wordle-board")).toHaveText("PLANTAMPLE");
+  });
+
+  test("제출한 줄의 글자별 판정만 상태 영역으로 알리고 복원한 줄은 다시 알리지 않는다", async ({
+    page,
+  }) => {
+    const { word, correct, present, absent } = await openWordle(page);
+    const announcement = page.getByTestId("wordle-row-announcement");
+    await expect(announcement).toHaveAttribute("role", "status");
+    await expect(announcement).toHaveText("");
+    await page.keyboard.type("PLANT");
+    await expect(announcement).toHaveText("");
+    await submit(page, "", 1);
+    await expect(announcement.locator("p")).toHaveText([
+      present("P"),
+      present("L"),
+      present("A"),
+      absent("N"),
+      absent("T"),
+    ]);
+    await submit(page, "AMPLE", 2);
+    await expect(announcement.locator("p")).toHaveText([
+      correct("A"),
+      absent("M"),
+      correct("P"),
+      correct("L"),
+      correct("E"),
+    ]);
+
+    await page.reload();
+    await expect(page.getByTestId("wordle-board")).toHaveText("PLANTAMPLE");
+    expect(word.getRequestCount()).toBe(1);
+    await expect(announcement).toHaveAttribute("role", "status");
+    await expect(announcement).toHaveText("");
+    await submit(page, "BREAD", 3);
+    await expect(announcement.locator("p")).toHaveText([
+      absent("B"),
+      absent("R"),
+      present("E"),
+      present("A"),
+      absent("D"),
+    ]);
+  });
+});
+
 test.describe("Wordle 준비와 오류 피드백", () => {
   test("단어와 검증 응답을 기다리는 동안 화면 키는 비활성이다", async ({ page }) => {
     const { locale } = await resolveLocaleAndMessages(page);

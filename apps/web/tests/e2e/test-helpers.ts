@@ -90,6 +90,9 @@ export interface AppMessages {
     wordleWonDescription: string;
     wordleLostTitle: string;
     wordleLostDescription: string;
+    wordleTileCorrect: string;
+    wordleTilePresent: string;
+    wordleTileAbsent: string;
   };
   blog: {
     title: string;

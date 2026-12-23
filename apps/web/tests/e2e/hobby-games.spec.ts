@@ -336,6 +336,10 @@ test.describe("Wordle 입력과 화면 크기", () => {
     { width: 844, height: 390, hasTouch: false },
     { width: 780, height: 360, hasTouch: true },
     { width: 844, height: 390, hasTouch: true },
+    { width: 360, height: 640, hasTouch: true },
+    { width: 568, height: 320, hasTouch: false },
+    { width: 568, height: 320, hasTouch: true },
+    { width: 600, height: 360, hasTouch: true },
   ]) {
     test.describe(`${viewport.width}×${viewport.height} ${viewport.hasTouch ? "touch" : "fine"}`, () => {
       test.use({ hasTouch: viewport.hasTouch, isMobile: viewport.hasTouch });
@@ -394,6 +398,20 @@ test.describe("Wordle 입력과 화면 크기", () => {
         const controls = page.locator("main header a, main header button, main footer button");
         for (const control of await controls.all())
           await expect(control).toBeInViewport({ ratio: 1 });
+        const overlappingKeys = await page.locator("main footer button").evaluateAll(keys => {
+          const boxes = keys.map(key => key.getBoundingClientRect());
+          return boxes.filter((box, index) =>
+            boxes.some(
+              (other, otherIndex) =>
+                otherIndex > index &&
+                box.left < other.right &&
+                box.right > other.left &&
+                box.top < other.bottom &&
+                box.bottom > other.top,
+            ),
+          ).length;
+        });
+        expect(overlappingKeys).toBe(0);
         if (viewport.height <= 500) {
           await page.screenshot({ path: testInfo.outputPath("wordle-layout.png") });
         }
@@ -486,6 +504,42 @@ test.describe("Wordle 완료한 판", () => {
       await page.keyboard.press("A");
       await expect(board).toHaveText("A");
       expect(completed).toBe(1);
+    });
+  }
+});
+
+test.describe("Wordle 완료한 판의 낮은 가로 화면", () => {
+  for (const viewport of [
+    { width: 568, height: 320 },
+    { width: 600, height: 360 },
+  ]) {
+    test(`${viewport.width}×${viewport.height}에서 결과 안내가 붙어도 타일과 조작 영역이 화면 안에 있다`, async ({
+      page,
+    }) => {
+      const { locale } = await resolveLocaleAndMessages(page);
+      await mockWordleWord(page);
+      await page.route("**/wordle/check", route =>
+        route.fulfill({ json: { success: true, data: { exists: true } } }),
+      );
+      await gotoWithRetry(page, `/${locale}/game/wordle`);
+      await expect(page.getByTestId("wordle-loading")).toBeHidden();
+      await page.setViewportSize(viewport);
+      const board = page.getByTestId("wordle-board");
+      await page.keyboard.type("APPLE");
+      await page.keyboard.press("Enter");
+      const result = page.getByTestId("wordle-result");
+      await expect(result).toBeVisible();
+      await expect
+        .poll(async () => (await board.getByRole("img").first().boundingBox())!.width)
+        .toBeGreaterThanOrEqual(24);
+      const resultBox = (await result.boundingBox())!;
+      const boardBox = (await board.boundingBox())!;
+      expect(boardBox.y).toBeGreaterThanOrEqual(resultBox.y + resultBox.height - 1);
+      expect(boardBox.y + boardBox.height).toBeLessThanOrEqual(viewport.height + 1);
+      for (const control of await page
+        .locator("main header a, main header button, main footer button")
+        .all())
+        await expect(control).toBeInViewport({ ratio: 1 });
     });
   }
 });

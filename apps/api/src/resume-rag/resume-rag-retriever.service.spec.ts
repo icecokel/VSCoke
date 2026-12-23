@@ -401,6 +401,59 @@ describe('ResumeRagRetrieverService', () => {
       }),
     ).resolves.toContainEqual(expect.objectContaining({ id: 'web-vitals' }));
   });
+  describe('영어 대명사와 회사 이름 all of them', () => {
+    const rows = [
+      {
+        id: 'insurance',
+        title:
+          'all of them Co., Ltd. · Japan · 고객사 유입부터 가입·운영까지 이어지는 보험 제품',
+        bodyText:
+          '여러 고객사 페이지에서 같은 보험 가입 모달을 재사용할 수 있도록 공통 SDK를 만들었습니다.',
+        sourcePath: 'career-data',
+        sourceKey: 'career-bullet/insurance-sdk',
+        metadata: {},
+      },
+      {
+        id: 'design-system',
+        title: 'Oprimed · 의료 제품의 프론트엔드 기반',
+        bodyText:
+          '여러 제품이 같은 화면 규칙을 쓰도록 디자인 시스템 패키지를 만들고 관리자 화면에 적용했습니다.',
+        sourcePath: 'career-data',
+        sourceKey: 'career-bullet/design-system',
+        metadata: {},
+      },
+    ];
+    const retrieve = (question: string) =>
+      createService(
+        { query: jest.fn().mockResolvedValue(rows) } as unknown as DataSource,
+        createConfig({ topK: 5, minSimilarity: 0.1 }),
+      ).retrieve({ channel: 'resume', question, locale: 'en-US' });
+
+    it.each([
+      'Which companies has he worked at, and what did he do at each of them?',
+      'What did his teams ask of him, and how did he help them?',
+    ])(
+      '대명사 them이 회사 이름에 걸려 "%s"에 그 회사만 나오지 않는다',
+      async (question) => {
+        await expect(retrieve(question)).resolves.toEqual([]);
+      },
+    );
+
+    it.each([
+      'What did you do at All of Them?',
+      'Tell me about his work at all of them Co., Ltd.',
+    ])(
+      '회사를 직접 물은 "%s"에는 그 회사 자료를 먼저 돌려준다',
+      async (question) => {
+        const result = await retrieve(question);
+        expect(result[0]).toMatchObject({ id: 'insurance' });
+        expect(result[0].similarity).toBeGreaterThan(
+          result[1]?.similarity ?? 0,
+        );
+      },
+    );
+  });
+
   it('긴 문서 뒤쪽에 있는 검색 근거를 잘라내지 않고 해당 청크를 선택한다', async () => {
     const query = jest.fn().mockResolvedValue([
       {

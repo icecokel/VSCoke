@@ -124,6 +124,40 @@ const STOP_WORDS = new Set([
   'show',
 ]);
 
+// 질문에 직접 나온 영어 대명사·한정사다. 영문 토큰은 단어 앞부분만 맞아도 일치하므로 남기면
+// `them`이 회사 이름 `all of them`에, `his`가 `history`에 걸려 무관한 자료가 올라온다. 별칭 확장어에는
+// 적용하지 않아, 그 회사를 물은 질문에서는 `all`·`them`이 검색어로 남는다.
+const QUESTION_ONLY_STOP_WORDS = new Set([
+  'he',
+  'him',
+  'his',
+  'himself',
+  'she',
+  'her',
+  'hers',
+  'herself',
+  'they',
+  'them',
+  'their',
+  'theirs',
+  'themselves',
+  'us',
+  'ours',
+  'mine',
+  'myself',
+  'yourself',
+  'itself',
+  'all',
+  'each',
+  'every',
+  'both',
+  'some',
+  'such',
+  'other',
+  'another',
+  'same',
+]);
+
 export const RESUME_RAG_KEYWORD_GROUPS: readonly ResumeRagKeywordGroup[] = [
   {
     id: 'site-navigation',
@@ -1304,7 +1338,7 @@ const keywordAliasMatches = (question: string, alias: string): boolean => {
 export const createResumeRagQueryTokens = (text: string): string[] => {
   const tokens = new Set<string>();
   addTokensFromText(tokens, text);
-  return [...tokens];
+  return [...tokens].filter((token) => !QUESTION_ONLY_STOP_WORDS.has(token));
 };
 
 export const createResumeRagSearchTokens = (

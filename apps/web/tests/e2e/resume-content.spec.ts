@@ -502,6 +502,21 @@ test("education만 있는 문서의 교육정보를 README와 미리보기에 �
   }
 });
 
+test("링크가 있는 문서는 README와 미리보기에 같은 링크를 표시한다", async ({ page, request }) => {
+  const { data }: { data: ResumeDocument } = await (
+    await request.get(`${apiUrl}/resume?locale=ko-KR&resume=pe`)
+  ).json();
+  test.skip(data.links.length === 0, "선택 문서에 링크가 없습니다.");
+  for (const route of ["/ko-KR/readme?resume=pe", "/ko-KR/resume/preview?resume=pe"]) {
+    await gotoWithRetry(page, route);
+    await expect(
+      page.getByRole("heading", { name: messages.profile.links, exact: true }),
+    ).toBeVisible();
+    for (const url of data.links)
+      await expect(page.getByRole("link", { name: url, exact: true })).toHaveAttribute("href", url);
+  }
+});
+
 test("교육·자격·링크가 모두 빈 문서는 빈 섹션을 표시하지 않는다", async ({ page, request }) => {
   test.skip(process.env.PLAYWRIGHT_RESUME_FIXTURE !== "1", "테스트 fixture 서버가 필요합니다.");
   const { data } = await (await request.get(`${apiUrl}/resume?locale=ko-KR&resume=ko-only`)).json();

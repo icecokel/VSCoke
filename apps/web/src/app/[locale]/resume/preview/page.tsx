@@ -307,6 +307,28 @@ const ResumePreviewPage = async ({ params, searchParams }: ResumePreviewPageProp
           </section>
         )}
 
+        {document.links.length > 0 && (
+          <section className="border-t border-gray-300 py-6">
+            <h2 className="text-sm font-bold uppercase tracking-[0.16em] text-blue-500">
+              {tProfile("links")}
+            </h2>
+            <ul className="mt-4 space-y-1 text-sm leading-6">
+              {document.links.map(url => (
+                <li key={url}>
+                  <a
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="break-all text-gray-700 underline"
+                  >
+                    {url}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         <footer className="border-t border-gray-300 pt-4 text-xs text-gray-600">
           {t("updatedAt", { date: document.lastUpdated })}
         </footer>

@@ -70,6 +70,7 @@ export interface AppMessages {
     copied: string;
     qr: string;
     copyLink: string;
+    shareFail: string;
   };
   Game: {
     start: string;
@@ -90,6 +91,9 @@ export interface AppMessages {
     wordleWonDescription: string;
     wordleLostTitle: string;
     wordleLostDescription: string;
+    wordleTileCorrect: string;
+    wordleTilePresent: string;
+    wordleTileAbsent: string;
   };
   blog: {
     title: string;

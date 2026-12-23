@@ -57,8 +57,13 @@ export const useLinkShare = (): UseLinkShareReturn => {
         textArea.value = shareText;
         document.body.appendChild(textArea);
         textArea.select();
-        document.execCommand("copy");
+        // execCommand는 복사가 막혀도 예외 없이 false만 돌려준다.
+        const isCopied = document.execCommand("copy");
         document.body.removeChild(textArea);
+        if (!isCopied) {
+          toast.error(t("shareFail"));
+          return;
+        }
         toast.success(t("copied"));
       }
       void trackUsageEvent("share_clicked", "share", { path });

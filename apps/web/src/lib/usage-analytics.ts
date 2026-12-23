@@ -91,6 +91,7 @@ export const getUsagePath = (pathname: string): string | undefined => {
     "/resume/preview",
     "/game",
     "/game/sky-drop",
+    "/game/arcade-basketball",
     "/game/wordle",
     "/game/beat-jev",
     "/game/poke-lounge",

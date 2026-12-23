@@ -36,6 +36,17 @@ test.describe("블로그 범주 탐색 맥락", () => {
     await expect(page.locator("article h5")).toHaveCount(0);
   });
 
+  test("글 카드 링크는 글 제목을 이름으로 알린다", async ({ page }) => {
+    await gotoWithRetry(page, `${dashboardPath}?category=dev`);
+    const expected = posts.filter(post => post.category === "dev");
+    const cards = page.getByRole("link").filter({ has: page.locator("article") });
+    await expect(cards).toHaveCount(expected.length);
+    for (const [index, post] of expected.entries()) {
+      await expect(cards.nth(index)).toHaveAccessibleName(post.title);
+      await expect(cards.nth(index)).toHaveAttribute("href", `/ko-KR/blog/${post.slug}`);
+    }
+  });
+
   for (const category of ["journal", "dev"]) {
     test(`${category} 폴더 더 보기는 해당 범주만 보여주고 새로고침에도 유지한다`, async ({
       page,

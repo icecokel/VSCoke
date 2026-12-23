@@ -83,4 +83,28 @@ test.describe("브라우저 capability fallback", () => {
       )
       .toBe(true);
   });
+
+  test("copy fallback까지 실패하면 복사 완료 대신 실패를 알린다", async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "share", { configurable: true, value: undefined });
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: { writeText: () => Promise.reject(new Error("clipboard blocked")) },
+      });
+      document.execCommand = () => false;
+    });
+
+    const { locale, messages } = await resolveLocaleAndMessages(page);
+    await visit(page, `/${locale}/blog`);
+
+    const shareButton = page.getByTestId("share-link-button").first();
+    // 버튼은 hydration 전에도 보이므로 누른 결과가 나올 때까지 다시 누른다.
+    await expect(async () => {
+      await shareButton.click();
+      await expect(page.getByText(messages.Share.shareFail, { exact: true }).first()).toBeVisible({
+        timeout: 2000,
+      });
+    }).toPass({ timeout: 15_000 });
+    await expect(page.getByText(messages.Share.copied, { exact: true })).toHaveCount(0);
+  });
 });

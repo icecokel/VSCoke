@@ -296,7 +296,7 @@ describe('ResumeRagService', () => {
     );
   });
 
-  it.each(['query-rewrite', 'retrieval', 'answer'])(
+  it.each(['retrieval', 'answer'])(
     '%s 실패 단계만 기록하고 질문과 공급자 오류 내용은 남기지 않는다',
     async (stage) => {
       const error = new Error('private-provider-secret');
@@ -319,19 +319,14 @@ describe('ResumeRagService', () => {
           retrieve,
           assertSelection: jest.fn().mockResolvedValue(undefined),
         } as unknown as ResumeRagRetrieverService,
-        createChatProvider({ answer, rewriteQuery: answer }),
+        createChatProvider({ answer }),
         chatLogService,
       );
 
-      const result = service.answer(
-        { question: '거기서 맡은 역할은? private-question', locale: 'ko-KR' },
-        {
-          history:
-            stage === 'query-rewrite'
-              ? [{ role: 'user', content: 'private-history' }]
-              : undefined,
-        },
-      );
+      const result = service.answer({
+        question: '거기서 맡은 역할은? private-question',
+        locale: 'ko-KR',
+      });
 
       await expect(result).rejects.toBeInstanceOf(ServiceUnavailableException);
       expect(errorSpy).toHaveBeenCalledWith(
@@ -452,6 +447,171 @@ describe('ResumeRagService conversational retrieval', () => {
       });
     },
   );
+  it.each([
+    ['공급자 오류', () => Promise.reject(new Error('private-secret'))],
+    ['빈 검색어', () => Promise.resolve('  ')],
+    ['1000자를 넘는 검색어', () => Promise.resolve('가'.repeat(1001))],
+  ])(
+    '재작성이 %s로 실패하면 원문 질문으로 검색을 이어 가고 답변한다',
+    async (_, rewrite) => {
+      const rewriteQuery = jest.fn(rewrite);
+      const contexts = [
+        {
+          id: '1',
+          title: '역할',
+          content: '공개 역할 근거',
+          sourcePath: 'role.md',
+          sourceKey: 'role',
+          citationMetadata: {},
+          similarity: 0.9,
+        },
+      ];
+      const retrieve = jest.fn().mockResolvedValue(contexts);
+      const answer = jest
+        .fn()
+        .mockResolvedValue(groundedAnswer('원문 질문으로 찾은 역할 설명'));
+      const { chatLogService, recordOutcome } = createChatLogService();
+      const service = new ResumeRagService(
+        {
+          retrieve,
+          assertSelection: jest.fn().mockResolvedValue(undefined),
+        } as unknown as ResumeRagRetrieverService,
+        createChatProvider({ answer, rewriteQuery }),
+        chatLogService,
+      );
+
+      const result = await service.answer(
+        { question: '방금 말한 회사의 private-question', locale: 'ko-KR' },
+        { history },
+      );
+
+      expect(rewriteQuery).toHaveBeenCalledTimes(1);
+      expect(retrieve).toHaveBeenCalledWith({
+        channel: 'resume',
+        question: '방금 말한 회사의 private-question',
+        locale: 'ko-KR',
+      });
+      expect(result).toMatchObject({
+        answer: '원문 질문으로 찾은 역할 설명',
+        grounded: true,
+      });
+      expect(warnSpy).toHaveBeenCalledWith({
+        event: 'chat.provider',
+        channel: 'resume',
+        locale: 'ko-KR',
+        questionLength: '방금 말한 회사의 private-question'.length,
+        historyMessageCount: history.length,
+        provider: 'Object',
+        task: 'rewrite-query',
+        outcome: 'failed',
+        durationMs: numberMatcher,
+      });
+      expect(errorSpy).not.toHaveBeenCalled();
+      expect(
+        JSON.stringify([...warnSpy.mock.calls, ...logSpy.mock.calls]),
+      ).not.toMatch(/private-|Oprimed/);
+      expect(recordOutcome).toHaveBeenCalledTimes(1);
+      expect(recordOutcome).toHaveBeenCalledWith(
+        expect.objectContaining({
+          outcome: 'answered',
+          failureStage: undefined,
+        }),
+      );
+    },
+  );
+
+  it('재작성이 실패한 뒤 답변 생성이 실패하면 답변 단계 실패로 기록한다', async () => {
+    const { chatLogService, recordOutcome } = createChatLogService();
+    const service = new ResumeRagService(
+      {
+        retrieve: jest.fn().mockResolvedValue([
+          {
+            id: '1',
+            title: '역할',
+            content: '공개 역할 근거',
+            sourcePath: 'role.md',
+            sourceKey: 'role',
+            citationMetadata: {},
+            similarity: 0.9,
+          },
+        ]),
+        assertSelection: jest.fn().mockResolvedValue(undefined),
+      } as unknown as ResumeRagRetrieverService,
+      createChatProvider({
+        answer: jest.fn().mockRejectedValue(new Error('private-secret')),
+        rewriteQuery: jest.fn().mockRejectedValue(new Error('private-secret')),
+      }),
+      chatLogService,
+    );
+
+    await expect(
+      service.answer(
+        { question: '거기서 맡은 역할은?', locale: 'ko-KR' },
+        { history },
+      ),
+    ).rejects.toBeInstanceOf(ServiceUnavailableException);
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ outcome: 'failed', stage: 'answer' }),
+    );
+    expect(recordOutcome).toHaveBeenCalledWith(
+      expect.objectContaining({ outcome: 'failed', failureStage: 'answer' }),
+    );
+  });
+
+  it.each([
+    '방금 말한 프로젝트를 더 알려줘',
+    '지금 답변에서 가장 어려웠던 건 뭐야?',
+    'Tell me more about it',
+    'さっきのプロジェクトについて教えてください',
+  ])(
+    '앞선 대화를 가리키는 "%s"는 재작성한 질문으로 검색한다',
+    async (question) => {
+      const retrieve = jest.fn().mockResolvedValue([]);
+      const rewriteQuery = jest.fn().mockResolvedValue('Oprimed 프로젝트 상세');
+      const service = new ResumeRagService(
+        {
+          retrieve,
+          assertSelection: jest.fn().mockResolvedValue(undefined),
+        } as unknown as ResumeRagRetrieverService,
+        createChatProvider({ rewriteQuery }),
+        createChatLogService().chatLogService,
+      );
+
+      await service.answer({ question, locale: 'ko-KR' }, { history });
+
+      expect(rewriteQuery).toHaveBeenCalledTimes(1);
+      expect(retrieve).toHaveBeenCalledWith(
+        expect.objectContaining({ question: 'Oprimed 프로젝트 상세' }),
+      );
+    },
+  );
+
+  it.each([
+    'Is there any backend experience?',
+    '블로그 프로젝트의 기술 스택은?',
+  ])(
+    '스스로 뜻이 통하는 "%s"는 이력이 있어도 재작성하지 않는다',
+    async (question) => {
+      const retrieve = jest.fn().mockResolvedValue([]);
+      const rewriteQuery = jest.fn();
+      const service = new ResumeRagService(
+        {
+          retrieve,
+          assertSelection: jest.fn().mockResolvedValue(undefined),
+        } as unknown as ResumeRagRetrieverService,
+        createChatProvider({ rewriteQuery }),
+        createChatLogService().chatLogService,
+      );
+
+      await service.answer({ question, locale: 'ko-KR' }, { history });
+
+      expect(rewriteQuery).not.toHaveBeenCalled();
+      expect(retrieve).toHaveBeenCalledWith(
+        expect.objectContaining({ question }),
+      );
+    },
+  );
+
   it('이전 답변이 있어도 새로운 근거가 없으면 경력 답변을 생성하지 않는다', async () => {
     const retrieve = jest.fn().mockResolvedValue([]);
     const answer = jest

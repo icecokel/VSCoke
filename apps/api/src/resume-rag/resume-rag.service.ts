@@ -10,7 +10,11 @@ import {
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import type { ChatAnswer, ChatProvider } from './ai/chat-provider';
+import type {
+  ChatAnswer,
+  ChatProvider,
+  ChatRewriteRequest,
+} from './ai/chat-provider';
 import { RESUME_RAG_CHAT_PROVIDER } from './ai/chat-provider';
 import {
   ResumeRagRetrieverService,
@@ -162,23 +166,24 @@ export class ResumeRagService {
         ) {
           stage = 'query-rewrite';
           stageStartedAt = performance.now();
-          searchQuestion = (
-            await this.chatProvider.rewriteQuery({
-              channel,
-              question: request.question,
-              locale: request.locale,
-              history: options.history,
-            })
-          ).trim();
-          if (!searchQuestion || searchQuestion.length > 1000)
-            throw new Error('Invalid contextual search query');
-          this.logger.log({
+          const rewritten = await this.rewriteSearchQuestion({
+            channel,
+            question: request.question,
+            locale: request.locale,
+            history: options.history,
+          });
+          const rewriteLog = {
             event: 'chat.provider',
             ...logContext,
             provider: this.chatProvider.constructor.name,
             task: 'rewrite-query',
+            ...(rewritten ? {} : { outcome: 'failed' }),
             durationMs: performance.now() - stageStartedAt,
-          });
+          };
+          if (rewritten) {
+            searchQuestion = rewritten;
+            this.logger.log(rewriteLog);
+          } else this.logger.warn(rewriteLog);
         }
         stage = 'retrieval';
         stageStartedAt = performance.now();
@@ -281,6 +286,19 @@ export class ResumeRagService {
       else this.logger.error(failure);
       await record(outcome, 0, durationMs, stage);
       throw error;
+    }
+  }
+
+  // 재작성은 검색 품질을 높이는 보조 단계다. 실패해도 원문 질문으로 검색하면 답할 수 있는 경우가
+  // 많으므로 요청을 실패시키지 않고 undefined를 돌려준다. 오류 원문은 질문을 담을 수 있어 버린다.
+  private async rewriteSearchQuestion(
+    request: ChatRewriteRequest,
+  ): Promise<string | undefined> {
+    try {
+      const rewritten = (await this.chatProvider.rewriteQuery(request)).trim();
+      return rewritten && rewritten.length <= 1000 ? rewritten : undefined;
+    } catch {
+      return undefined;
     }
   }
 

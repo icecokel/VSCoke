@@ -65,6 +65,7 @@ export const ResultScreen = ({ score, gameName, playTime, onRestart }: ResultScr
   const [isPendingChecked, setIsPendingChecked] = useState(false);
   const hasAutoSubmitted = useRef(false);
   const isSubmittingRef = useRef(false);
+  const isLoginRedirectingRef = useRef(false);
   const readPendingScore = useCallback((): PendingScore | null => {
     try {
       const pendingStr = localStorage.getItem("pendingScore");
@@ -103,13 +104,34 @@ export const ResultScreen = ({ score, gameName, playTime, onRestart }: ResultScr
   const requiresLoginForSubmit =
     !session || !isAuthenticated || !submitToken || isAuthSessionError(sessionError) || needsReauth;
 
+  // 점수 제출 중에는 "기록 중" 표시를 건드리면 안 되므로 로그인 이동이 걸어 둔 표시만 푼다.
+  const cancelLoginRedirect = useCallback(() => {
+    if (!isLoginRedirectingRef.current) return;
+    isLoginRedirectingRef.current = false;
+    isSubmittingRef.current = false;
+    setIsSubmitting(false);
+  }, []);
+
   const startLoginForSubmit = useCallback(() => {
     savePendingScore(false);
     hasAutoSubmitted.current = false;
+    isLoginRedirectingRef.current = true;
     isSubmittingRef.current = true;
     setIsSubmitting(true);
-    signIn("google");
-  }, [savePendingScore]);
+    signIn("google").catch(() => {
+      cancelLoginRedirect();
+      toast.error(t("apiUnavailable"), { id: "api-unavailable" });
+    });
+  }, [savePendingScore, cancelLoginRedirect, t]);
+
+  // 로그인 화면에서 뒤로 오면 브라우저가 떠나기 직전 화면을 그대로 되살려(bfcache) 표시가 남는다.
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) cancelLoginRedirect();
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, [cancelLoginRedirect]);
 
   // 점수 제출
   const handleSubmitScore = useCallback(

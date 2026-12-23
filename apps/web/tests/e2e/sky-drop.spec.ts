@@ -310,6 +310,63 @@ test("로그인 복귀의 기존 pendingScore가 시작 화면 뒤에 숨지 않
   expect(await page.evaluate(() => localStorage.getItem("pendingScore"))).toBeNull();
 });
 
+const openLoginRequiredResult = async (page: Page) => {
+  await page.route("**/api/auth/providers", route =>
+    route.fulfill({ json: { google: { id: "google", name: "Google", type: "oidc" } } }),
+  );
+  await page.route("**/api/auth/csrf", route =>
+    route.fulfill({ json: { csrfToken: "test-csrf-token" } }),
+  );
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "pendingScore",
+      JSON.stringify({
+        gameName: "sky-drop",
+        score: 1200,
+        timestamp: Date.now(),
+        playTime: 42,
+        requiresManualLogin: true,
+      }),
+    ),
+  );
+  await gotoWithRetry(page, path);
+  const submit = page.getByTestId("sky-drop-submit");
+  await expect(submit).toHaveText(game.loginAndSubmit);
+  await expect(submit).toBeEnabled();
+  return submit;
+};
+
+test("로그인 화면에서 뒤로 돌아오면 기록 중 상태를 풀고 다시 로그인할 수 있다", async ({
+  page,
+}) => {
+  // Playwright는 bfcache를 끄므로 로그인 이동 요청을 붙잡아 둔 채 복원 이벤트만 재현한다.
+  let signInRequests = 0;
+  await page.route("**/api/auth/signin/google*", () => {
+    signInRequests += 1;
+  });
+  const submit = await openLoginRequiredResult(page);
+  await submit.click();
+  await expect(submit).toHaveText(game.submitting);
+  await expect.poll(() => signInRequests).toBe(1);
+  await page.evaluate(() =>
+    window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })),
+  );
+  await expect(submit).toHaveText(game.loginAndSubmit);
+  await expect(submit).toBeEnabled();
+  await expect(page.getByTestId("sky-drop-restart")).toBeEnabled();
+  await submit.click();
+  await expect.poll(() => signInRequests).toBe(2);
+});
+
+test("로그인 이동 요청이 실패하면 기록 중 상태를 풀고 연결 오류를 알린다", async ({ page }) => {
+  await page.route("**/api/auth/signin/google*", route => route.abort());
+  const submit = await openLoginRequiredResult(page);
+  await submit.click();
+  await expect(page.getByText(game.apiUnavailable, { exact: true })).toBeVisible();
+  await expect(submit).toHaveText(game.loginAndSubmit);
+  await expect(submit).toBeEnabled();
+});
+
 for (const raw of [
   "{",
   "[]",
@@ -378,6 +435,29 @@ test("점수·플레이 시간 제출은 한 번만 실행하고 결과 ID로 �
     /\/ko-KR\/share\/0cba51f6-c832-4e29-97a5-b4f4677b63c1/,
   );
   expect(await page.evaluate(() => localStorage.getItem("pendingScore"))).toBeNull();
+});
+
+test("점수 제출 중에 복원 이벤트가 와도 기록 중 상태를 유지한다", async ({ page }) => {
+  await authenticate(page);
+  let release = () => {};
+  const held = new Promise<void>(resolve => {
+    release = resolve;
+  });
+  await page.route("**/game/result", async route => {
+    await held;
+    await route.fulfill({ json: { id: "0cba51f6-c832-4e29-97a5-b4f4677b63c1", score: 1200 } });
+  });
+  await gotoWithRetry(page, path);
+  const submit = page.getByTestId("sky-drop-submit");
+  await expect(submit).toHaveText(game.submitting);
+  await page.evaluate(() =>
+    window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })),
+  );
+  await page.clock.runFor(1000);
+  await expect(submit).toHaveText(game.submitting);
+  await expect(submit).toBeDisabled();
+  release();
+  await expect(submit).toHaveText(game.submitted);
 });
 
 for (const status of [401, 503]) {

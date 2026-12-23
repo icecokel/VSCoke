@@ -37,11 +37,12 @@ export const ContactDialog = ({ contact }: { contact: ResumeDocument["contact"] 
           <DialogTitle>{t("profile.proposalTitle")}</DialogTitle>
           <DialogDescription>{t("profile.proposalDescription")}</DialogDescription>
         </DialogHeader>
+        {/* aria-label은 보이는 값을 덮어쓰므로 동작 문구 뒤에 값을 넣어 함께 낭독되게 한다. */}
         {contact.email && (
           <Button asChild>
             <a
               href={`mailto:${contact.email}`}
-              aria-label={t("profile.sendEmail")}
+              aria-label={`${t("profile.sendEmail")}: ${contact.email}`}
               className="min-w-0"
             >
               <Mail />
@@ -52,7 +53,10 @@ export const ContactDialog = ({ contact }: { contact: ResumeDocument["contact"] 
         {contact.phone && (
           <div className="flex items-center gap-2">
             <Button asChild variant="outline" className="flex-1">
-              <a href={`tel:${contact.phone}`} aria-label={t("profile.call")}>
+              <a
+                href={`tel:${contact.phone}`}
+                aria-label={`${t("profile.call")}: ${contact.phone}`}
+              >
                 <Phone />
                 {contact.phone}
               </a>

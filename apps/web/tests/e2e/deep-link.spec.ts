@@ -82,14 +82,12 @@ test.describe("딥링크 직접 진입", () => {
     const { contact } = await fetchResumeDocument(page.request);
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole("link", { name: messages.profile.sendEmail })).toHaveAttribute(
-      "href",
-      `mailto:${contact.email}`,
-    );
-    await expect(dialog.getByRole("link", { name: messages.profile.call })).toHaveAttribute(
-      "href",
-      `tel:${contact.phone}`,
-    );
+    const emailLink = dialog.getByRole("link", { name: messages.profile.sendEmail });
+    await expect(emailLink).toHaveAttribute("href", `mailto:${contact.email}`);
+    await expect(emailLink).toHaveAccessibleName(`${messages.profile.sendEmail}: ${contact.email}`);
+    const phoneLink = dialog.getByRole("link", { name: messages.profile.call });
+    await expect(phoneLink).toHaveAttribute("href", `tel:${contact.phone}`);
+    await expect(phoneLink).toHaveAccessibleName(`${messages.profile.call}: ${contact.phone}`);
   });
 
   test("현재 이력서에 연결된 경력기술서를 포함해 인쇄할 수 있다", async ({ page }, testInfo) => {

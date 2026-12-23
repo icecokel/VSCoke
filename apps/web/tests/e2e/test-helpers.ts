@@ -70,6 +70,7 @@ export interface AppMessages {
     copied: string;
     qr: string;
     copyLink: string;
+    shareFail: string;
   };
   Game: {
     start: string;

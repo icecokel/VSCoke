@@ -2,10 +2,8 @@ import { expect, test } from "@playwright/test";
 import { gotoWithRetry, loadMessages, SUPPORTED_LOCALES } from "./test-helpers";
 
 for (const locale of SUPPORTED_LOCALES) {
-  test(`${locale} README QR 대화상자의 접근 이름과 닫기 버튼은 현재 언어를 따른다`, async ({
-    page,
-  }) => {
-    await gotoWithRetry(page, `/${locale}/readme`);
+  test(`${locale} QR 대화상자의 접근 이름과 닫기 버튼은 현재 언어를 따른다`, async ({ page }) => {
+    await gotoWithRetry(page, `/${locale}/blog`);
     const messages = loadMessages(locale);
     const trigger = page.getByRole("button", { name: messages.Share.qr, exact: true });
     await trigger.click();

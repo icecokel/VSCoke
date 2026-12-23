@@ -95,21 +95,15 @@ export const seedSyntheticResumes = async (apiUrl, writeKey, testDatabaseUrl) =>
     });
   }
   const resumes = await call("/resume-management/resumes");
-  const selections = [
-    ...["pe", "fe", "nexon"].flatMap(key =>
-      ["ko-KR", "en-US", "ja-JP"].map(locale => ({ key, locale })),
-    ),
-    { key: "ko-only", locale: "ko-KR" },
-    { key: "private", locale: "ko-KR" },
-  ];
-  for (const { key, locale } of selections) {
+  const locale = "ko-KR";
+  for (const key of ["pe", "fe", "targeted", "private"]) {
     const existing = resumes.find(resume => resume.key === key && resume.locale === locale);
     await call("/resume-management/versions", "POST", {
       key,
       locale,
-      kind: key === "nexon" ? "targeted" : "base",
+      kind: key === "targeted" ? "targeted" : "base",
       track: key === "fe" ? "front-end" : "product-engineer",
-      targetKey: key === "nexon" ? "synthetic-target" : null,
+      targetKey: key === "targeted" ? "synthetic-target" : null,
       visibility: key === "private" ? "private" : "public",
       expectedRevision: existing?.revision ?? 0,
       expectedCurrentVersionId: existing?.currentVersionId ?? null,

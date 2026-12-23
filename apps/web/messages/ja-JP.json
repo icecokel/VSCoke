@@ -890,9 +890,10 @@
     "experienceMonths": "{months}か月"
   },
   "resumeLocaleUnavailable": {
-    "title": "この言語の履歴書はまだ公開されていません",
-    "description": "現在、履歴書は韓国語のみで公開しています。同じ内容は韓国語の履歴書でご確認いただけます。",
-    "openDefaultLocale": "韓国語の履歴書を見る"
+    "title": "履歴書は韓国語のみで提供しています",
+    "description": "日本語版はありません。韓国語の履歴書を見るか、経歴について日本語で質問できます。",
+    "openDefaultLocale": "韓国語の履歴書を見る",
+    "askQuestion": "日本語で質問する"
   },
   "resumeDetail": {
     "languageNotice": "この文書の原文は韓国語です。"

@@ -98,7 +98,7 @@ export class ResumeConversationService
     request: CreateResumeConversationDto,
   ): Promise<ResumeConversationAccessDto> {
     if (request.channel === 'resume')
-      await this.assertSelection(request.resumeKey ?? 'pe', request.locale);
+      await this.assertSelection(request.resumeKey ?? 'pe');
     await this.purgeExpired();
     const token = randomBytes(32).toString('hex');
     const conversation = await this.conversations.save(
@@ -121,11 +121,10 @@ export class ResumeConversationService
     };
   }
 
-  private async assertSelection(key: string, locale: string): Promise<void> {
+  private async assertSelection(key: string): Promise<void> {
     await assertPublicResume(
       (sql, parameters) => this.conversations.query(sql, parameters),
       key,
-      locale,
     );
   }
 
@@ -159,10 +158,7 @@ export class ResumeConversationService
     )
       throw unavailable();
     if (conversation.channel === 'resume')
-      await this.assertSelection(
-        conversation.resumeKey ?? 'pe',
-        conversation.locale,
-      );
+      await this.assertSelection(conversation.resumeKey ?? 'pe');
     const turns = await this.turns.find({
       where: { conversationId: id },
       order: { createdAt: 'DESC', id: 'DESC' },
@@ -215,7 +211,7 @@ export class ResumeConversationService
     ) => Promise<ResumeRagChatResponseDto>,
   ): Promise<ResumeRagChatResponseDto> {
     if (channel === 'resume')
-      await this.assertSelection(request.resumeKey ?? 'pe', request.locale);
+      await this.assertSelection(request.resumeKey ?? 'pe');
     if (!request.conversationId) {
       if (request.requestId || token)
         throw new BadRequestException('conversationId is required');

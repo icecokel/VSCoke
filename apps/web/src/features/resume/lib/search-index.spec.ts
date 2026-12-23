@@ -11,7 +11,7 @@ const document: ResumeDocument = {
   versionId: "version",
   versionName: "v1",
   contentHash: "hash",
-  locale: "en-US",
+  locale: "ko-KR",
   name: "DB name",
   title: "DB title",
   contact: { email: "db@example.com", phone: "123" },
@@ -71,31 +71,29 @@ test("DB 이력서의 본문과 순서 및 회사·개인 프로젝트 상세 �
   assert.equal(changed[0].description, "DB name Changed in DB");
 });
 
-test("프로젝트 anchor는 세 언어와 PE/FE 문서에서 같고 문서 안에서 고유하다", async () => {
+test("프로젝트 anchor는 PE/FE 문서에서 같고 문서 안에서 고유하다", async () => {
   const { server, url } = await startResumeFixture();
   try {
     let expected: string[] | undefined;
     let expectedIds: string[] | undefined;
     for (const key of ["pe", "fe"]) {
-      for (const locale of ["ko-KR", "en-US", "ja-JP"]) {
-        const { data }: { data: ResumeDocument } = await (
-          await fetch(`${url}/resume?locale=${locale}&resume=${key}`)
-        ).json();
-        const ids = getResumeProjectAnchorIds(data).flat();
-        assert.equal(new Set(ids).size, ids.length);
-        if (expectedIds) assert.deepEqual(ids, expectedIds);
-        else expectedIds = ids;
-        const items = buildResumeSearchItems(data).filter(item =>
-          item.id.startsWith("profile:project:"),
-        );
-        const fragments = items
-          .filter(item => item.path.startsWith("/readme?"))
-          .map(item => new URL(item.path, url).hash);
-        assert.ok(fragments.every(fragment => fragment.length > 1));
-        assert.equal(new Set(fragments).size, fragments.length);
-        if (expected) assert.deepEqual(fragments, expected);
-        else expected = fragments;
-      }
+      const { data }: { data: ResumeDocument } = await (
+        await fetch(`${url}/resume?locale=ko-KR&resume=${key}`)
+      ).json();
+      const ids = getResumeProjectAnchorIds(data).flat();
+      assert.equal(new Set(ids).size, ids.length);
+      if (expectedIds) assert.deepEqual(ids, expectedIds);
+      else expectedIds = ids;
+      const items = buildResumeSearchItems(data).filter(item =>
+        item.id.startsWith("profile:project:"),
+      );
+      const fragments = items
+        .filter(item => item.path.startsWith("/readme?"))
+        .map(item => new URL(item.path, url).hash);
+      assert.ok(fragments.every(fragment => fragment.length > 1));
+      assert.equal(new Set(fragments).size, fragments.length);
+      if (expected) assert.deepEqual(fragments, expected);
+      else expected = fragments;
     }
   } finally {
     server.close();

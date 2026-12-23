@@ -19,7 +19,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/blog",
     "/hobby/espresso",
     "/hobby/recipes",
-    "/readme",
     "/game",
     "/game/sky-drop",
     "/game/wordle",
@@ -55,6 +54,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...localizedStaticUrls,
+    // 이력서는 기본 언어로만 제공한다. 다른 언어 주소는 색인하지 않는 안내 화면이다.
+    { url: `${siteUrl}/${routing.defaultLocale}/readme`, lastModified: new Date() },
     ...localizedPostUrls,
     ...localizedResumeUrls,
     ...localizedEspressoUrls,

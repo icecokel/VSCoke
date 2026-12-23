@@ -7,138 +7,127 @@ import { gotoWithRetry, waitForHistoryPaths } from "./test-helpers";
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL;
 
-for (const [locale, localeMessages] of [
-  ["ko-KR", messages],
-  ["en-US", englishMessages],
-  ["ja-JP", japaneseMessages],
-] as const) {
-  for (const key of ["empty-title", "empty-name", "empty-headings"]) {
-    test(`${locale} ${key} 빈 제목 fixture도 문서 제목과 연속된 계층을 유지한다`, async ({
-      page,
-      request,
-    }) => {
-      test.skip(process.env.PLAYWRIGHT_RESUME_FIXTURE !== "1", "테스트 fixture 서버가 필요합니다.");
-      const { data: document }: { data: ResumeDocument } = await (
-        await request.get(`${apiUrl}/resume?locale=${locale}&resume=${key}`)
-      ).json();
-      for (const path of ["readme", "resume/preview"]) {
-        await gotoWithRetry(page, `/${locale}/${path}?resume=${key}`);
-        const content =
-          path === "readme" ? page.getByRole("main") : page.getByTestId("resume-preview-document");
-        if (path === "readme" && document.careers.some(career => career.projects.length)) {
-          await content.getByRole("button", { name: localeMessages.readmePage.expand }).click();
-        }
-        const documentTitle =
+for (const key of ["empty-title", "empty-name", "empty-headings"]) {
+  test(`${key} 빈 제목 fixture도 문서 제목과 연속된 계층을 유지한다`, async ({ page, request }) => {
+    test.skip(process.env.PLAYWRIGHT_RESUME_FIXTURE !== "1", "테스트 fixture 서버가 필요합니다.");
+    const { data: document }: { data: ResumeDocument } = await (
+      await request.get(`${apiUrl}/resume?locale=ko-KR&resume=${key}`)
+    ).json();
+    for (const path of ["readme", "resume/preview"]) {
+      await gotoWithRetry(page, `/ko-KR/${path}?resume=${key}`);
+      const content =
+        path === "readme" ? page.getByRole("main") : page.getByTestId("resume-preview-document");
+      if (path === "readme" && document.careers.some(career => career.projects.length)) {
+        await content.getByRole("button", { name: messages.readmePage.expand }).click();
+      }
+      const documentTitle =
+        path === "readme"
+          ? document.title.trim() || document.name.trim()
+          : document.name.trim() || document.title.trim();
+      await expect.soft(content.locator("h1")).toHaveCount(1);
+      await expect
+        .soft(content.locator("h1"))
+        .toHaveText(documentTitle || messages.resumePreview.documentType);
+      const headings = await content.getByRole("heading").evaluateAll(elements =>
+        elements.map(element => ({
+          level: Number(element.tagName.slice(1)),
+          text: element.textContent?.trim() ?? "",
+        })),
+      );
+      expect.soft(headings.filter(heading => !heading.text)).toEqual([]);
+      for (let index = 1; index < headings.length; index += 1) {
+        expect
+          .soft(headings[index].level, headings[index].text)
+          .toBeLessThanOrEqual(headings[index - 1].level + 1);
+      }
+      for (const [index, career] of document.careers.entries()) {
+        const section =
           path === "readme"
-            ? document.title.trim() || document.name.trim()
-            : document.name.trim() || document.title.trim();
-        await expect.soft(content.locator("h1")).toHaveCount(1);
-        await expect
-          .soft(content.locator("h1"))
-          .toHaveText(documentTitle || localeMessages.resumePreview.documentType);
-        const headings = await content.getByRole("heading").evaluateAll(elements =>
+            ? content.locator(`#career_${index}`)
+            : content.locator(".resume-preview-career").nth(index);
+        const project = career.projects[0];
+        const companyLevel = path === "readme" ? 2 : 3;
+        const projectLevel = companyLevel + (career.company.trim() ? 1 : 0);
+        const descriptionLevel = projectLevel + (project.title.trim() ? 1 : 0);
+        const careerHeadings = await section.getByRole("heading").evaluateAll(elements =>
           elements.map(element => ({
             level: Number(element.tagName.slice(1)),
             text: element.textContent?.trim() ?? "",
           })),
         );
-        expect.soft(headings.filter(heading => !heading.text)).toEqual([]);
-        for (let index = 1; index < headings.length; index += 1) {
-          expect
-            .soft(headings[index].level, headings[index].text)
-            .toBeLessThanOrEqual(headings[index - 1].level + 1);
+        expect
+          .soft(careerHeadings)
+          .toEqual([
+            ...(career.company.trim() ? [{ level: companyLevel, text: career.company }] : []),
+            ...(project.title.trim() ? [{ level: projectLevel, text: project.title }] : []),
+            { level: descriptionLevel, text: "Synthetic subtitle" },
+          ]);
+        for (const description of project.descriptions) {
+          await expect(section.getByText(description.detail!, { exact: true })).toBeVisible();
         }
-        for (const [index, career] of document.careers.entries()) {
-          const section =
-            path === "readme"
-              ? content.locator(`#career_${index}`)
-              : content.locator(".resume-preview-career").nth(index);
-          const project = career.projects[0];
-          const companyLevel = path === "readme" ? 2 : 3;
-          const projectLevel = companyLevel + (career.company.trim() ? 1 : 0);
-          const descriptionLevel = projectLevel + (project.title.trim() ? 1 : 0);
-          const careerHeadings = await section.getByRole("heading").evaluateAll(elements =>
+      }
+    }
+  });
+}
+
+for (const key of ["pe", "fe"]) {
+  test(`${key} 이력서 제목 계층은 비어 있거나 단계를 건너뛰지 않는다`, async ({
+    page,
+    request,
+  }) => {
+    const { data: document }: { data: ResumeDocument } = await (
+      await request.get(`${apiUrl}/resume?locale=ko-KR&resume=${key}`)
+    ).json();
+    const query = key === "pe" ? "" : `?resume=${key}`;
+    for (const path of ["readme", "resume/preview"]) {
+      await gotoWithRetry(page, `/ko-KR/${path}${query}`);
+      const content =
+        path === "readme" ? page.getByRole("main") : page.getByTestId("resume-preview-document");
+      await expect(content.locator("h1")).toHaveCount(1);
+      await expect(content.locator("h1")).toHaveText(
+        path === "readme" ? document.title : document.name,
+      );
+      const headings = await content.locator("h1, h2, h3, h4, h5, h6").evaluateAll(elements =>
+        elements.map(element => ({
+          level: Number(element.tagName.slice(1)),
+          text: element.textContent?.trim() ?? "",
+        })),
+      );
+      expect(headings.filter(heading => !heading.text)).toEqual([]);
+      for (let index = 1; index < headings.length; index += 1) {
+        expect(headings[index].level, headings[index].text).toBeLessThanOrEqual(
+          headings[index - 1].level + 1,
+        );
+      }
+      const companyLevel = path === "readme" ? 2 : 3;
+      for (const [index, career] of document.careers.entries()) {
+        const section =
+          path === "readme"
+            ? content.locator(`#career_${index}`)
+            : content.locator(".resume-preview-career").nth(index);
+        const careerHeadings = await section
+          .locator("h1, h2, h3, h4, h5, h6")
+          .evaluateAll(elements =>
             elements.map(element => ({
               level: Number(element.tagName.slice(1)),
               text: element.textContent?.trim() ?? "",
             })),
           );
-          expect
-            .soft(careerHeadings)
-            .toEqual([
-              ...(career.company.trim() ? [{ level: companyLevel, text: career.company }] : []),
-              ...(project.title.trim() ? [{ level: projectLevel, text: project.title }] : []),
-              { level: descriptionLevel, text: "Synthetic subtitle" },
-            ]);
-          for (const description of project.descriptions) {
-            await expect(section.getByText(description.detail!, { exact: true })).toBeVisible();
-          }
-        }
-      }
-    });
-  }
-}
-
-for (const locale of ["ko-KR", "en-US", "ja-JP"]) {
-  for (const key of ["pe", "fe"]) {
-    test(`${locale} ${key} 이력서 제목 계층은 비어 있거나 단계를 건너뛰지 않는다`, async ({
-      page,
-      request,
-    }) => {
-      const { data: document }: { data: ResumeDocument } = await (
-        await request.get(`${apiUrl}/resume?locale=${locale}&resume=${key}`)
-      ).json();
-      const query = locale === "ja-JP" && key === "pe" ? "" : `?resume=${key}`;
-      for (const path of ["readme", "resume/preview"]) {
-        await gotoWithRetry(page, `/${locale}/${path}${query}`);
-        const content =
-          path === "readme" ? page.getByRole("main") : page.getByTestId("resume-preview-document");
-        await expect(content.locator("h1")).toHaveCount(1);
-        await expect(content.locator("h1")).toHaveText(
-          path === "readme" ? document.title : document.name,
-        );
-        const headings = await content.locator("h1, h2, h3, h4, h5, h6").evaluateAll(elements =>
-          elements.map(element => ({
-            level: Number(element.tagName.slice(1)),
-            text: element.textContent?.trim() ?? "",
-          })),
-        );
-        expect(headings.filter(heading => !heading.text)).toEqual([]);
-        for (let index = 1; index < headings.length; index += 1) {
-          expect(headings[index].level, headings[index].text).toBeLessThanOrEqual(
-            headings[index - 1].level + 1,
-          );
-        }
-        const companyLevel = path === "readme" ? 2 : 3;
-        for (const [index, career] of document.careers.entries()) {
-          const section =
-            path === "readme"
-              ? content.locator(`#career_${index}`)
-              : content.locator(".resume-preview-career").nth(index);
-          const careerHeadings = await section
-            .locator("h1, h2, h3, h4, h5, h6")
-            .evaluateAll(elements =>
-              elements.map(element => ({
-                level: Number(element.tagName.slice(1)),
-                text: element.textContent?.trim() ?? "",
+        expect(careerHeadings).toEqual([
+          { level: companyLevel, text: career.company },
+          ...career.projects.flatMap(project => [
+            { level: companyLevel + 1, text: project.title },
+            ...project.descriptions
+              .filter(description => description.subtitle.trim())
+              .map(description => ({
+                level: companyLevel + 2,
+                text: description.subtitle.trim(),
               })),
-            );
-          expect(careerHeadings).toEqual([
-            { level: companyLevel, text: career.company },
-            ...career.projects.flatMap(project => [
-              { level: companyLevel + 1, text: project.title },
-              ...project.descriptions
-                .filter(description => description.subtitle.trim())
-                .map(description => ({
-                  level: companyLevel + 2,
-                  text: description.subtitle.trim(),
-                })),
-            ]),
-          ]);
-        }
+          ]),
+        ]);
       }
-    });
-  }
+    }
+  });
 }
 
 for (const [locale, localeMessages] of [
@@ -152,7 +141,7 @@ for (const [locale, localeMessages] of [
   }) => {
     for (const key of ["pe", "fe"]) {
       const { data: document }: { data: ResumeDocument } = await (
-        await request.get(`${apiUrl}/resume?locale=${locale}&resume=${key}`)
+        await request.get(`${apiUrl}/resume?locale=ko-KR&resume=${key}`)
       ).json();
       const careerIndex = document.careers.findIndex(career =>
         career.projects.some(project => project.fileRef),
@@ -175,8 +164,13 @@ for (const [locale, localeMessages] of [
         (await page.locator('script[type="application/ld+json"]').textContent())!,
       );
       expect(jsonLd.inLanguage).toBe("ko-KR");
-      const back = page.getByRole("link", { name: localeMessages.resume.backToResume });
-      const returnPath = `/${locale}/readme?resume=${key}#career_${careerIndex}`;
+      const back = page.getByRole("link", {
+        name:
+          locale === "ko-KR"
+            ? localeMessages.resume.backToResume
+            : localeMessages.resumeLocaleUnavailable.openDefaultLocale,
+      });
+      const returnPath = `/ko-KR/readme?resume=${key}#career_${careerIndex}`;
       await expect(back).toHaveAttribute("href", returnPath);
       await back.click();
       await expect(page).toHaveURL(returnPath);
@@ -308,45 +302,41 @@ test.describe("이력서 조회", () => {
     expect(panelBox).not.toBeNull();
     expect(linkBox!.y + linkBox!.height).toBeLessThan(panelBox!.y);
   });
-  test("질문 버튼으로 본문 입력창에 이동하고 언어별 안내가 잘리지 않는다", async ({ page }) => {
+  test("질문 버튼으로 본문 입력창에 이동하고 안내가 잘리지 않는다", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    for (const locale of ["ko-KR", "en-US", "ja-JP"]) {
-      await gotoWithRetry(page, `/${locale}/readme`);
-      const input = page.getByTestId("resume-rag-chat-composer").getByRole("textbox");
-      await page.getByTestId("resume-rag-chat-trigger").click();
-      await expect(input).toBeFocused();
-      await expect(input).toBeInViewport();
-      await expect(input).toHaveValue("");
-      const { scrollHeight, clientHeight } = await input.evaluate(element => ({
-        scrollHeight: element.scrollHeight,
-        clientHeight: element.clientHeight,
-      }));
-      expect(scrollHeight, locale).toBeLessThanOrEqual(clientHeight);
-    }
+    await gotoWithRetry(page, "/ko-KR/readme");
+    const input = page.getByTestId("resume-rag-chat-composer").getByRole("textbox");
+    await page.getByTestId("resume-rag-chat-trigger").click();
+    await expect(input).toBeFocused();
+    await expect(input).toBeInViewport();
+    await expect(input).toHaveValue("");
+    const { scrollHeight, clientHeight } = await input.evaluate(element => ({
+      scrollHeight: element.scrollHeight,
+      clientHeight: element.clientHeight,
+    }));
+    expect(scrollHeight).toBeLessThanOrEqual(clientHeight);
   });
-  for (const locale of ["ko-KR", "en-US", "ja-JP"]) {
-    test(`${locale} 이력서와 검색 색인을 조회한다`, async ({ page, request }) => {
-      const response = await request.get(`${apiUrl}/resume?locale=${locale}`);
-      expect(response.ok()).toBeTruthy();
-      const { data } = await response.json();
+  test("이력서와 검색 색인을 조회한다", async ({ page, request }) => {
+    const response = await request.get(`${apiUrl}/resume?locale=ko-KR`);
+    expect(response.ok()).toBeTruthy();
+    const { data } = await response.json();
 
-      await gotoWithRetry(page, `/${locale}/readme`);
-      await expect(page.getByRole("heading", { name: data.title, exact: true })).toBeVisible();
+    await gotoWithRetry(page, "/ko-KR/readme");
+    await expect(page.getByRole("heading", { name: data.title, exact: true })).toBeVisible();
 
-      const search = await request.get(`/api/resume-search-index?locale=${locale}`);
-      expect(search.ok()).toBeTruthy();
-      const index = await search.json();
-      expect(
-        index.data.find((item: { id: string }) => item.id === "profile:readme").description,
-      ).toContain(data.name);
-      expect(
-        index.data.some(
-          (item: { path: string }) =>
-            item.path === `/resume/${data.personalProjects[0].fileRef}?resume=pe`,
-        ),
-      ).toBeTruthy();
-    });
-  }
+    const search = await request.get("/api/resume-search-index?locale=ko-KR");
+    expect(search.ok()).toBeTruthy();
+    const index = await search.json();
+    expect(
+      index.data.find((item: { id: string }) => item.id === "profile:readme").description,
+    ).toContain(data.name);
+    expect(
+      index.data.some(
+        (item: { path: string }) =>
+          item.path === `/resume/${data.personalProjects[0].fileRef}?resume=pe`,
+      ),
+    ).toBeTruthy();
+  });
 
   test("미리보기, 상세, 없는 상세와 사이트맵을 조회한다", async ({ page, request }) => {
     const document = await (await request.get(`${apiUrl}/resume?locale=ko-KR`)).json();
@@ -375,11 +365,19 @@ test.describe("이력서 조회", () => {
 
     const sitemap = await request.get("/sitemap.xml");
     expect(sitemap.ok()).toBeTruthy();
-    expect(await sitemap.text()).toContain(`/ja-JP/resume/${data.slug}`);
+    const sitemapXml = await sitemap.text();
+    expect(sitemapXml).toContain(`/ja-JP/resume/${data.slug}<`);
+    expect(sitemapXml.match(/\/[a-z]{2}-[A-Z]{2}\/readme</g)).toEqual(["/ko-KR/readme<"]);
+    for (const path of ["/readme", "/resume/preview"]) {
+      expect((await request.get(`/ko-KR${path}`)).headers().link ?? "").not.toContain("hreflang");
+    }
+    expect((await request.get(`/ko-KR/resume/${data.slug}`)).headers().link).toContain(
+      'hreflang="ja-JP"',
+    );
   });
 });
 
-test("선택 문서의 metadata·상세 복귀·미리보기·언어 전환이 같은 key를 유지한다", async ({
+test("선택 문서의 metadata·상세 복귀·미리보기와 다른 언어의 안내가 같은 key를 유지한다", async ({
   page,
   request,
 }) => {
@@ -418,10 +416,9 @@ test("선택 문서의 metadata·상세 복귀·미리보기·언어 전환이 �
   await page.locator("#menubar").getByText(messages.menu.language, { exact: true }).click();
   await page.getByRole("menuitem", { name: "English" }).click();
   await expect(page).toHaveURL(/\/en-US\/resume\/preview\?resume=fe$/);
-  const english = await (await request.get(`${apiUrl}/resume?locale=en-US&resume=fe`)).json();
   await expect(
-    page.getByTestId("resume-preview-document").getByText(english.data.title, { exact: true }),
-  ).toBeVisible();
+    page.getByRole("link", { name: englishMessages.resumeLocaleUnavailable.openDefaultLocale }),
+  ).toHaveAttribute("href", "/ko-KR/resume/preview?resume=fe");
 });
 
 test("미등록·비공개·현재 버전 없음과 없는 locale은 다른 문서로 대체하지 않는다", async ({
@@ -443,18 +440,83 @@ test("미등록·비공개·현재 버전 없음과 없는 locale은 다른 문�
   }
 });
 
-test("기본 언어에만 공개된 이력서는 404 대신 한국어 이력서로 안내한다", async ({ page }) => {
-  for (const path of ["/readme", "/resume/preview"]) {
-    const response = await page.goto(`/en-US${path}?resume=ko-only`);
-    expect(response?.status()).toBe(200);
-    const notice = page.getByTestId("resume-locale-unavailable");
-    await expect(notice).toBeVisible();
-    expect(new URL(page.url()).pathname).toBe(`/en-US${path}`);
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
-    await expect(notice.getByRole("link")).toHaveAttribute("href", `/ko-KR${path}?resume=ko-only`);
-  }
-  expect((await page.goto("/en-US/readme?resume=missing"))?.status()).toBe(404);
-});
+for (const [locale, localeMessages] of [
+  ["en-US", englishMessages],
+  ["ja-JP", japaneseMessages],
+] as const) {
+  test(`${locale} 이력서 주소는 본문 대신 한국어 이력서로 안내한다`, async ({ page, request }) => {
+    const { data }: { data: ResumeDocument } = await (
+      await request.get(`${apiUrl}/resume?locale=ko-KR`)
+    ).json();
+    const copy = localeMessages.resumeLocaleUnavailable;
+    for (const path of ["/readme", "/resume/preview"]) {
+      const response = await page.goto(`/${locale}${path}`);
+      expect(response?.status()).toBe(200);
+      const notice = page.getByTestId("resume-locale-unavailable");
+      await expect(notice.getByRole("heading", { name: copy.title, exact: true })).toBeVisible();
+      await expect(page).toHaveURL(`/${locale}${path}`);
+      await expect(page).toHaveTitle(copy.title);
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+      await expect(page.getByText(data.title, { exact: true })).toHaveCount(0);
+      await expect(notice.getByRole("link", { name: copy.openDefaultLocale })).toHaveAttribute(
+        "href",
+        `/ko-KR${path}?resume=pe`,
+      );
+      await expect(notice.getByRole("link", { name: copy.askQuestion })).toHaveAttribute(
+        "href",
+        `/${locale}/resume/question?resume=pe`,
+      );
+    }
+    await page.getByRole("link", { name: copy.openDefaultLocale }).click();
+    await expect(page).toHaveURL("/ko-KR/resume/preview?resume=pe");
+    await expect(page.getByTestId("resume-preview-document")).toBeVisible();
+    expect((await page.goto(`/${locale}/readme?resume=missing`))?.status()).toBe(404);
+  });
+
+  test(`${locale} 검색에는 이력서 본문 없이 안내로 가는 README만 남는다`, async ({
+    page,
+    request,
+  }) => {
+    const search = await request.get(`/api/resume-search-index?locale=${locale}`);
+    expect(search.ok()).toBeTruthy();
+    expect(await search.json()).toEqual({ data: [] });
+
+    const indexed = page.waitForResponse(response =>
+      response.url().includes("/api/resume-search-index"),
+    );
+    await gotoWithRetry(page, `/${locale}`);
+    await page
+      .getByRole("button", { name: localeMessages.sidebar.search, exact: true })
+      .first()
+      .click();
+    await indexed;
+    const panel = page.locator("[data-slot='sidebar-content']");
+    await panel.getByRole("combobox").fill("README.md");
+    const option = panel.getByRole("option");
+    await expect(option).toHaveCount(1);
+    await expect(
+      panel.getByRole("button", { name: localeMessages.sidebar.searchRetry }),
+    ).toHaveCount(0);
+    await option.click();
+    await expect(page).toHaveURL(`/${locale}/readme?resume=pe`);
+    await expect(page.getByTestId("resume-locale-unavailable")).toBeVisible();
+  });
+
+  test(`${locale} 이력 질문은 안내 화면에서 열어 계속 쓸 수 있다`, async ({ page }) => {
+    await gotoWithRetry(page, `/${locale}/readme`);
+    await page
+      .getByRole("link", { name: localeMessages.resumeLocaleUnavailable.askQuestion })
+      .click();
+    await expect(page).toHaveURL(`/${locale}/resume/question?resume=pe`);
+    await expect(
+      page.getByRole("heading", { name: localeMessages.resumeRag.title, exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("textbox", { name: localeMessages.resumeRag.composerLabel }),
+    ).toBeEnabled();
+    expect((await page.goto(`/${locale}/resume/question?resume=missing`))?.status()).toBe(404);
+  });
+}
 
 test("문서 버전 갱신이 다음 조회에 반영되고 다른 문서는 바뀌지 않는다", async ({
   page,
@@ -519,11 +581,16 @@ test("링크가 있는 문서는 README와 미리보기에 같은 링크를 표�
 
 test("교육·자격·링크가 모두 빈 문서는 빈 섹션을 표시하지 않는다", async ({ page, request }) => {
   test.skip(process.env.PLAYWRIGHT_RESUME_FIXTURE !== "1", "테스트 fixture 서버가 필요합니다.");
-  const { data } = await (await request.get(`${apiUrl}/resume?locale=ko-KR&resume=ko-only`)).json();
+  const { data } = await (
+    await request.get(`${apiUrl}/resume?locale=ko-KR&resume=without-extras`)
+  ).json();
   expect(data.education).toEqual([]);
   expect(data.certifications).toEqual([]);
   expect(data.links).toEqual([]);
-  for (const route of ["/ko-KR/readme?resume=ko-only", "/ko-KR/resume/preview?resume=ko-only"]) {
+  for (const route of [
+    "/ko-KR/readme?resume=without-extras",
+    "/ko-KR/resume/preview?resume=without-extras",
+  ]) {
     await gotoWithRetry(page, route);
     await expect(
       page.getByRole("heading", { name: messages.profile.education, exact: true }),

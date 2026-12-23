@@ -21,7 +21,13 @@ for (const locale of SUPPORTED_LOCALES) {
     page,
   }) => {
     const messages = loadMessages(locale);
-    const company = messages.resume.careers.oprimed.company;
+    const company = "Fixture company";
+    const resumeItem: SearchItem = {
+      id: "profile:project:fixture",
+      type: "profile",
+      title: `${company} · Project`,
+      path: "/readme",
+    };
     let pending: Route | undefined;
     await page.route("**/api/hobby-search-index**", route => route.fulfill({ json: { data: [] } }));
     await page.route("**/api/resume-search-index**", route => {
@@ -36,7 +42,7 @@ for (const locale of SUPPORTED_LOCALES) {
     );
     await expect(panel.getByText(messages.sidebar.searchNoResult, { exact: true })).toHaveCount(0);
     await expect.poll(() => Boolean(pending)).toBe(true);
-    await pending!.fulfill({ response: await pending!.fetch() });
+    await pending!.fulfill({ json: { data: [resumeItem] } });
     const options = panel.getByRole("option");
     await expect(options.first()).toContainText(company);
     await expect(status).toHaveText(
@@ -137,7 +143,13 @@ test("늦게 도착한 이력 색인으로 목록이 줄어도 현재 선택과 
   await input.press("ArrowDown");
   await expect(page.getByRole("option").nth(2)).toHaveAttribute("aria-selected", "true");
   await expect.poll(() => Boolean(pending)).toBe(true);
-  await pending!.fulfill({ json: { data: [] } });
+  const resumeItem: SearchItem = {
+    id: "profile:readme",
+    type: "profile",
+    title: "Fixture resume",
+    path: "/readme",
+  };
+  await pending!.fulfill({ json: { data: [resumeItem] } });
   await expect(page.getByRole("option")).toHaveCount(2);
   await expect(page.getByRole("option").first()).toHaveAttribute("aria-selected", "true");
   await input.press("ArrowUp");

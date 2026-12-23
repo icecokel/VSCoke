@@ -258,15 +258,16 @@ export const useSearchIndex = (): SearchIndex => {
   );
   const items = useMemo(
     () => [
-      ...(resume.status === "ready" ? resume.items : []),
+      ...resume.items,
       ...staticItems.filter(
         item =>
-          (item.id !== "profile:readme" || resume.status !== "ready") &&
+          // 이력서를 제공하지 않는 언어는 색인이 비어 있어 기본 README 항목을 남긴다.
+          !resume.items.some(({ id }) => id === item.id) &&
           (item.id !== "game:beat-jev" || isJevEnabled === true),
       ),
       ...hobby.items,
     ],
-    [staticItems, isJevEnabled, resume.status, resume.items, hobby.items],
+    [staticItems, isJevEnabled, resume.items, hobby.items],
   );
 
   return {

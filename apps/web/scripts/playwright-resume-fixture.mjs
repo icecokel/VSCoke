@@ -8,59 +8,56 @@ import { espressoBeans, recipes } from "../tests/fixtures/hobby-api.ts";
 const webRoot = fileURLToPath(new URL("..", import.meta.url));
 const readJson = path => JSON.parse(readFileSync(`${webRoot}/${path}`, "utf8"));
 const careers = readJson("src/constants/resume-data.json");
-const legacyDocuments = ["ko-KR", "en-US", "ja-JP"].map(locale => {
-  const { resume, profile } = readJson(`messages/${locale}.json`);
-  return {
-    locale,
-    name: resume.name,
-    title: resume.title,
-    contact: resume.contact,
-    introduction: resume.introduction,
-    totalExperience: resume.totalExperience,
-    lastUpdated: "2026.09",
-    careers: careers.map(career => {
-      const { projects, ...content } = resume.careers[career.id];
-      return {
-        id: career.id,
-        ...content,
-        projects: [
-          ...career.projects.map(project => ({
-            id: project.id,
-            ...projects[project.id],
-            ...(project.fileRef ? { fileRef: project.fileRef } : {}),
-          })),
-          ...(career.id === "oprimed"
-            ? ["developmentTooling", "backendOperations"].map((id, index) => {
-                const description = projects.medicalFrontendProductization.descriptions[index + 1];
-                return { id, title: description.subtitle, descriptions: [description] };
-              })
-            : []),
-        ],
-      };
-    }),
-    education: resume.education,
-    skills: resume.skills,
-    certifications: resume.certifications.map((certification, index) =>
-      index === 0
-        ? { ...certification, name: profile.hybridCourse, details: [profile.hybridDesc] }
-        : certification,
-    ),
-    links: resume.links,
-    personalProjects: [
-      {
-        id: "worxphere",
-        ...resume.personalProjects.worxphere,
-        fileRef: "worxphere-recruitment-board",
-      },
-    ],
-  };
-});
+const { resume, profile } = readJson("messages/ko-KR.json");
+const baseDocument = {
+  locale: "ko-KR",
+  name: resume.name,
+  title: resume.title,
+  contact: resume.contact,
+  introduction: resume.introduction,
+  totalExperience: resume.totalExperience,
+  lastUpdated: "2026.09",
+  careers: careers.map(career => {
+    const { projects, ...content } = resume.careers[career.id];
+    return {
+      id: career.id,
+      ...content,
+      projects: [
+        ...career.projects.map(project => ({
+          id: project.id,
+          ...projects[project.id],
+          ...(project.fileRef ? { fileRef: project.fileRef } : {}),
+        })),
+        ...(career.id === "oprimed"
+          ? ["developmentTooling", "backendOperations"].map((id, index) => {
+              const description = projects.medicalFrontendProductization.descriptions[index + 1];
+              return { id, title: description.subtitle, descriptions: [description] };
+            })
+          : []),
+      ],
+    };
+  }),
+  education: resume.education,
+  skills: resume.skills,
+  certifications: resume.certifications.map((certification, index) =>
+    index === 0
+      ? { ...certification, name: profile.hybridCourse, details: [profile.hybridDesc] }
+      : certification,
+  ),
+  links: resume.links,
+  personalProjects: [
+    {
+      id: "worxphere",
+      ...resume.personalProjects.worxphere,
+      fileRef: "worxphere-recruitment-board",
+    },
+  ],
+};
 const resumeKeys = [
   "pe",
   "fe",
   "worxphere",
-  "nexon",
-  "ko-only",
+  "without-extras",
   "empty-title",
   "empty-name",
   "empty-headings",
@@ -68,132 +65,128 @@ const resumeKeys = [
   "print",
   "inline-code",
 ];
-const documents = resumeKeys.flatMap((key, index) =>
-  legacyDocuments
-    .filter(document => key !== "ko-only" || document.locale === "ko-KR")
-    .map(document => {
-      const documentId = `00000000-0000-4000-8000-${String(index + 1).padStart(12, "0")}`;
-      const content =
-        key === "pe"
-          ? document
-          : {
-              ...document,
-              name: `Fixture ${key}`,
-              title: `Fixture ${key} · ${document.locale} · v1`,
-              introduction: [`Synthetic ${key} resume fixture`],
-              personalProjects: key === "fe" ? [] : document.personalProjects,
-              ...(key === "fe"
-                ? {
-                    education: [
-                      {
-                        school: "Synthetic education-only course",
-                        major: "Synthetic web and app development training",
-                        period: "2020.03",
-                        status: "Synthetic course",
-                      },
+const documents = resumeKeys.map((key, index) => {
+  const documentId = `00000000-0000-4000-8000-${String(index + 1).padStart(12, "0")}`;
+  const content =
+    key === "pe"
+      ? baseDocument
+      : {
+          ...baseDocument,
+          name: `Fixture ${key}`,
+          title: `Fixture ${key} · ${baseDocument.locale} · v1`,
+          introduction: [`Synthetic ${key} resume fixture`],
+          personalProjects: key === "fe" ? [] : baseDocument.personalProjects,
+          ...(key === "fe"
+            ? {
+                education: [
+                  {
+                    school: "Synthetic education-only course",
+                    major: "Synthetic web and app development training",
+                    period: "2020.03",
+                    status: "Synthetic course",
+                  },
+                ],
+                careers: baseDocument.careers.map((career, careerIndex) => ({
+                  ...career,
+                  achievement: `Synthetic career achievement ${careerIndex + 1}: ${"Validated delivery and product improvements. ".repeat(6)}\nReact · TypeScript`,
+                  projects: career.projects.map((project, projectIndex) => ({
+                    ...project,
+                    descriptions: project.descriptions.map((description, descriptionIndex) => ({
+                      ...description,
+                      ...(careerIndex === 0 && projectIndex === 0 && descriptionIndex === 0
+                        ? {
+                            achievement:
+                              "Synthetic description achievement\nPreserved result and technical context",
+                          }
+                        : {}),
+                    })),
+                  })),
+                })),
+                certifications: [],
+                skills: [],
+                links: [],
+              }
+            : {}),
+          ...(key === "print"
+            ? {
+                careers: baseDocument.careers.map((career, careerIndex) => ({
+                  ...career,
+                  projects: career.projects.map(project => ({
+                    ...project,
+                    ...(project.fileRef
+                      ? { fileRef: careerIndex === 0 ? "print-figure" : "print-markdown" }
+                      : {}),
+                  })),
+                })),
+              }
+            : {}),
+          ...(key === "inline-code"
+            ? {
+                careers: baseDocument.careers.slice(0, 1).map(career => ({
+                  ...career,
+                  projects: career.projects.slice(0, 1).map(project => ({
+                    ...project,
+                    descriptions: [
+                      { subtitle: "Synthetic subtitle", tasks: ["Group with `Promise.all`."] },
                     ],
-                    careers: document.careers.map((career, careerIndex) => ({
-                      ...career,
-                      achievement: `Synthetic career achievement ${careerIndex + 1}: ${"Validated delivery and product improvements. ".repeat(6)}\nReact · TypeScript`,
-                      projects: career.projects.map((project, projectIndex) => ({
-                        ...project,
-                        descriptions: project.descriptions.map((description, descriptionIndex) => ({
-                          ...description,
-                          ...(careerIndex === 0 && projectIndex === 0 && descriptionIndex === 0
-                            ? {
-                                achievement:
-                                  "Synthetic description achievement\nPreserved result and technical context",
-                              }
-                            : {}),
-                        })),
-                      })),
-                    })),
-                    certifications: [],
-                    skills: [],
-                    links: [],
-                  }
-                : {}),
-              ...(key === "print"
-                ? {
-                    careers: document.careers.map((career, careerIndex) => ({
-                      ...career,
-                      projects: career.projects.map(project => ({
-                        ...project,
-                        ...(project.fileRef
-                          ? { fileRef: careerIndex === 0 ? "print-figure" : "print-markdown" }
-                          : {}),
-                      })),
-                    })),
-                  }
-                : {}),
-              ...(key === "inline-code"
-                ? {
-                    careers: document.careers.slice(0, 1).map(career => ({
-                      ...career,
-                      projects: career.projects.slice(0, 1).map(project => ({
-                        ...project,
-                        descriptions: [
-                          { subtitle: "Synthetic subtitle", tasks: ["Group with `Promise.all`."] },
-                        ],
-                      })),
-                    })),
-                  }
-                : {}),
-              ...(key === "ko-only" ? { education: [], certifications: [], links: [] } : {}),
-              ...(key.startsWith("empty-")
-                ? {
-                    title: key === "empty-name" ? document.title : "",
-                    name: key === "empty-title" ? document.name : "   ",
-                    careers: [
-                      { company: "", title: "" },
-                      { company: "   ", title: "Synthetic project" },
-                      { company: "Synthetic company", title: "   " },
-                      { company: "Synthetic company", title: "Synthetic project" },
-                    ].map((headings, careerIndex) => ({
-                      ...document.careers[0],
-                      id: `empty-career-${careerIndex}`,
-                      company: headings.company,
-                      projects: [
-                        {
-                          ...document.careers[0].projects[0],
-                          title: headings.title,
-                          descriptions: ["", "   ", "Synthetic subtitle"].map(
-                            (subtitle, descriptionIndex) => ({
-                              ...document.careers[0].projects[0].descriptions[0],
-                              subtitle,
-                              detail: `Synthetic detail ${careerIndex}-${descriptionIndex}`,
-                            }),
-                          ),
-                        },
-                      ],
-                    })),
-                  }
-                : {}),
-              ...(key === "anchor-collisions"
-                ? {
-                    careers: document.careers
-                      .filter(career => career.id === "oprimed")
-                      .map(career => ({
-                        ...career,
-                        projects: ["", "duplicate"].flatMap(id =>
-                          career.projects
-                            .filter(project => !project.fileRef)
-                            .map(project => ({ ...project, id })),
-                        ),
-                      })),
-                  }
-                : {}),
-            };
-      return {
-        ...content,
-        key,
-        documentId,
-        versionId: documentId.replace("4000", "4001"),
-        versionName: "v1",
-        contentHash: createHash("sha256").update(JSON.stringify(content)).digest("hex"),
-      };
-    }),
-);
+                  })),
+                })),
+              }
+            : {}),
+          ...(key === "without-extras" ? { education: [], certifications: [], links: [] } : {}),
+          ...(key.startsWith("empty-")
+            ? {
+                title: key === "empty-name" ? baseDocument.title : "",
+                name: key === "empty-title" ? baseDocument.name : "   ",
+                careers: [
+                  { company: "", title: "" },
+                  { company: "   ", title: "Synthetic project" },
+                  { company: "Synthetic company", title: "   " },
+                  { company: "Synthetic company", title: "Synthetic project" },
+                ].map((headings, careerIndex) => ({
+                  ...baseDocument.careers[0],
+                  id: `empty-career-${careerIndex}`,
+                  company: headings.company,
+                  projects: [
+                    {
+                      ...baseDocument.careers[0].projects[0],
+                      title: headings.title,
+                      descriptions: ["", "   ", "Synthetic subtitle"].map(
+                        (subtitle, descriptionIndex) => ({
+                          ...baseDocument.careers[0].projects[0].descriptions[0],
+                          subtitle,
+                          detail: `Synthetic detail ${careerIndex}-${descriptionIndex}`,
+                        }),
+                      ),
+                    },
+                  ],
+                })),
+              }
+            : {}),
+          ...(key === "anchor-collisions"
+            ? {
+                careers: baseDocument.careers
+                  .filter(career => career.id === "oprimed")
+                  .map(career => ({
+                    ...career,
+                    projects: ["", "duplicate"].flatMap(id =>
+                      career.projects
+                        .filter(project => !project.fileRef)
+                        .map(project => ({ ...project, id })),
+                    ),
+                  })),
+              }
+            : {}),
+        };
+  return {
+    ...content,
+    key,
+    documentId,
+    versionId: documentId.replace("4000", "4001"),
+    versionName: "v1",
+    contentHash: createHash("sha256").update(JSON.stringify(content)).digest("hex"),
+  };
+});
 
 const details = readdirSync(`${webRoot}/resume-detail`)
   .filter(file => file.endsWith(".mdx"))

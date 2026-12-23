@@ -387,6 +387,34 @@ describe('ResumeConversationService PostgreSQL integration', () => {
     },
   );
 
+  it.each(['en-US', 'ja-JP'])(
+    '한국어 이력서만 공개돼 있어도 %s 이력 질문을 시작하고 복원한다',
+    async (locale) => {
+      const access = await createConversation({
+        channel: 'resume',
+        locale,
+        resumeKey,
+      });
+      const generate = jest.fn().mockResolvedValue(answer);
+      await service.runTurn(
+        {
+          conversationId: access.id,
+          requestId: randomUUID(),
+          question: '언어 검증',
+          locale,
+          resumeKey,
+        },
+        access.token,
+        'resume',
+        generate,
+      );
+      expect(generate).toHaveBeenCalledTimes(1);
+      expect(
+        (await service.history(access.id, access.token)).turns,
+      ).toHaveLength(1);
+    },
+  );
+
   it('DB 재연결과 서비스 재생성 후 기록·접근키·후속 맥락을 복원한다', async () => {
     const access = await createConversation();
     const request = {

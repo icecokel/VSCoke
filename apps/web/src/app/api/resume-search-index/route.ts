@@ -12,9 +12,10 @@ export async function GET(request: NextRequest) {
   if (!routing.locales.some(candidate => candidate === locale)) {
     return NextResponse.json({ data: [] }, { status: 404 });
   }
+  // 이력서를 제공하지 않는 언어의 검색 결과에 한국어 경력을 섞지 않는다.
+  if (locale !== routing.defaultLocale) return NextResponse.json({ data: [] });
   try {
     const document = await getResumeDocument(
-      locale,
       (request.nextUrl.searchParams.getAll("resume").length > 1
         ? ""
         : request.nextUrl.searchParams.get("resume")) ?? "pe",

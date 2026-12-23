@@ -380,15 +380,17 @@ describe('공통 DB 원문 선택', () => {
     }
   });
 
-  it('미등록·비공개 선택은 기존 원문으로 우회하지 않는다', async () => {
+  it('미등록·비공개 선택은 한국어 문서로 판단하고 기존 원문으로 우회하지 않는다', async () => {
     const { service, query, embed } = createHarness();
     query.mockResolvedValue([]);
     await expect(
-      service.assertSelection({ locale: 'ko-KR', resumeKey: 'private' }),
+      service.assertSelection({ resumeKey: 'private' }),
     ).rejects.toThrow('Resume not found');
     expect(query).toHaveBeenCalledWith(
-      expect.stringContaining("r.visibility = 'public'"),
-      ['private', 'ko-KR'],
+      expect.stringMatching(
+        /r\.locale = 'ko-KR'[\s\S]+r\.visibility = 'public'/,
+      ),
+      ['private'],
     );
     expect(embed).not.toHaveBeenCalled();
   });

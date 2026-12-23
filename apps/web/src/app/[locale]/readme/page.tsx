@@ -11,9 +11,10 @@ import {
   resumePath,
   type ResumeSearchParams,
 } from "@/features/resume/lib/resume-selection";
+import { routing } from "@/i18n/routing";
 import { ApiError } from "@/lib/api-client";
 import { siteUrl } from "@/lib/site-url";
-import { getResumeDocument, isResumeOnlyInDefaultLocale } from "@/services/resume-service";
+import { getResumeDocument } from "@/services/resume-service";
 
 export const dynamic = "force-dynamic";
 
@@ -22,15 +23,11 @@ interface ReadmePageProps {
   searchParams: Promise<ResumeSearchParams>;
 }
 
-// 기본 언어에만 공개된 이력서는 null로 구분해 404 대신 기본 언어 이력서 안내를 보여 준다.
-const getDocument = cache(async (locale: string, key: string) => {
+const getDocument = cache(async (key: string) => {
   try {
-    return await getResumeDocument(locale, key);
+    return await getResumeDocument(key);
   } catch (error) {
-    if (error instanceof ApiError && error.status === 404) {
-      if (await isResumeOnlyInDefaultLocale(locale, key)) return null;
-      notFound();
-    }
+    if (error instanceof ApiError && error.status === 404) notFound();
     throw error;
   }
 });
@@ -41,8 +38,8 @@ export const generateMetadata = async ({
 }: ReadmePageProps): Promise<Metadata> => {
   const { locale } = await params;
   const key = getResumeKey((await searchParams).resume);
-  const document = await getDocument(locale, key);
-  if (!document) {
+  const document = await getDocument(key);
+  if (locale !== routing.defaultLocale) {
     const t = await getTranslations("resumeLocaleUnavailable");
     return { title: t("title"), robots: { index: false, follow: true } };
   }
@@ -68,12 +65,13 @@ export const generateMetadata = async ({
 const ReadmePage = async ({ params, searchParams }: ReadmePageProps) => {
   const { locale } = await params;
   const key = getResumeKey((await searchParams).resume);
-  const document = await getDocument(locale, key);
-  if (!document) return <ResumeLocaleUnavailable path={resumePath("/readme", key)} />;
+  const document = await getDocument(key);
+  if (locale !== routing.defaultLocale)
+    return <ResumeLocaleUnavailable path="/readme" resumeKey={key} />;
   return (
     <>
       <ResumeRagPageViewTracker surface="readme" />
-      <Profile key={`${locale}:${key}:${document.versionId}`} document={document}>
+      <Profile key={`${key}:${document.versionId}`} document={document}>
         <ReadmeResumeQuestionComposer resumeKey={key} />
       </Profile>
     </>

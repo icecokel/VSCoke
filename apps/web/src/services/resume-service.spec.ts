@@ -13,7 +13,7 @@ test("이력서와 상세 목록은 응답 wrapper를 풀고 캐시 없이 요�
     await import("./resume-service");
   const requests: Array<{ url: string; cache?: RequestCache }> = [];
   const payloads = [
-    { locale: "ja-JP", name: "DB name" },
+    { locale: "ko-KR", name: "DB name" },
     [{ slug: "project" }],
     { slug: "project", content: "DB content" },
   ];
@@ -22,11 +22,11 @@ test("이력서와 상세 목록은 응답 wrapper를 풀고 캐시 없이 요�
     return Response.json({ success: true, data: payloads[requests.length - 1] });
   };
 
-  assert.deepEqual(await getResumeDocument("ja-JP"), payloads[0]);
+  assert.deepEqual(await getResumeDocument(), payloads[0]);
   assert.deepEqual(await getResumeDetails(), payloads[1]);
   assert.deepEqual(await getResumeDetailBySlug("project"), payloads[2]);
   assert.deepEqual(requests, [
-    { url: "https://api.example.com/resume?locale=ja-JP&resume=pe", cache: "no-store" },
+    { url: "https://api.example.com/resume?locale=ko-KR&resume=pe", cache: "no-store" },
     { url: "https://api.example.com/resume/details", cache: "no-store" },
     { url: "https://api.example.com/resume/details/project", cache: "no-store" },
   ]);
@@ -44,7 +44,7 @@ test("없는 상세만 null로 변환하고 문서 부재와 API 장애는 호�
 
   assert.equal(await getResumeDetailBySlug("missing"), null);
   await assert.rejects(
-    getResumeDocument("ko-KR"),
+    getResumeDocument(),
     (error: unknown) => error instanceof ApiError && error.status === 404,
   );
   status = 400;
@@ -63,10 +63,10 @@ test("없는 상세만 null로 변환하고 문서 부재와 API 장애는 호�
   );
 });
 
-test("선택 문서와 미리보기 묶음을 같은 key·locale로 캐시 없이 요청한다", async () => {
+test("선택 문서와 미리보기 묶음을 같은 key로 한국어에서 캐시 없이 요청한다", async () => {
   const { getResumeDocument, getResumePreview } = await import("./resume-service");
   const requests: string[] = [];
-  const document = { key: "fe", locale: "en-US", versionId: "version-2" };
+  const document = { key: "fe", locale: "ko-KR", versionId: "version-2" };
   globalThis.fetch = async (input, init) => {
     requests.push(String(input));
     assert.equal(init?.cache, "no-store");
@@ -75,11 +75,11 @@ test("선택 문서와 미리보기 묶음을 같은 key·locale로 캐시 없�
       data: requests.length === 1 ? document : { document, details: [] },
     });
   };
-  assert.deepEqual(await getResumeDocument("en-US", "fe"), document);
-  assert.deepEqual(await getResumePreview("en-US", "fe"), { document, details: [] });
+  assert.deepEqual(await getResumeDocument("fe"), document);
+  assert.deepEqual(await getResumePreview("fe"), { document, details: [] });
   assert.deepEqual(requests, [
-    "https://api.example.com/resume?locale=en-US&resume=fe",
-    "https://api.example.com/resume/preview?locale=en-US&resume=fe",
+    "https://api.example.com/resume?locale=ko-KR&resume=fe",
+    "https://api.example.com/resume/preview?locale=ko-KR&resume=fe",
   ]);
 });
 
@@ -93,44 +93,17 @@ test("잘못된 명시 key는 요청하지 않고 누락 상세 bundle503은 재
   };
   for (const key of ["", "PE", "with space", "x".repeat(81)]) {
     await assert.rejects(
-      getResumeDocument("ko-KR", key),
+      getResumeDocument(key),
       error => error instanceof ApiError && error.status === 404,
     );
     await assert.rejects(
-      getResumePreview("ko-KR", key),
+      getResumePreview(key),
       error => error instanceof ApiError && error.status === 404,
     );
   }
   assert.equal(requests, 0);
   await assert.rejects(
-    getResumePreview("ko-KR", "fe"),
-    error => error instanceof ApiError && error.status === 503,
-  );
-});
-
-test("요청 언어에 없는 이력서는 기본 언어 공개 여부만 확인하고 API 장애는 전달한다", async () => {
-  const { isResumeOnlyInDefaultLocale } = await import("./resume-service");
-  const { ApiError } = await import("@/lib/api-client");
-  const requests: string[] = [];
-  let status = 200;
-  globalThis.fetch = async input => {
-    if (String(input).endsWith("/client-errors")) return new Response(null, { status: 202 });
-    requests.push(String(input));
-    if (status !== 200) return Response.json({ message: "Unavailable" }, { status });
-    return Response.json({ success: true, data: { key: "pe", locale: "ko-KR" } });
-  };
-
-  assert.equal(await isResumeOnlyInDefaultLocale("ko-KR", "pe"), false);
-  assert.equal(await isResumeOnlyInDefaultLocale("en-US", "pe"), true);
-  status = 404;
-  assert.equal(await isResumeOnlyInDefaultLocale("ja-JP", "missing"), false);
-  assert.deepEqual(requests, [
-    "https://api.example.com/resume?locale=ko-KR&resume=pe",
-    "https://api.example.com/resume?locale=ko-KR&resume=missing",
-  ]);
-  status = 503;
-  await assert.rejects(
-    isResumeOnlyInDefaultLocale("en-US", "pe"),
+    getResumePreview("fe"),
     error => error instanceof ApiError && error.status === 503,
   );
 });

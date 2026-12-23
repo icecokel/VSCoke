@@ -10,15 +10,15 @@ export const publicResumeCondition = (alias: string): string =>
      WHERE version.id = ${alias}.current_version_id AND version.deleted_at IS NULL)
    AND ${publicDependencyCondition(`d.resume_version_id = ${alias}.current_version_id`)}`;
 
+// 이력서는 한국어 문서만 공개한다. 질문과 답변 언어가 달라도 한국어 문서의 공개 여부로 판단한다.
 export const assertPublicResume = async (
   query: (sql: string, parameters: unknown[]) => Promise<unknown>,
   key: string,
-  locale: string,
 ): Promise<void> => {
   const rows: unknown = await query(
-    `SELECT r.id FROM resumes r WHERE r.key = $1 AND r.locale = $2
+    `SELECT r.id FROM resumes r WHERE r.key = $1 AND r.locale = 'ko-KR'
       AND ${publicResumeCondition('r')} LIMIT 1`,
-    [key, locale],
+    [key],
   );
   if (!Array.isArray(rows) || rows.length === 0)
     throw new NotFoundException('Resume not found');

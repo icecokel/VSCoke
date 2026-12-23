@@ -5,16 +5,9 @@ import { ResumePreviewActions } from "@/features/resume-preview/components/resum
 import { InlineCodeText } from "@/features/resume/components/inline-code-text";
 import { ResumeLocaleUnavailable } from "@/features/resume/components/resume-locale-unavailable";
 import { calculateTotalExperience } from "@/features/resume/lib/total-experience";
-import {
-  getResumePreview,
-  isResumeOnlyInDefaultLocale,
-  type ResumePreview,
-} from "@/services/resume-service";
-import {
-  getResumeKey,
-  resumePath,
-  type ResumeSearchParams,
-} from "@/features/resume/lib/resume-selection";
+import { getResumePreview, type ResumePreview } from "@/services/resume-service";
+import { getResumeKey, type ResumeSearchParams } from "@/features/resume/lib/resume-selection";
+import { routing } from "@/i18n/routing";
 import { ApiError } from "@/lib/api-client";
 import { notFound } from "next/navigation";
 import { cache } from "react";
@@ -24,15 +17,11 @@ interface ResumePreviewPageProps {
   searchParams: Promise<ResumeSearchParams>;
 }
 
-// 기본 언어에만 공개된 이력서는 null로 구분해 404 대신 기본 언어 이력서 안내를 보여 준다.
-const getPreview = cache(async (locale: string, key: string) => {
+const getPreview = cache(async (key: string) => {
   try {
-    return await getResumePreview(locale, key);
+    return await getResumePreview(key);
   } catch (error) {
-    if (error instanceof ApiError && error.status === 404) {
-      if (await isResumeOnlyInDefaultLocale(locale, key)) return null;
-      notFound();
-    }
+    if (error instanceof ApiError && error.status === 404) notFound();
     throw error;
   }
 });
@@ -63,12 +52,11 @@ export const generateMetadata = async ({
   searchParams,
 }: ResumePreviewPageProps): Promise<Metadata> => {
   const { locale } = await params;
-  const preview = await getPreview(locale, getResumeKey((await searchParams).resume));
-  if (!preview) {
+  const { document } = await getPreview(getResumeKey((await searchParams).resume));
+  if (locale !== routing.defaultLocale) {
     const tUnavailable = await getTranslations("resumeLocaleUnavailable");
     return { title: tUnavailable("title"), robots: { index: false, follow: true } };
   }
-  const { document } = preview;
   const t = await getTranslations("resumePreview");
 
   return {
@@ -85,9 +73,10 @@ const ResumePreviewPage = async ({ params, searchParams }: ResumePreviewPageProp
     getTranslations("profile"),
     getTranslations("resume"),
     getTranslations("achievement"),
-    getPreview(locale, key),
+    getPreview(key),
   ]);
-  if (!preview) return <ResumeLocaleUnavailable path={resumePath("/resume/preview", key)} />;
+  if (locale !== routing.defaultLocale)
+    return <ResumeLocaleUnavailable path="/resume/preview" resumeKey={key} />;
   const { document, details: careerDetails } = preview;
   const tDescription = await getTranslations("descriptionItem");
   const { contact, introduction } = document;

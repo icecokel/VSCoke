@@ -18,6 +18,14 @@
     "reference": "Error ID: {eventId}",
     "retry": "Try again"
   },
+  "signInError": {
+    "title": "Sign-in was not completed",
+    "description": "Google sign-in was cancelled or something went wrong along the way. You can sign in again or go back to the page you were on.",
+    "retry": "Sign in with Google again",
+    "back": "Back to where you were",
+    "gameCenter": "Go to Game Center",
+    "retryFailed": "Could not open the sign-in page. Please try again shortly."
+  },
   "menu": {
     "file": "File",
     "openProject": "Open Project",
@@ -609,6 +617,7 @@
     "resumeQuestion": "Resume Questions",
     "resumePreview": "Resume Preview",
     "share": "Shared Result",
+    "signInError": "Sign-in",
     "readmeTitle": "README.md",
     "readmeFrontendTitle": "README.md · FE",
     "readmeVariantTitle": "README.md · {variant}",

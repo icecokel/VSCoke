@@ -21,11 +21,12 @@ const DevUsefulSitesForDesign1Post = () => {
         {"주소 : "}
         <PostLink href={"https://regexr.com/"}>https:&#47;&#47;regexr.com/</PostLink>
       </PostParagraph>
-      <PostParagraph>{" [RegExr: Learn, Build, & Test RegEx"}</PostParagraph>
+      <PostParagraph>
+        <PostLink href={"https://regexr.com/"}>{"RegExr: Learn, Build, & Test RegEx"}</PostLink>
+      </PostParagraph>
       <PostParagraph>
         RegExr is an online tool to learn, build, &amp; test Regular Expressions (RegEx / RegExp).
       </PostParagraph>
-      <PostParagraph>regexr.com](https:&#47;&#47;regexr.com/)</PostParagraph>
       <PostParagraph>
         {
           " 해당 사이트는 정규식을 확인할 수 있는 사이트입니다. 개발을 진행하다 보면 정규식을 사용할 때가 종종 있는데, 자주 사용하지는 않다 보니, 매번 검색하게 되더라고요."
@@ -46,12 +47,13 @@ const DevUsefulSitesForDesign1Post = () => {
           <PostLink href={"https://jsonlint.com/"}>https:&#47;&#47;jsonlint.com/</PostLink>
         </PostStrong>
       </PostParagraph>
-      <PostParagraph>{" [The JSON Validator"}</PostParagraph>
+      <PostParagraph>
+        <PostLink href={"https://jsonlint.com/"}>{"The JSON Validator"}</PostLink>
+      </PostParagraph>
       <PostParagraph>
         JSONLint is the free online validator and reformatter tool for JSON, a lightweight
         data-interchange format.
       </PostParagraph>
-      <PostParagraph>jsonlint.com](https:&#47;&#47;jsonlint.com/)</PostParagraph>
       <PostParagraph>
         {
           " 해당 사이트는 밉게 정리되어있는 JSON 형식을 보기 이쁘게 정리해주는 사이트입니다. 이 사이트 외에 몇몇 사이트를 사용해 봤지만, JSON안에 Array가 있어도 이쁘게 정리해주고, 정리된 JSON을 복사해도 정리된 상태를 유지해주는 사이트였던 것으로 기억합니다. "
@@ -75,15 +77,16 @@ const DevUsefulSitesForDesign1Post = () => {
         </PostStrong>
       </PostParagraph>
       <PostParagraph>
-        {
-          " [SQLines - Online SQL Conversion - SQL Scripts, DDL, Queries, Views, Stored Procedures, Triggers, Embedded SQL"
-        }
+        <PostLink href={"http://www.sqlines.com/online"}>
+          {
+            "SQLines - Online SQL Conversion - SQL Scripts, DDL, Queries, Views, Stored Procedures, Triggers, Embedded SQL"
+          }
+        </PostLink>
       </PostParagraph>
       <PostParagraph>
         -- Please use the desktop version to convert large SQL scripts, -- or if there are any
         issues with Online conversion. -- Feel free to contact us at support@sqlines.com
       </PostParagraph>
-      <PostParagraph>www.sqlines.com](http:&#47;&#47;www.sqlines.com/online)</PostParagraph>
       <PostParagraph>
         {
           " 해당 사이트는 쿼리를 컨버터 해주는 사이트입니다. 100%의 정확도를 지녔다고는 말씀 못드리지만, 참고용으로 사용할 수 있는 사이트 입니다. Oracle에서 MySql 로 바꾸는 등 갑작스레 개발환경 또는 다른 목적에 의해 같은 쿼리를 다른 DBMS에서 동작되도록 짜야 할 때가 있을때 유용한 사이트 입니다. "

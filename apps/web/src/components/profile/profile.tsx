@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   Check,
   ChevronDown,
@@ -17,6 +17,11 @@ import { ShareLinkButton } from "@/components/share/share-link-button";
 import { ShareQrDialog } from "@/components/share/share-qr-dialog";
 import { Button } from "@/components/ui/button";
 import { ReadmeQuestionTrigger } from "@/features/resume-rag/components/readme-question-trigger";
+import {
+  getReadmeEntryId,
+  readReadmeReturnState,
+  saveReadmeViewState,
+} from "@/features/resume/lib/readme-view-state";
 import { resumePath } from "@/features/resume/lib/resume-selection";
 import type { ResumeDocument } from "@/services/resume-service";
 import { ContactDialog } from "./contact-dialog";
@@ -33,6 +38,9 @@ interface ProfileProps {
 const Profile = ({ document: resume, children }: ProfileProps) => {
   const t = useTranslations();
   const [expanded, setExpanded] = useState(false);
+  useEffect(() => {
+    if (readReadmeReturnState()?.isIntroExpanded) setExpanded(true);
+  }, []);
   const { name, title, introduction, careers, education, certifications, personalProjects, links } =
     resume;
   const role =
@@ -113,7 +121,10 @@ const Profile = ({ document: resume, children }: ProfileProps) => {
                     className={styles.more}
                     aria-expanded={expanded}
                     aria-controls="introduction"
-                    onClick={() => setExpanded(!expanded)}
+                    onClick={() => {
+                      setExpanded(!expanded);
+                      saveReadmeViewState(getReadmeEntryId(), { isIntroExpanded: !expanded });
+                    }}
                   >
                     {t(expanded ? "readmePage.less" : "readmePage.more")}
                     <ChevronDown />

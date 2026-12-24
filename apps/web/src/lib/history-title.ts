@@ -16,7 +16,8 @@ export const getHistoryTitle = (
       | "home"
       | "resumeQuestion"
       | "resumePreview"
-      | "share",
+      | "share"
+      | "signInError",
     values?: Record<string, string>,
   ) => string,
   options: HistoryTitleOptions = {},
@@ -36,6 +37,7 @@ export const getHistoryTitle = (
   if (pathname === "/resume/preview") return t("resumePreview");
   if (pathname === "/package") return "package.json";
   if (/^\/share\/[^/]+$/.test(pathname)) return t("share");
+  if (pathname === "/auth/error") return t("signInError");
 
   const slug = pathname.split("/").pop() || pathname;
   if (/^\/resume\/[^/]+$/.test(pathname)) {

@@ -649,6 +649,56 @@ test("경력과 설명의 achievement를 README와 미리보기에 같은 원문
   }
 });
 
+test("경력 성과의 마지막 기술 줄은 README와 미리보기에서 성과와 따로 표시한다", async ({
+  page,
+  request,
+}) => {
+  test.skip(process.env.PLAYWRIGHT_RESUME_FIXTURE !== "1", "테스트 fixture 서버가 필요합니다.");
+  const { data }: { data: ResumeDocument } = await (
+    await request.get(`${apiUrl}/resume?locale=ko-KR&resume=career-skills`)
+  ).json();
+  const expected = [
+    { summary: "", skills: ["Synthetic Alpha", "Synthetic Beta", "Synthetic Gamma"] },
+    {
+      summary: "Synthetic career summary line one\nSynthetic career summary line two",
+      skills: ["Synthetic Delta", "Synthetic Epsilon"],
+    },
+    { summary: data.careers[2].achievement!, skills: [] },
+  ];
+  expect(data.careers.map(career => career.achievement)).toEqual(
+    expected.map(({ summary, skills }) =>
+      [summary, skills.length ? `기술: ${skills.join(", ")}` : ""].filter(Boolean).join("\n"),
+    ),
+  );
+
+  await gotoWithRetry(page, "/ko-KR/resume/preview?resume=career-skills");
+  for (const [index, { summary, skills }] of expected.entries()) {
+    const career = page.locator(".resume-preview-career").nth(index);
+    await expect(career.getByText(messages.achievement.label, { exact: true })).toHaveCount(
+      summary ? 1 : 0,
+    );
+    if (summary) await expect(career.getByText(summary, { exact: true })).toBeVisible();
+    const skillLine = career.getByTestId("resume-preview-career-skills");
+    if (skills.length) {
+      await expect(skillLine).toHaveText(
+        `${messages.descriptionItem.techStack} ${skills.join(", ")}`,
+      );
+    } else {
+      await expect(skillLine).toHaveCount(0);
+    }
+    await expect(career.getByText(/기술\s*:/)).toHaveCount(0);
+  }
+
+  await gotoWithRetry(page, "/ko-KR/readme?resume=career-skills");
+  for (const [index, { summary, skills }] of expected.entries()) {
+    const career = page.locator(`#career_${index}`);
+    if (summary) await expect(career.getByText(summary, { exact: true })).toBeVisible();
+    for (const skill of skills)
+      await expect(career.getByText(skill, { exact: true })).toBeVisible();
+    await expect(career.getByText(/기술\s*:/)).toHaveCount(0);
+  }
+});
+
 test("README에서 소개와 회사별 프로젝트를 접고 전체를 다시 펼친다", async ({ page, request }) => {
   const { data }: { data: ResumeDocument } = await (
     await request.get(`${apiUrl}/resume?locale=ko-KR`)

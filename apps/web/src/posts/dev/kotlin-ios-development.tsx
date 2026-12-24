@@ -11,9 +11,10 @@ const DevKotlinIosDevelopmentPost = () => {
           kotlinlang.org/docs/reference/native-overview.html
         </PostLink>
       </PostParagraph>
-      <PostParagraph>{" [Kotlin/Native - Kotlin Programming Language"}</PostParagraph>
       <PostParagraph>
-        kotlinlang.org](https:&#47;&#47;kotlinlang.org/docs/reference/native-overview.html)
+        <PostLink href={"https://kotlinlang.org/docs/reference/native-overview.html"}>
+          {"Kotlin/Native - Kotlin Programming Language"}
+        </PostLink>
       </PostParagraph>
       <PostParagraph>
         {"를 보니 ... 다른 부분에서 도 많이 쓰고 있는 듯하다. "}

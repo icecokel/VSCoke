@@ -110,13 +110,16 @@ const DevPuttyInstallGuidePost = () => {
       <PostParagraph>
         <PostLink href={"https://www.putty.org/"}>www.putty.org/</PostLink>
       </PostParagraph>
-      <PostParagraph>{" [Download PuTTY - a free SSH and telnet client for Windows"}</PostParagraph>
+      <PostParagraph>
+        <PostLink href={"https://www.putty.org/"}>
+          {"Download PuTTY - a free SSH and telnet client for Windows"}
+        </PostLink>
+      </PostParagraph>
       <PostParagraph>
         Is Bitvise affiliated with PuTTY? Bitvise is not affiliated with PuTTY. We develop our SSH
         Server for Windows, which is compatible with PuTTY. Many PuTTY users are therefore our users
         as well. From time to time, they need to find the PuTTY download link. W
       </PostParagraph>
-      <PostParagraph>www.putty.org](https:&#47;&#47;www.putty.org/)</PostParagraph>
       <PostImage
         alt={""}
         src={

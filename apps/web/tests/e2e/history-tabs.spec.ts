@@ -686,6 +686,50 @@ test.describe("히스토리 탭 상태머신", () => {
     await expect(rail.locator("div[id='/readme'] button[aria-current='page']")).toHaveCount(1);
   });
 
+  test.describe("hover가 없는 터치 화면", () => {
+    test.use({ viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true });
+
+    test("비활성 탭의 오른쪽 끝을 눌러도 닫지 않고 그 탭으로 전환한다", async ({ page }) => {
+      const locale = getTestLocale();
+      const messages = loadMessages(locale);
+      const closeName = new RegExp(`^${escapeRegExp(messages.historyTabs.close)}: `);
+      await installHistoryFixture(page, [
+        { path: "/readme", title: "README", isActive: false, lastAccessedAt: Date.now() },
+        { path: "/blog", title: "blog", isActive: true, lastAccessedAt: Date.now() },
+      ]);
+      await visit(page, `/${locale}/blog`);
+      expect(await page.evaluate(() => matchMedia("(hover: none)").matches)).toBe(true);
+      const rail = page.getByTestId("history-tab-rail");
+      const inactiveTab = rail.locator("div[id='/readme']");
+      const hiddenClose = inactiveTab.getByRole("button", { name: closeName });
+      await expect(hiddenClose).toHaveCSS("opacity", "0");
+      const closeBox = (await hiddenClose.boundingBox())!;
+      await page.touchscreen.tap(closeBox.x + closeBox.width / 2, closeBox.y + closeBox.height / 2);
+      await expect(page).toHaveURL(new RegExp(`/${escapeRegExp(locale)}/readme$`));
+      await expect(inactiveTab.locator("button[aria-current='page']")).toHaveCount(1);
+      await expect(rail.locator("div[id='/blog']")).toHaveCount(1);
+
+      // 활성 탭의 닫기 버튼은 보이므로 터치로 닫을 수 있다.
+      const activeClose = inactiveTab.getByRole("button", { name: closeName });
+      await expect(activeClose).toHaveCSS("opacity", "1");
+      await activeClose.tap();
+      await expect(rail.locator("div[id='/readme']")).toHaveCount(0);
+      await expect(page).toHaveURL(new RegExp(`/${escapeRegExp(locale)}/blog$`));
+
+      // 키보드로 초점을 주면 비활성 탭의 닫기 버튼도 보이고 동작한다.
+      await visit(page, `/${locale}/readme`);
+      const blogClose = rail.locator("div[id='/blog']").getByRole("button", { name: closeName });
+      await expect(blogClose).toHaveCSS("opacity", "0");
+      await rail.locator("div[id='/blog'] > button").first().focus();
+      await page.keyboard.press("Tab");
+      await expect(blogClose).toBeFocused();
+      await expect(blogClose).toHaveCSS("opacity", "1");
+      await page.keyboard.press("Enter");
+      await expect(rail.locator("div[id='/blog']")).toHaveCount(0);
+      await expect(page).toHaveURL(new RegExp(`/${escapeRegExp(locale)}/readme$`));
+    });
+  });
+
   test("FE와 PE 문서는 별개 탭으로 새로고침과 뒤로·앞으로 이동에도 유지한다", async ({
     page,
     request,

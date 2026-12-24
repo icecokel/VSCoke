@@ -12,13 +12,14 @@ const JournalGuidoVanRossumMicrosoftPost = () => {
           zdnet.co.kr/view/?no=20201113094632
         </PostLink>
       </PostParagraph>
-      <PostParagraph>{" [파이썬 창시자 귀도 반 로섬, 마이크로소프트 입사"}</PostParagraph>
+      <PostParagraph>
+        <PostLink href={"https://zdnet.co.kr/view/?no=20201113094632"}>
+          {"파이썬 창시자 귀도 반 로섬, 마이크로소프트 입사"}
+        </PostLink>
+      </PostParagraph>
       <PostParagraph>
         파이썬의 창시자인 올해 64세의 귀도 반 로섬이 마이크로소프트에 입사했다.12일(현지시간) 미국
         지디넷에 따르면, 귀도 반 로섬은 트위터에 은퇴가 지루해서 마이크로소프트 ...
-      </PostParagraph>
-      <PostParagraph>
-        zdnet.co.kr](https:&#47;&#47;zdnet.co.kr/view/?no=20201113094632)
       </PostParagraph>
       <PostHorizontalRule />
       <PostParagraph>

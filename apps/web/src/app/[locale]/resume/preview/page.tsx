@@ -4,6 +4,7 @@ import { MDXRemote } from "next-mdx-remote/rsc";
 import { ResumePreviewActions } from "@/features/resume-preview/components/resume-preview-actions";
 import { InlineCodeText } from "@/features/resume/components/inline-code-text";
 import { ResumeLocaleUnavailable } from "@/features/resume/components/resume-locale-unavailable";
+import { splitCareerAchievement } from "@/features/resume/lib/career-achievement";
 import { calculateTotalExperience } from "@/features/resume/lib/total-experience";
 import { getResumePreview, type ResumePreview } from "@/services/resume-service";
 import { getResumeKey, type ResumeSearchParams } from "@/features/resume/lib/resume-selection";
@@ -138,6 +139,11 @@ const ResumePreviewPage = async ({ params, searchParams }: ResumePreviewPageProp
           <div className="divide-y divide-gray-300">
             {document.careers.map(career => {
               const ProjectHeading = career.company.trim() ? "h4" : "h3";
+              // README와 같은 기준으로 마지막 기술 목록 줄을 성과에서 떼어 낸다.
+              const achievementParts = career.achievement
+                ? splitCareerAchievement(career.achievement)
+                : null;
+              const achievement = achievementParts ? achievementParts.summary : career.achievement;
               return (
                 <section
                   key={career.id}
@@ -229,13 +235,24 @@ const ResumePreviewPage = async ({ params, searchParams }: ResumePreviewPageProp
                       );
                     })}
                   </div>
-                  {career.achievement && (
+                  {achievement && (
                     <div className="mt-4 border-l-2 border-blue-400 bg-blue-50 px-3 py-2">
                       <p className="text-xs font-semibold text-blue-700">{tAchievement("label")}</p>
                       <p className="mt-1 whitespace-pre-line text-sm leading-6 text-gray-700">
-                        {career.achievement}
+                        {achievement}
                       </p>
                     </div>
+                  )}
+                  {achievementParts && achievementParts.skills.length > 0 && (
+                    <p
+                      className="mt-3 text-xs leading-5 text-gray-600"
+                      data-testid="resume-preview-career-skills"
+                    >
+                      <span className="font-semibold text-gray-700">
+                        {tDescription("techStack")}
+                      </span>{" "}
+                      {achievementParts.skills.join(", ")}
+                    </p>
                   )}
                 </section>
               );

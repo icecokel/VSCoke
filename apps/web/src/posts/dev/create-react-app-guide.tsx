@@ -45,14 +45,15 @@ const DevCreateReactAppGuidePost = () => {
           code.visualstudio.com/download
         </PostLink>
       </PostParagraph>
-      <PostParagraph>{" [Download Visual Studio Code - Mac, Linux, Windows"}</PostParagraph>
+      <PostParagraph>
+        <PostLink href={"https://code.visualstudio.com/download"}>
+          {"Download Visual Studio Code - Mac, Linux, Windows"}
+        </PostLink>
+      </PostParagraph>
       <PostParagraph>
         Visual Studio Code is free and available on your favorite platform - Linux, macOS, and
         Windows. Download Visual Studio Code to experience a redefined code editor, optimized for
         building and debugging modern web and cloud applications.
-      </PostParagraph>
-      <PostParagraph>
-        code.visualstudio.com](https:&#47;&#47;code.visualstudio.com/download)
       </PostParagraph>
       <PostParagraph>
         해당 URL을 타고 들어가 Visual Studio Code (약칭 VSCode)를 본인에 OS에 맞는 버전으로 설치를
@@ -69,11 +70,12 @@ const DevCreateReactAppGuidePost = () => {
       <PostParagraph>
         <PostLink href={"https://nodejs.org/en/"}>nodejs.org/en/</PostLink>
       </PostParagraph>
-      <PostParagraph>{" [Node.js"}</PostParagraph>
+      <PostParagraph>
+        <PostLink href={"https://nodejs.org/en/"}>{"Node.js"}</PostLink>
+      </PostParagraph>
       <PostParagraph>
         Node.js® is a JavaScript runtime built on Chrome&apos;s V8 JavaScript engine.
       </PostParagraph>
-      <PostParagraph>nodejs.org](https:&#47;&#47;nodejs.org/en/)</PostParagraph>
       <PostParagraph>해당 URL을 타고 들어가 npm을 설치합니다.</PostParagraph>
       <PostParagraph>
         왼쪽은 가장많은 유저가 사용하는 즉, 가장 안정적인 버전이고, 오른쪽은 가장 최신의 버전입니다.

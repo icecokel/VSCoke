@@ -181,14 +181,13 @@ const DevHtmlMistakes1Post = () => {
         </PostLink>
       </PostParagraph>
       <PostParagraph>
-        {" [HTML autocomplete 특성 - HTML: Hypertext Markup Language | MDN"}
+        <PostLink href={"https://developer.mozilla.org/ko/docs/Web/HTML/Attributes/autocomplete"}>
+          {"HTML autocomplete 특성 - HTML: Hypertext Markup Language | MDN"}
+        </PostLink>
       </PostParagraph>
       <PostParagraph>
         autocomplete 특성을 사용하면 사용자 에이전트의 자동완성을 허용할 양식 입력 필드를 지정할 수
         있으며, 사용자 에이전트에게 어떤 정보에 대한 자동완성을 원하는지 안내할 수도 있습니다.
-      </PostParagraph>
-      <PostParagraph>
-        developer.mozilla.org](https:&#47;&#47;developer.mozilla.org/ko/docs/Web/HTML/Attributes/autocomplete)
       </PostParagraph>
       <PostParagraph>
         자동 완성에 대한 부분인데, password가 자동되는 것이 문제가 될 수 있으니 막으라고 하는

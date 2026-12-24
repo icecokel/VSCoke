@@ -35,6 +35,12 @@ const scrollToProgress = async (page: Page, progress: number) => {
   }, progress);
   await expectProgress(page, progress);
 };
+/** 읽기 위치는 첫 복원 때 이력 항목에 표시를 남긴다. 그 전에 한 스크롤은 복원이 덮어쓴다. */
+const waitForReadingPosition = async (page: Page) => {
+  await expect
+    .poll(() => page.evaluate(() => typeof window.history.state?.vscokeBlogReadingEntry))
+    .toBe("string");
+};
 const openBlog = async (page: Page, path: string) => {
   const mobileTrigger = page.getByTestId("sidebar-trigger-mobile");
   const isMobile = await mobileTrigger.isVisible();
@@ -124,6 +130,84 @@ test.describe("문서 읽기 상태 복원", () => {
     await expect(page).toHaveURL(`/en-US${article}`);
     await expect(page.getByRole("progressbar", { name: en.blog.detail.progress })).toBeVisible();
     await expectProgress(page, 0.3);
+  });
+
+  test("다이어그램이 있는 글은 여러 번 오가도 읽던 위치가 밀리지 않는다", async ({ page }) => {
+    // 넓은 화면에서 탐색기를 열면 본문 폭이 달라져 같은 비율의 위치도 달라진다. 탭만으로 오가도록
+    // 두 탭을 먼저 만든다. 탭 줄이 없는 휴대폰 폭에서는 탐색기가 본문을 덮기만 하므로 Back·Forward로 오간다.
+    await gotoWithRetry(page, `/ko-KR${comparison}`);
+    await waitForHistoryPaths(page, [comparison]);
+    await gotoWithRetry(page, `/ko-KR${article}`);
+    // 원문 코드가 그림으로 바뀌며 높이가 달라진다. 그림이 모두 그려진 뒤의 위치를 기준으로 삼는다.
+    const diagrams = page.getByTestId("blog-post").locator("[role='img'] > svg[id^='mermaid-']");
+    await expect(diagrams).toHaveCount(2);
+    await scrollToProgress(page, 0.6);
+    const readScrollTop = () => scrollContainer(page).evaluate(element => element.scrollTop);
+    const scrollTop = await readScrollTop();
+    const rail = page.getByTestId("history-tab-rail");
+    const hasTabs = await rail.isVisible();
+    const tab = (path: string) => rail.locator(`[id="${path}"] > button`).first();
+
+    for (let round = 1; round <= 4; round += 1) {
+      if (hasTabs) await tab(comparison).click();
+      else if (round === 1) await openBlog(page, comparison);
+      else await page.goForward();
+      await expect(page).toHaveURL(`/ko-KR${comparison}`);
+      await expect(page.getByTestId("benchmark-explorer")).toHaveAttribute("data-ready", "true");
+      // 다시 연 글은 원문 코드를 거치지 않고 첫 화면부터 그림으로 그려야 높이가 달라지지 않는다.
+      await page.evaluate(path => {
+        const counts: number[] = [];
+        (window as unknown as { diagramCountsPerFrame: number[] }).diagramCountsPerFrame = counts;
+        const count = () => {
+          const post = document.querySelector("[data-testid='blog-post']");
+          if (post && window.location.pathname.endsWith(path)) {
+            counts.push(post.querySelectorAll("[role='img'] > svg[id^='mermaid-']").length);
+          }
+          if (counts.length < 10) requestAnimationFrame(count);
+        };
+        requestAnimationFrame(count);
+      }, article);
+      if (hasTabs) await tab(article).click();
+      else await page.goBack();
+      await expect(page).toHaveURL(`/ko-KR${article}`);
+      await expect(diagrams).toHaveCount(2);
+      await expect
+        .poll(() =>
+          page.evaluate(
+            () => (window as unknown as { diagramCountsPerFrame: number[] }).diagramCountsPerFrame,
+          ),
+        )
+        .toEqual(Array.from({ length: 10 }, () => 2));
+      await expect
+        .poll(async () => Math.abs((await readScrollTop()) - scrollTop), {
+          message: `${round}번째 복귀의 위치 오차(px)`,
+        })
+        .toBeLessThan(3);
+    }
+  });
+
+  test("문서를 다시 받아 돌아와도 늦게 그려진 다이어그램이 읽던 위치를 밀지 않는다", async ({
+    page,
+  }) => {
+    await gotoWithRetry(page, `/ko-KR${article}`);
+    const diagrams = page.getByTestId("blog-post").locator("[role='img'] > svg[id^='mermaid-']");
+    await expect(diagrams).toHaveCount(2);
+    await scrollToProgress(page, 0.6);
+    const readScrollTop = () => scrollContainer(page).evaluate(element => element.scrollTop);
+    const scrollTop = await readScrollTop();
+
+    for (let round = 1; round <= 3; round += 1) {
+      await gotoWithRetry(page, "/ko-KR/blog/dashboard");
+      await expect(page.getByTestId("blog-dashboard-title-search-input")).toBeVisible();
+      await page.goBack();
+      await expect(page).toHaveURL(`/ko-KR${article}`);
+      await expect(diagrams).toHaveCount(2);
+      await expect
+        .poll(async () => Math.abs((await readScrollTop()) - scrollTop), {
+          message: `${round}번째 복귀의 위치 오차(px)`,
+        })
+        .toBeLessThan(3);
+    }
   });
 
   test("목차 이동 후 Back하면 해시 없는 이력의 읽기 위치로 돌아간다", async ({
@@ -284,6 +368,7 @@ test.describe("문서 읽기 상태 복원", () => {
       }
       const count = await cards.count();
       const card = cards.nth(count - 1);
+      await waitForReadingPosition(page);
       await card.scrollIntoViewIfNeeded();
       const readScrollTop = () => scrollContainer(page).evaluate(element => element.scrollTop);
       const scrollTop = await readScrollTop();

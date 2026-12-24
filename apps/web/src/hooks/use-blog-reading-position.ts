@@ -9,6 +9,10 @@ import {
   saveBlogReadingProgress,
 } from "@/lib/blog-reading-state";
 
+// 복원한 뒤에도 다이어그램처럼 늦게 그려지는 내용이 높이를 바꾼다. 그동안은 목표 위치를 다시 맞춘다.
+const settleLimitMs = 5000;
+const userInputEvents = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
+
 /** path가 null이면 현재 주소를 아직 모르는 것이므로 복원 표시를 쓰지 않고 기다린다. */
 export const useBlogReadingPosition = (path: string | null): void => {
   const isInitialNavigation = useRef(true);
@@ -62,16 +66,66 @@ export const useBlogReadingPosition = (path: string | null): void => {
       // popstate 시점에는 도착 이력이 활성화되어 있으므로 떠나는 이력 ID를 사용한다.
       if (entryId) saveBlogReadingProgress(`${key}:entry:${entryId}`, progress);
     };
+    // 복원 직후 높이가 바뀌면 브라우저가 스크롤을 보정하며 scroll 이벤트를 낸다. 그것을 읽은 위치로
+    // 저장하면 오갈 때마다 위치가 밀리므로, 안정될 때까지는 목표 비율을 지키고 저장하지 않는다.
+    let settling:
+      | { target: number; scrollTop: number; scrollHeight: number; clientHeight: number }
+      | undefined;
+    let settleTimer: ReturnType<typeof setTimeout> | undefined;
+    const applyTarget = () => {
+      if (!settling) return;
+      container.scrollTop = settling.target * (container.scrollHeight - container.clientHeight);
+      settling.scrollTop = container.scrollTop;
+      settling.scrollHeight = container.scrollHeight;
+      settling.clientHeight = container.clientHeight;
+    };
+    const resizeObserver = new ResizeObserver(applyTarget);
+    const stopSettling = () => {
+      settling = undefined;
+      clearTimeout(settleTimer);
+      resizeObserver.disconnect();
+      for (const type of userInputEvents) window.removeEventListener(type, stopSettling, true);
+    };
+    const startSettling = (target: number) => {
+      settling = {
+        target,
+        scrollTop: container.scrollTop,
+        scrollHeight: container.scrollHeight,
+        clientHeight: container.clientHeight,
+      };
+      // 화면 아래쪽 내용이 커지면 scroll 이벤트 없이 비율만 달라지므로 크기 변화도 직접 지켜본다.
+      resizeObserver.observe(container);
+      for (const child of container.children) resizeObserver.observe(child);
+      settleTimer = setTimeout(stopSettling, settleLimitMs);
+      for (const type of userInputEvents) {
+        window.addEventListener(type, stopSettling, { capture: true, passive: true });
+      }
+    };
     const handleScroll = () => {
       if (!isReady) return;
+      if (settling) {
+        const hasResized =
+          container.scrollHeight !== settling.scrollHeight ||
+          container.clientHeight !== settling.clientHeight;
+        if (hasResized) {
+          applyTarget();
+          return;
+        }
+        if (container.scrollTop === settling.scrollTop) return;
+        // 높이가 그대로인데 움직였다면 사용자나 화면의 다른 기능이 옮긴 것이다.
+        stopSettling();
+      }
       progress = measure();
       recordEntry();
       timer ??= setTimeout(save, 150);
     };
     // Next의 컨테이너 스크롤 처리 뒤에 복원하고, hash 이동은 기존 목차에 맡긴다.
     const restore = (nextProgress: number) => {
+      stopSettling();
       if (!window.location.hash) {
         container.scrollTop = nextProgress * (container.scrollHeight - container.clientHeight);
+        // 맨 위에서는 위쪽 내용이 없어 보정이 일어나지 않는다.
+        if (nextProgress > 0) startSettling(nextProgress);
       }
       progress = measure();
       recordEntry();
@@ -117,6 +171,7 @@ export const useBlogReadingPosition = (path: string | null): void => {
     document.addEventListener("visibilitychange", handleVisibilityChange);
     return () => {
       cancelAnimationFrame(frame);
+      stopSettling();
       save();
       container.removeEventListener("scroll", handleScroll);
       container.removeEventListener("click", handleClick, true);

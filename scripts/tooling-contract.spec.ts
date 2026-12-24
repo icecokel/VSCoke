@@ -118,7 +118,7 @@ test("문서와 CI의 Playwright 명령은 옵션 종료 구분자를 전달하�
   for (const path of [
     ".github/workflows/pull-request-check.yml",
     ".github/workflows/production-chat-smoke.yml",
-    "docs/hobby-frontend-schema-concept.md",
+    "docs/playwright-cli-test-spec.md",
   ]) {
     assert.doesNotMatch(read(path), /pnpm[^\n]*\be2e\s+--(?:\s|$)/, path);
   }
@@ -166,7 +166,7 @@ test("실제 러너에서 WebKit 선택은 Chromium을 실행 목록에 포함�
 
 test("문서의 Jest 명령은 실제 직렬 실행 설정으로 해석된다", async () => {
   assert.match(
-    read("docs/hobby-api-swagger-concept.md"),
+    read("docs/observability-and-usage.md"),
     /pnpm --filter @vscoke\/api exec jest --runInBand/,
   );
   const { stdout } = await run(

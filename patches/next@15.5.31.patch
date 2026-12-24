@@ -1,0 +1,140 @@
+diff --git a/dist/compiled/react-dom/cjs/react-dom-client.development.js b/dist/compiled/react-dom/cjs/react-dom-client.development.js
+index 4376913076151ad78dcc4059ad4152fad25478da..4d063e9e921e6cd5313d8bf1591043e5ea9bd14b 100644
+--- a/dist/compiled/react-dom/cjs/react-dom-client.development.js
++++ b/dist/compiled/react-dom/cjs/react-dom-client.development.js
+@@ -4675,6 +4675,22 @@
+               : null);
+       return !0;
+     }
++    // Backport of facebook/react#35494 (fixes facebook/react#35210): before a
++    // HostComponent that suspended while hydrating is replayed, put the hydration
++    // cursor back on its own DOM node so beginWork claims that node again instead
++    // of its first child.
++    function popHydrationStateOnInterruptedWork(fiber) {
++      if (fiber !== hydrationParentFiber) return;
++      if (!isHydrating) {
++        popToNextHostParent(fiber);
++        isHydrating = !0;
++        return;
++      }
++      popToNextHostParent(fiber);
++      5 === fiber.tag &&
++        null != fiber.stateNode &&
++        (nextHydratableInstance = fiber.stateNode);
++    }
+     function resetHydrationState() {
+       nextHydratableInstance = hydrationParentFiber = null;
+       didSuspendOrErrorDEV = isHydrating = !1;
+@@ -15776,6 +15792,7 @@
+           break;
+         case 5:
+           resetHooksOnUnwind(unitOfWork);
++          popHydrationStateOnInterruptedWork(unitOfWork);
+         default:
+           unwindInterruptedWork(current, unitOfWork),
+             (unitOfWork = workInProgress =
+diff --git a/dist/compiled/react-dom/cjs/react-dom-client.production.js b/dist/compiled/react-dom/cjs/react-dom-client.production.js
+index 755076a5cf15273f024c18fdc6a8805f1e36860b..afd70bc7ddbd720e50b6cc8af37a43d5558214d8 100644
+--- a/dist/compiled/react-dom/cjs/react-dom-client.production.js
++++ b/dist/compiled/react-dom/cjs/react-dom-client.production.js
+@@ -2876,6 +2876,22 @@ function popHydrationState(fiber) {
+           : null);
+   return !0;
+ }
++// Backport of facebook/react#35494 (fixes facebook/react#35210): before a
++// HostComponent that suspended while hydrating is replayed, put the hydration
++// cursor back on its own DOM node so beginWork claims that node again instead
++// of its first child.
++function popHydrationStateOnInterruptedWork(fiber) {
++  if (fiber !== hydrationParentFiber) return;
++  if (!isHydrating) {
++    popToNextHostParent(fiber);
++    isHydrating = !0;
++    return;
++  }
++  popToNextHostParent(fiber);
++  5 === fiber.tag &&
++    null != fiber.stateNode &&
++    (nextHydratableInstance = fiber.stateNode);
++}
+ function resetHydrationState() {
+   nextHydratableInstance = hydrationParentFiber = null;
+   isHydrating = !1;
+@@ -11210,6 +11226,7 @@ function replaySuspendedUnitOfWork(unitOfWork) {
+       break;
+     case 5:
+       resetHooksOnUnwind(next);
++      popHydrationStateOnInterruptedWork(next);
+     default:
+       unwindInterruptedWork(current, next),
+         (next = workInProgress =
+diff --git a/dist/compiled/react-dom/cjs/react-dom-profiling.development.js b/dist/compiled/react-dom/cjs/react-dom-profiling.development.js
+index 43d0363849598f796873fffaf33117d54b76de19..2e11c3db423a62402500318d5223714237331b10 100644
+--- a/dist/compiled/react-dom/cjs/react-dom-profiling.development.js
++++ b/dist/compiled/react-dom/cjs/react-dom-profiling.development.js
+@@ -4683,6 +4683,22 @@
+               : null);
+       return !0;
+     }
++    // Backport of facebook/react#35494 (fixes facebook/react#35210): before a
++    // HostComponent that suspended while hydrating is replayed, put the hydration
++    // cursor back on its own DOM node so beginWork claims that node again instead
++    // of its first child.
++    function popHydrationStateOnInterruptedWork(fiber) {
++      if (fiber !== hydrationParentFiber) return;
++      if (!isHydrating) {
++        popToNextHostParent(fiber);
++        isHydrating = !0;
++        return;
++      }
++      popToNextHostParent(fiber);
++      5 === fiber.tag &&
++        null != fiber.stateNode &&
++        (nextHydratableInstance = fiber.stateNode);
++    }
+     function resetHydrationState() {
+       nextHydratableInstance = hydrationParentFiber = null;
+       didSuspendOrErrorDEV = isHydrating = !1;
+@@ -15784,6 +15800,7 @@
+           break;
+         case 5:
+           resetHooksOnUnwind(unitOfWork);
++          popHydrationStateOnInterruptedWork(unitOfWork);
+         default:
+           unwindInterruptedWork(current, unitOfWork),
+             (unitOfWork = workInProgress =
+diff --git a/dist/compiled/react-dom/cjs/react-dom-profiling.profiling.js b/dist/compiled/react-dom/cjs/react-dom-profiling.profiling.js
+index 85185b07d38d122ada8ed308523b181da102ccad..ccf5e67560e5532472ce396d2b77ce27ff7ec9b6 100644
+--- a/dist/compiled/react-dom/cjs/react-dom-profiling.profiling.js
++++ b/dist/compiled/react-dom/cjs/react-dom-profiling.profiling.js
+@@ -2970,6 +2970,22 @@ function popHydrationState(fiber) {
+           : null);
+   return !0;
+ }
++// Backport of facebook/react#35494 (fixes facebook/react#35210): before a
++// HostComponent that suspended while hydrating is replayed, put the hydration
++// cursor back on its own DOM node so beginWork claims that node again instead
++// of its first child.
++function popHydrationStateOnInterruptedWork(fiber) {
++  if (fiber !== hydrationParentFiber) return;
++  if (!isHydrating) {
++    popToNextHostParent(fiber);
++    isHydrating = !0;
++    return;
++  }
++  popToNextHostParent(fiber);
++  5 === fiber.tag &&
++    null != fiber.stateNode &&
++    (nextHydratableInstance = fiber.stateNode);
++}
+ function resetHydrationState() {
+   nextHydratableInstance = hydrationParentFiber = null;
+   isHydrating = !1;
+@@ -11814,6 +11830,7 @@ function replaySuspendedUnitOfWork(unitOfWork) {
+       break;
+     case 5:
+       resetHooksOnUnwind(next);
++      popHydrationStateOnInterruptedWork(next);
+     default:
+       unwindInterruptedWork(current, next),
+         (next = workInProgress =

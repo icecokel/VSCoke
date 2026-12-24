@@ -10,7 +10,11 @@ mkdir -p "$release/apps" "$release/bin" "$release/scripts" "$release/docs"
 mkdir -p "$release/apps/api"
 cp package.json pnpm-lock.yaml pnpm-workspace.yaml "$release/"
 cp apps/api/package.json "$release/apps/api/"
+# 루트 package.json의 patchedDependencies가 가리키는 패치 파일이 없으면 pnpm이 설치를 중단한다.
+# 설치가 끝나면 쓰이지 않으므로 릴리스에는 남기지 않는다.
+cp -R patches "$release/"
 pnpm --dir "$release" --filter @vscoke/api install --prod --frozen-lockfile --ignore-scripts
+rm -r "$release/patches"
 cp -R apps/api/dist "$release/apps/api/"
 cp "$(command -v node)" "$release/bin/node"
 cp scripts/api-deploy-env.mjs scripts/check-api-health.mjs scripts/api-health-checker.mjs "$release/scripts/"

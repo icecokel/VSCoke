@@ -10,6 +10,10 @@ type Props = {
   reset: () => void;
 };
 
+// React는 받지 못한 코드 조각의 실패 결과를 기억해 다시 요청하지 않는다. 문서를 새로 받아야 복구된다.
+const isChunkLoadError = (error: Error): boolean =>
+  error.name === "ChunkLoadError" || /Loading (CSS )?chunk/.test(error.message);
+
 const LocaleError = ({ error, reset }: Props) => {
   const t = useTranslations("errorTracking");
   const router = useCustomRouter();
@@ -28,12 +32,16 @@ const LocaleError = ({ error, reset }: Props) => {
       {eventId && <p className="font-mono text-xs text-gray-400">{t("reference", { eventId })}</p>}
       <button
         type="button"
-        onClick={() =>
+        onClick={() => {
+          if (isChunkLoadError(error)) {
+            window.location.reload();
+            return;
+          }
           startTransition(() => {
             router.refresh();
             reset();
-          })
-        }
+          });
+        }}
         className="rounded border px-4 py-2"
       >
         {t("retry")}

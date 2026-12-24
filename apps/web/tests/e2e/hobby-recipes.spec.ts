@@ -80,11 +80,14 @@ test.describe("취미 레시피 페이지", () => {
 
     await page.getByRole("button", { name: /부타동 상세 보기/ }).click();
     await expect(page.getByRole("heading", { name: "부타동" })).toBeVisible();
+    // 누른 카드가 사라지므로 초점을 상세 제목으로 옮겨 읽던 위치를 잃지 않게 한다.
+    await expect(page.getByRole("heading", { name: "부타동" })).toBeFocused();
     await expect(page.getByText("우동다시 1")).toBeVisible();
     await expect(page.getByText("양파를 얇게 슬라이스해서 충분히 볶는다.")).toBeVisible();
 
     await page.getByRole("button", { name: "목록으로" }).click();
     await expect(page.getByRole("button", { name: /부타동 상세 보기/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /부타동 상세 보기/ })).toBeFocused();
   });
 
   test("사이드바와 검색에서 레시피 페이지로 이동한다", async ({ page }) => {

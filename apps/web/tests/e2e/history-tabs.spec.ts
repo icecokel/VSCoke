@@ -34,6 +34,40 @@ const installHistoryFixture = async (
   }, history);
 };
 
+/** 주소에 맞는 RSC 응답을 release 전까지 붙잡아 이동이 끝나지 않은 상태를 만든다. */
+const holdRscResponses = async (page: Page, url: string) => {
+  let open = () => {};
+  const opened = new Promise<void>(resolve => {
+    open = resolve;
+  });
+  let markStarted = () => {};
+  const started = new Promise<void>(resolve => {
+    markStarted = resolve;
+  });
+  const deliveries: Promise<void>[] = [];
+  await page.route(url, async route => {
+    if (route.request().headers().rsc !== "1") {
+      await route.continue();
+      return;
+    }
+    const delivery = (async () => {
+      const response = await route.fetch();
+      markStarted();
+      await opened;
+      await route.fulfill({ response });
+    })();
+    deliveries.push(delivery);
+    await delivery;
+  });
+  return {
+    started,
+    release: async () => {
+      open();
+      await Promise.all(deliveries);
+    },
+  };
+};
+
 test.describe("히스토리 탭 상태머신", () => {
   test("손상된 저장 경로를 제외하고 정상 탭과 본문을 복원한다", async ({ page }) => {
     const locale = getTestLocale();
@@ -530,44 +564,23 @@ test.describe("히스토리 탭 상태머신", () => {
       await visit(page, `/${locale}/readme${query}`);
       await waitForHistoryHydration(page);
 
-      let release = () => {};
-      const released = new Promise<void>(resolve => {
-        release = resolve;
-      });
-      let markStarted = () => {};
-      const started = new Promise<void>(resolve => {
-        markStarted = resolve;
-      });
-      const deliveries: Promise<void>[] = [];
-      await page.route(`**/${locale}${detailPath}**`, async route => {
-        if (route.request().headers().rsc !== "1") {
-          await route.continue();
-          return;
-        }
-        const delivery = (async () => {
-          const response = await route.fetch();
-          markStarted();
-          await released;
-          await route.fulfill({ response });
-        })();
-        deliveries.push(delivery);
-        await delivery;
-      });
-
+      const held = await holdRscResponses(page, `**/${locale}${detailPath}**`);
       const rail = page.getByTestId("history-tab-rail");
       const detailTab = rail.locator(`div[id='${detailPath}']`);
+      const loader = page.getByTestId("route-loader");
       try {
         await page
           .getByRole("button", { name: messages.resume.viewDescription, exact: true })
           .first()
           .click();
-        await started;
+        await held.started;
         await expect(
           detailTab.getByRole("button", { name: project.fileRef!, exact: true }),
         ).toHaveAttribute("aria-current", "page");
         await expect(page).toHaveURL(
           new RegExp(`/${escapeRegExp(locale)}/readme${escapeRegExp(query)}$`),
         );
+        await expect(loader).toBeVisible();
         await detailTab
           .getByRole("button", {
             name: `${messages.historyTabs.close}: ${project.fileRef}`,
@@ -575,9 +588,10 @@ test.describe("히스토리 탭 상태머신", () => {
           })
           .click();
         await expect(detailTab).toHaveCount(0);
+        // 취소된 이동은 주소를 바꾸지 않으므로 응답을 기다리지 않고 로더가 사라져야 한다.
+        await expect(loader).toHaveCount(0);
 
-        release();
-        await Promise.all(deliveries);
+        await held.release();
         await page.waitForLoadState("networkidle");
         await expect(page).toHaveURL(
           new RegExp(`/${escapeRegExp(locale)}/readme(?:\\?resume=pe)?$`),
@@ -592,12 +606,60 @@ test.describe("히스토리 탭 상태머신", () => {
             ),
           )
           .toBe(false);
+        await expect(loader).toHaveCount(0);
       } finally {
-        release();
-        await Promise.all(deliveries);
+        await held.release();
       }
     });
   }
+
+  test("이동 중에 탐색기에서 지금 화면을 다시 열면 로더가 사라진다", async ({ page, request }) => {
+    const locale = resumeLocale;
+    const messages = loadMessages(locale);
+    const { data }: { data: ResumeDocument } = await (
+      await request.get(`${process.env.NEXT_PUBLIC_API_URL}/resume?locale=${locale}`)
+    ).json();
+    const project = data.careers
+      .flatMap(career => career.projects)
+      .find(project => project.fileRef)!;
+    const detailPath = `/resume/${project.fileRef}`;
+    await installHistoryFixture(page, [
+      { path: "/readme", title: "README", isActive: true, lastAccessedAt: Date.now() },
+    ]);
+    await visit(page, `/${locale}/readme`);
+    await waitForHistoryHydration(page);
+    await page.getByRole("button", { name: messages.sidebar.explorer, exact: true }).click();
+    const currentFile = page
+      .locator("[data-slot='sidebar-content']")
+      .getByText("README.md", { exact: true });
+    await expect(currentFile).toBeVisible();
+
+    const held = await holdRscResponses(page, `**/${locale}${detailPath}**`);
+    const loader = page.getByTestId("route-loader");
+    try {
+      await page
+        .getByRole("button", { name: messages.resume.viewDescription, exact: true })
+        .first()
+        .click();
+      await held.started;
+      await expect(loader).toBeVisible();
+      await currentFile.click();
+      await expect(loader).toHaveCount(0);
+      await expect(
+        page
+          .getByTestId("history-tab-rail")
+          .locator("div[id='/readme'] button[aria-current='page']"),
+      ).toHaveCount(1);
+
+      await held.release();
+      await page.waitForLoadState("networkidle");
+      await expect(page).toHaveURL(new RegExp(`/${escapeRegExp(locale)}/readme$`));
+      await expect(page.getByRole("heading", { name: data.title, exact: true })).toBeVisible();
+      await expect(loader).toHaveCount(0);
+    } finally {
+      await held.release();
+    }
+  });
 
   test("비활성 탭을 닫아도 현재 문서와 활성 탭은 유지한다", async ({ page }) => {
     const locale = getTestLocale();

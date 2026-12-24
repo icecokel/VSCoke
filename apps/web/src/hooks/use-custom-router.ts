@@ -2,7 +2,7 @@
 
 import { useRouter } from "@/i18n/navigation";
 import { useHistory } from "./use-history";
-import { useLoader } from "@/contexts/loader-context";
+import { useLoaderPush } from "./use-loader-push";
 import { useCallback } from "react";
 import { getHistoryPath } from "@/lib/history-path";
 import { getHistoryTitle } from "@/lib/history-title";
@@ -16,7 +16,7 @@ export const useCustomRouter = () => {
   const router = useRouter();
   const t = useTranslations("historyTabs");
   const { history, setHistory, add, remove, current, currentPath } = useHistory();
-  const { startLoader } = useLoader();
+  const pushWithLoader = useLoaderPush();
 
   const prefetch = useCallback(
     (path: string) => {
@@ -29,13 +29,9 @@ export const useCustomRouter = () => {
     (path: string, options?: NavigateOptions) => {
       const title = options?.title;
       add({ path, title });
-      if (currentPath !== getHistoryPath(path)) {
-        prefetch(path);
-        startLoader();
-      }
-      router.push(path);
+      pushWithLoader(path, { showLoader: true });
     },
-    [add, currentPath, prefetch, router, startLoader],
+    [add, pushWithLoader],
   );
 
   const replace = useCallback(

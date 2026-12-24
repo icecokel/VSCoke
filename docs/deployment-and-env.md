@@ -41,6 +41,7 @@ Vercel 프로젝트는 monorepo 루트가 아니라 웹 앱 디렉터리를 루�
 - Preview 배포도 같은 Vercel 프로젝트에서 처리한다. Preview가 API를 호출해야 하면 `NEXT_PUBLIC_API_URL`을 preview 환경에도 설정한다.
 - Vercel 환경 변수 변경은 기존 배포에 소급 적용되지 않는다. 값을 바꾼 뒤에는 새 deployment를 생성한다.
 - 웹 `package.json`의 `engines.node`로 Node.js `24.x`를 선택한다. 기존 배포는 재배포 전까지 바뀌지 않으며, 관리형 런타임의 실제 보안 패치 버전은 배포 후 확인한다.
+- `next`는 `15.5.31`로 고정하고, 루트 `package.json`의 `pnpm.patchedDependencies`에 등록한 `patches/next@15.5.31.patch`를 설치할 때 적용한다. 이 패치는 Next에 들어 있는 react-dom에 [facebook/react#35494](https://github.com/facebook/react/pull/35494)를 옮겨, 첫 로드 때 가끔 화면 전체가 다시 그려지던 hydration 오류(React #418)를 막는다. `next` 버전을 바꾸면 pnpm이 `ERR_PNPM_PATCH_NOT_APPLIED`로 설치를 중단한다. 새 버전에 이 수정이 들어 있으면 패치 파일과 등록을 지우고, 없으면 `pnpm patch`로 새 버전에 맞춰 다시 만든다.
 - apex 도메인 연결을 설명한 구형 로컬 가이드를 현재 VSCoke의 Primary 설정으로 사용하지 않는다.
 - canonical URL은 `apps/web/src/lib/site-url.ts`의 `https://vscoke.icecoke.kr`를 기준으로 생성한다.
 - 이전 `vscoke.vercel.app` 요청은 같은 경로를 유지해 production 도메인으로 영구 리디렉션한다.

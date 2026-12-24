@@ -2,6 +2,8 @@
 
 `apps/api`는 VSCoke monorepo의 NestJS 백엔드 앱이다. 웹 앱(`apps/web`)이 사용하는 공개 API, 게임 점수/랭킹, 취미 데이터, 이력 RAG chat API를 제공한다.
 
+본문에서 「제목」으로 가리키는 프로젝트 문서의 위치와 읽는 방법은 [AGENTS.md](../../AGENTS.md)에 있다.
+
 ## 기술 스택
 
 - Node.js 24.22.1 (`.nvmrc`, 운영 이미지 `node:24.22.1-bookworm-slim`)
@@ -32,31 +34,30 @@
 사용 집계는 `POST /usage/events`, `GET /usage/summary`로, 사용자 흐름 로그 수집은
 `POST /usage/flow-events`로 제공한다.
 상세 로그 필드, 집계 기준과 조회 키 설정은
-[운영 로그와 사용 집계](../../docs/observability-and-usage.md)를 따른다.
+프로젝트 문서 「운영 로그와 사용 집계」를 따른다.
 
 현재 위 표와 사용 집계는 HTTP operation 42개를 포함한다. Google 인증이 필요한 점수 저장과
 익명 대화 접근키로 보호하는 대화 API는 다른 인증 경계다.
 
 ## 로컬 실행
 
-설치, 환경 변수, 실행과 검증 명령은 [Local Development](../../docs/local-development.md#api만-실행)를
+설치, 환경 변수, 실행과 검증 명령은 프로젝트 문서 「Local Development」의 'API만 실행' 절을
 따른다. API 환경 변수의 실제 목록은 `.env.example`에서 확인한다.
 
 ## OpenAPI 계약
 
 프론트 타입은 현재 커밋의 controller/DTO에서 생성한 로컬 OpenAPI 계약을 기준으로 한다. 갱신
-절차는 [Local Development의 API 타입 갱신](../../docs/local-development.md#api-타입-갱신)을
-따른다.
+절차는 프로젝트 문서 「Local Development」의 'API 타입 갱신' 절을 따른다.
 
 ## DB와 migration
 
 운영에서는 `DB_SYNCHRONIZE=false`를 유지하고 schema 변경은 TypeORM migration으로 반영한다.
-생성, dry run, 운영 반영과 rollback은 [API 배포 가이드](DEPLOY.md#4-db-schema-변경)를 따른다.
+생성, dry run, 운영 반영과 rollback은 프로젝트 문서 「API 배포 가이드」 4절을 따른다.
 
 랭킹 정책은 [Game Score Policy](../../docs/game-score-policy.md)를 따른다.
 
 Resume RAG와 메인 채팅의 동작·환경 변수·검증 기준은
-[메인 채팅 AI 사용 지침](../../docs/main-chat-ai-usage-guide.md)을 따른다.
+프로젝트 문서 「메인 채팅·이력 질문 AI 사용 지침」을 따른다.
 답변 생성과 후속 검색 질문 재작성에는 Claude API를 사용하며 API 서버의
 `ANTHROPIC_API_KEY`가 필요하다. 임베딩은 기존 공급자 설정을 유지한다.
 
@@ -69,7 +70,7 @@ private으로 유지하며, 실제 경력 등록과 문서 매핑은 resume 프�
 INSERT하지 않는다. 스냅샷 artifact와 기존 DB 데이터는 보존한다. 실제 경력·이력서 데이터
 등록은 resume 프로젝트가 관리 API로 수행하며 migration에 자동 seed하지 않는다.
 
-저장 계약과 합성 payload 예제는 [공통 경력 DB 계약](../../docs/shared-career-data-design.md)을 따른다.
+저장 계약과 합성 payload 예제는 프로젝트 문서 「resume · VSCoke 공통 경력 DB 구현 계약」을 따른다.
 모든 관리 조회·쓰기는 서버 전용 `CAREER_DATA_WRITE_KEY`(32자 이상) Bearer 인증을 요구하며
 키 미설정은 503, 인증 실패는 401, stale revision/current·동명이내용 버전은 409다.
 관리 JSON 본문은 2 MiB로 제한한다. 기본 공개 범위는 private이다.
@@ -96,11 +97,11 @@ canonical 상세나 tombstone으로 제외한다. 앱 전환 전에는 기존 �
 revision을 사용한다. 응답은 `id/revision/deletedAt`이고 상세의 id는 slug이다.
 삭제 ID/key/버전명은 예약되며 일반 저장으로 복구하지 않는다. 현재 버전 삭제는 포인터를
 해제하고, 활성 문서는 새 버전명과 새 revision으로 다음 버전을 저장할 수 있다.
-세부 cascade·불변성과 rollback 조건은 [논리삭제 계약](../../docs/resume-soft-delete-design.md)을 따른다.
+세부 cascade·불변성과 rollback 조건은 프로젝트 문서 「이력서 관련 논리삭제 계약」을 따른다.
 
 ## 배포
 
 배포 대상은 OCI Linux ARM64에서 빌드한 네이티브 릴리스와 `vscoke-api.service`다.
-2026-11-14 운영 DB·터널 전환을 완료했다. 배포 구조와 환경은 [Deployment and Environment Plan](../../docs/deployment-and-env.md),
-실행 절차는 [DEPLOY.md](DEPLOY.md), 장애 대응은
-[Operations Runbook](../../docs/operations-runbook.md)을 따른다.
+2026-11-14 운영 DB·터널 전환을 완료했다. 배포 구조와 환경은 프로젝트 문서
+「Deployment and Environment Plan」, 실행 절차는 「API 배포 가이드」, 장애 대응은
+「Operations Runbook」을 따른다.

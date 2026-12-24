@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import ko from "../../messages/ko-KR.json";
 import en from "../../messages/en-US.json";
 import type { ResumeDocument } from "@/services/resume-service";
@@ -101,6 +101,109 @@ test.describe("문서 읽기 상태 복원", () => {
       await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
     });
   }
+
+  test.describe("README 화면 상태", () => {
+    /** 소개를 펼치고, 한 회사를 접고, 경력기술서가 있는 프로젝트를 펼친 뒤 그 프로젝트까지 내려간다. */
+    const prepareReadme = async (page: Page, document: ResumeDocument) => {
+      const careerIndex = document.careers.findLastIndex(career =>
+        career.projects.some(project => project.fileRef && project.title.trim()),
+      );
+      const projectIndex = document.careers[careerIndex].projects.findIndex(
+        project => project.fileRef && project.title.trim(),
+      );
+      const project = document.careers[careerIndex].projects[projectIndex];
+      const readme = page.getByTestId("resume-readme");
+      const article = readme.locator(`#career_${careerIndex} article`).nth(projectIndex);
+      const intro = readme.locator("button[aria-controls='introduction']");
+      const otherCompany = readme.locator(
+        `#career_${careerIndex === 0 ? 1 : 0} > header h2 button`,
+      );
+      const projectToggle = article.locator("header button[aria-controls]");
+
+      await gotoWithRetry(page, "/ko-KR/readme");
+      await waitForHistoryPaths(page, ["/readme"]);
+      await intro.click();
+      await otherCompany.click();
+      await projectToggle.click();
+      await projectToggle.evaluate(element => element.scrollIntoView({ block: "start" }));
+      const scrollTop = await scrollContainer(page).evaluate(element => element.scrollTop);
+      expect(scrollTop).toBeGreaterThan(0);
+
+      return {
+        detailPath: `/ko-KR/resume/${project.fileRef}?resume=pe`,
+        openDetail: () => article.getByRole("button", { name: ko.resume.viewDescription }).click(),
+        expectLeftView: async () => {
+          await expect(intro).toHaveAttribute("aria-expanded", "true");
+          await expect(otherCompany).toHaveAttribute("aria-expanded", "false");
+          await expect(projectToggle).toHaveAttribute("aria-expanded", "true");
+          await expect
+            .poll(async () =>
+              Math.abs(
+                (await scrollContainer(page).evaluate(element => element.scrollTop)) - scrollTop,
+              ),
+            )
+            .toBeLessThanOrEqual(2);
+        },
+        expectDefaultView: async () => {
+          await expect(intro).toHaveAttribute("aria-expanded", "false");
+          await expect(otherCompany).toHaveAttribute("aria-expanded", "true");
+        },
+      };
+    };
+    const readDocument = async (request: APIRequestContext): Promise<ResumeDocument> =>
+      (await (await request.get(`${process.env.NEXT_PUBLIC_API_URL}/resume?locale=ko-KR`)).json())
+        .data;
+
+    test("경력기술서를 보고 Back·Forward해도 보던 위치와 펼침 상태로 돌아온다", async ({
+      page,
+      request,
+    }) => {
+      const readme = await prepareReadme(page, await readDocument(request));
+      const backToResume = page.getByRole("link", { name: ko.resume.backToResume });
+
+      await readme.openDetail();
+      await expect(page).toHaveURL(readme.detailPath);
+      await expect(backToResume).toBeVisible();
+      await page.goBack();
+      await expect(page).toHaveURL("/ko-KR/readme");
+      await readme.expectLeftView();
+
+      await page.goForward();
+      await expect(backToResume).toBeVisible();
+      await page.goBack();
+      await expect(page).toHaveURL("/ko-KR/readme");
+      await readme.expectLeftView();
+
+      // 링크로 새로 연 README는 저장한 상태를 쓰지 않는다.
+      await page.goForward();
+      await backToResume.click();
+      await expect(page).toHaveURL(/\/ko-KR\/readme\?resume=pe#career_\d+$/);
+      await readme.expectDefaultView();
+    });
+
+    test("다른 문서를 받았다가 Back하면 복원하고 새로 고치면 처음 상태로 시작한다", async ({
+      page,
+      request,
+    }) => {
+      const readme = await prepareReadme(page, await readDocument(request));
+
+      await gotoWithRetry(page, "/ko-KR/blog");
+      await expect(page.getByTestId("resume-readme")).toHaveCount(0);
+      await page.goBack();
+      await expect(page).toHaveURL("/ko-KR/readme");
+      await readme.expectLeftView();
+      // 화면을 그대로 되살린 것이 아니라 문서를 다시 받아 복원한 것인지 확인한다.
+      expect(
+        await page.evaluate(() =>
+          performance.getEntriesByType("navigation").map(entry => "type" in entry && entry.type),
+        ),
+      ).toEqual(["back_forward"]);
+
+      await page.reload();
+      await readme.expectDefaultView();
+      await expect.poll(() => scrollContainer(page).evaluate(element => element.scrollTop)).toBe(0);
+    });
+  });
 
   test("일반 스크롤을 Back·Forward·앱 탭·전체 언어 이동에서 복원한다", async ({ page }) => {
     await gotoWithRetry(page, `/ko-KR${article}`);

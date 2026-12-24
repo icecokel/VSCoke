@@ -1,10 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ChevronsDownUp, ChevronsUpDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getResumeProjectAnchorIds } from "@/features/resume/lib/project-anchor";
+import {
+  getReadmeEntryId,
+  readReadmeReturnState,
+  saveReadmeViewState,
+} from "@/features/resume/lib/readme-view-state";
 import type { ResumeDocument } from "@/services/resume-service";
 import { CareerSection } from "./career-section";
 import styles from "../profile.module.css";
@@ -18,8 +23,22 @@ const Resume = ({ document: resume }: { document: ResumeDocument }) => {
   const projectIds = useMemo(() => getResumeProjectAnchorIds(resume), [resume]);
   const [open, setOpen] = useState<string[]>([]);
   const [folded, setFolded] = useState<string[]>([]);
+  const [returnScrollTop, setReturnScrollTop] = useState<number | null>(null);
+  const isTracking = useRef(false);
   const all = projectIds.flat();
   const expanded = open.length === all.length && folded.length === 0;
+
+  // 아래 effect가 복원 여부를 정한 뒤부터 저장한다. 그 전의 초기값이 떠날 때의 기록을 덮어쓰면 안 된다.
+  useEffect(() => {
+    if (!isTracking.current) return;
+    saveReadmeViewState(getReadmeEntryId(), { openProjects: open, foldedCareers: folded });
+  }, [open, folded]);
+
+  // 복원한 펼침 상태가 그려져 높이가 정해진 뒤에 보던 위치로 옮긴다.
+  useLayoutEffect(() => {
+    const root = document.getElementById("main-scroll-container");
+    if (root && returnScrollTop !== null) root.scrollTop = returnScrollTop;
+  }, [returnScrollTop]);
 
   useEffect(() => {
     const root = document.getElementById("main-scroll-container");
@@ -55,9 +74,46 @@ const Resume = ({ document: resume }: { document: ResumeDocument }) => {
       });
     };
     window.addEventListener("hashchange", restore);
-    // 해시가 없는 첫 진입에서는 hydration 전에 사용자가 이동한 위치를 유지한다.
-    if (window.location.hash) restore();
+    // 뒤로·앞으로 이동으로 돌아오면 해시보다 떠날 때의 화면을 우선한다.
+    const returnState = readReadmeReturnState();
+    if (returnState) {
+      const projects = projectIds.flat();
+      setOpen(returnState.openProjects.filter(id => projects.includes(id)));
+      setFolded(returnState.foldedCareers);
+      setReturnScrollTop(returnState.scrollTop);
+    } else if (window.location.hash) {
+      // 해시가 없는 첫 진입에서는 hydration 전에 사용자가 이동한 위치를 유지한다.
+      restore();
+    }
+
+    const path = `${window.location.pathname}${window.location.search}`;
+    let position: { entryId: string | null; scrollTop: number } | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const savePosition = (hasLeftDocument = false) => {
+      clearTimeout(timer);
+      timer = undefined;
+      if (position) {
+        saveReadmeViewState(position.entryId, { scrollTop: position.scrollTop }, hasLeftDocument);
+      }
+    };
+    const handleScroll = () => {
+      // 다른 화면으로 넘어가는 중에 생기는 스크롤은 이 문서에서 보던 위치가 아니다.
+      if (`${window.location.pathname}${window.location.search}` !== path) return;
+      position = { entryId: getReadmeEntryId(), scrollTop: root.scrollTop };
+      timer ??= setTimeout(savePosition, 150);
+    };
+    const handlePageHide = () => {
+      position ??= { entryId: getReadmeEntryId(), scrollTop: root.scrollTop };
+      savePosition(true);
+    };
+    root.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("pagehide", handlePageHide);
+    isTracking.current = true;
     return () => {
+      isTracking.current = false;
+      savePosition();
+      root.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("pagehide", handlePageHide);
       window.removeEventListener("hashchange", restore);
       cancelAnimationFrame(frame);
     };

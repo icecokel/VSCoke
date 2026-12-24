@@ -508,3 +508,115 @@ test("만료된 매치의 저장 정보를 지우고 새 대결을 시작한다"
   await page.getByRole("button", { name: ui.startMatch }).click();
   await expect(page.getByTestId("beat-jev-bomb-dodge")).toBeVisible();
 });
+
+// 새로고침 전 화면이 시작한 JEV 차례가 서버에 남아 있는 상황. 저장된 매치로 화면을 새로 열면 재현된다.
+const jevTurnSnapshot = (): MatchSnapshot => {
+  const snapshot = snapshotFor("connect-four", { board: emptyBoard(5) }, []);
+  return { ...snapshot, revision: 1, game: { ...snapshot.game, turn: "JEV" } };
+};
+const playerTurnAfter = (snapshot: MatchSnapshot): MatchSnapshot => ({
+  ...snapshot,
+  revision: snapshot.revision + 1,
+  game: { ...snapshot.game, turn: "PLAYER", legalActions: ["column:0"] },
+});
+
+for (const scenario of [
+  { name: "아직 진행 중이면 끝날 때까지 상태를 다시 읽는다", isFinishedAtConflict: false },
+  { name: "방금 끝났으면 바로 내 차례로 이어진다", isFinishedAtConflict: true },
+]) {
+  test(`JEV 차례 중 다시 들어왔을 때 ${scenario.name}`, async ({ page }) => {
+    const { locale, messages } = await resolveLocaleAndMessages(page);
+    const ui = messages.Game.beatJev;
+    let current = jevTurnSnapshot();
+    let conflicts = 0;
+    let readsAfterConflict = 0;
+    const actionRevisions: number[] = [];
+    await page.route("**/beat-jev/matches**", async route => {
+      const request = route.request();
+      const path = new URL(request.url()).pathname;
+      if (request.method() === "GET") {
+        if (conflicts > 0) readsAfterConflict += 1;
+        await route.fulfill({ json: { success: true, data: current } });
+        return;
+      }
+      if (path.endsWith("/continue")) {
+        conflicts += 1;
+        if (scenario.isFinishedAtConflict) current = playerTurnAfter(current);
+        await route.fulfill({ status: 409, json: { message: "JEV의 차례가 진행 중입니다." } });
+        return;
+      }
+      if (path.endsWith("/actions")) {
+        actionRevisions.push(request.postDataJSON().revision);
+        await route.fulfill({ json: { success: true, data: current } });
+        return;
+      }
+      await route.abort();
+    });
+
+    await page.addInitScript(id => sessionStorage.setItem("beat-jev-match-id", id), matchId);
+    await gotoWithRetry(page, `/${locale}/game/beat-jev`);
+
+    const alert = page.getByRole("alert").filter({ hasText: ui.requestFailed });
+    const column = page.getByRole("button", {
+      name: formatMessage(ui.columnAction, { number: 1 }),
+    });
+    if (!scenario.isFinishedAtConflict) {
+      await expect.poll(() => readsAfterConflict).toBeGreaterThanOrEqual(2);
+      await expect(page.getByText(ui.jevThinking).first()).toBeVisible();
+      await expect(alert).toHaveCount(0);
+      await expect(column).toBeDisabled();
+      current = playerTurnAfter(current);
+    }
+    await expect(page.getByText(ui.yourTurn)).toBeVisible();
+    await expect(alert).toHaveCount(0);
+    await column.click();
+    await expect.poll(() => actionRevisions).toEqual([2]);
+    expect(conflicts).toBe(1);
+  });
+}
+
+test("다시 읽어도 JEV 차례가 끝나지 않으면 오류와 재시도를 보여 준다", async ({ page }) => {
+  const { locale, messages } = await resolveLocaleAndMessages(page);
+  const ui = messages.Game.beatJev;
+  const readLimit = 20;
+  let current = jevTurnSnapshot();
+  let conflicts = 0;
+  let readsAfterConflict = 0;
+  await page.route("**/beat-jev/matches**", async route => {
+    const request = route.request();
+    if (request.method() === "GET") {
+      if (conflicts > 0) readsAfterConflict += 1;
+      await route.fulfill({ json: { success: true, data: current } });
+      return;
+    }
+    if (new URL(request.url()).pathname.endsWith("/continue")) {
+      conflicts += 1;
+      await route.fulfill({ status: 409, json: { message: "JEV의 차례가 진행 중입니다." } });
+      return;
+    }
+    await route.abort();
+  });
+
+  await page.clock.install();
+  await page.addInitScript(id => sessionStorage.setItem("beat-jev-match-id", id), matchId);
+  await gotoWithRetry(page, `/${locale}/game/beat-jev`);
+
+  const alert = page.getByRole("alert").filter({ hasText: ui.requestFailed });
+  await expect.poll(() => readsAfterConflict).toBeGreaterThanOrEqual(1);
+  await expect(alert).toHaveCount(0);
+  // 조회 간격 1초를 실제로 기다리지 않도록 시계를 앞당긴다.
+  while (readsAfterConflict < readLimit) {
+    const seen = readsAfterConflict;
+    await page.clock.fastForward(1000);
+    await expect.poll(() => readsAfterConflict).toBeGreaterThan(seen);
+  }
+  await expect(alert).toContainText(ui.stateConflict);
+  await page.clock.fastForward(5000);
+  expect(readsAfterConflict).toBe(readLimit);
+  expect(conflicts).toBe(1);
+
+  current = playerTurnAfter(current);
+  await page.getByRole("button", { name: ui.retry }).click();
+  await expect(page.getByText(ui.yourTurn)).toBeVisible();
+  await expect(alert).toHaveCount(0);
+});

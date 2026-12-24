@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { useTranslations } from "next-intl";
 import { GameConstants } from "./game-constants";
 import { SkyDropBlockFace } from "./sky-drop-block-face";
@@ -20,6 +20,12 @@ const blockStyle = (column: number, row: number, block: SkyDropBlock): CSSProper
 
 const surpriseDurationMs = 650;
 
+// GameConstants.BLOCK_PALETTE와 같은 순서로 색 이름(Game.skyDrop.colors의 키)을 지정한다.
+const colorKeys = ["coral", "orange", "yellow", "teal", "sky", "blue", "white", "red"] as const;
+
+// 맞추는 데는 집히는 쪽 세 개면 충분하다. 높이 쌓인 열을 전부 읽으면 버튼 이름이 너무 길어진다.
+const namedBlockCount = 3;
+
 // 평소 표정은 한 번에 한 블록만, 이 간격마다 차례를 바꿔 한 번씩 짓는다. 모든 블록이 계속
 // 움직이면 산만하고, 블록 수의 세 배만큼 애니메이션이 프레임마다 스타일을 다시 계산한다.
 const glanceTurnMs = 5000;
@@ -33,6 +39,42 @@ export const SkyDropBoard = ({ state, onSelect }: SkyDropBoardProps) => {
   const game = useTranslations("Game");
   const isPlaying = state.status === "playing";
   const isDanger = isSkyDropInDanger(state);
+  const colorName = (block: SkyDropBlock) => t(`colors.${colorKeys[block.color]}`);
+  const describeColumn = (column: SkyDropBlock[], index: number) => {
+    const [first = "", second = "", third = ""] = column
+      .slice(-namedBlockCount)
+      .reverse()
+      .map(colorName);
+    return t("column", {
+      number: index + 1,
+      count: column.length,
+      colors: column.length
+        ? t("columnColors", {
+            shown: Math.min(column.length, namedBlockCount),
+            first,
+            second,
+            third,
+          })
+        : "",
+      key: ["Q", "W", "E"][index],
+    });
+  };
+  // 낭독기에는 방금 일어난 일만 알린다. 사라진 블록 정보는 곧 지워지므로 일어난 때의 문구를 보관한다.
+  const [announcement, setAnnouncement] = useState({ feedbackId: state.feedback?.id, text: "" });
+  if (state.feedback && state.feedback.id !== announcement.feedbackId) {
+    const { feedback, held, match } = state;
+    setAnnouncement({
+      feedbackId: feedback.id,
+      text:
+        feedback.kind === "pickup" && held
+          ? t("pickedUp", { color: colorName(held.block) })
+          : feedback.kind === "score" && match
+            ? t("cleared", { color: colorName(match.blocks[0]), points: match.points })
+            : feedback.kind === "putdown"
+              ? t("putDown")
+              : "",
+    });
+  }
   const blocks = state.columns.flatMap((column, columnIndex) =>
     column.map((block, row) => ({ ...block, column: columnIndex, row, held: false })),
   );
@@ -71,11 +113,7 @@ export const SkyDropBoard = ({ state, onSelect }: SkyDropBoardProps) => {
               type="button"
               disabled={!isPlaying}
               onClick={() => onSelect(index)}
-              aria-label={t("column", {
-                number: index + 1,
-                count: column.length,
-                key: ["Q", "W", "E"][index],
-              })}
+              aria-label={describeColumn(column, index)}
               aria-pressed={state.held?.column === index}
               aria-keyshortcuts={["Q", "W", "E"][index]}
               data-testid={`sky-drop-column-${index}`}
@@ -149,13 +187,13 @@ export const SkyDropBoard = ({ state, onSelect }: SkyDropBoardProps) => {
             </div>
           ))}
         </div>
-        <p
-          className="mt-3 min-h-10 text-center text-xs leading-5 text-muted-foreground"
-          role="status"
-          aria-live="polite"
-        >
+        <p className="mt-3 min-h-10 text-center text-xs leading-5 text-muted-foreground">
           {state.held ? t("placeHint") : t("pickHint")}
           <span className="block">{t("keyboardHint")}</span>
+        </p>
+        {/* 안내 문구를 조작할 때마다 다시 읽지 않도록, 알림은 따로 두고 색과 결과만 짧게 전한다. */}
+        <p className="sr-only" role="status">
+          {announcement.text}
         </p>
       </div>
     </div>

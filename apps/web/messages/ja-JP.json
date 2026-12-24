@@ -18,6 +18,14 @@
     "reference": "エラー番号：{eventId}",
     "retry": "再試行"
   },
+  "signInError": {
+    "title": "ログインを完了できませんでした",
+    "description": "Googleログインがキャンセルされたか、途中で問題が発生しました。もう一度ログインするか、元の画面に戻ることができます。",
+    "retry": "Googleでもう一度ログイン",
+    "back": "元の画面に戻る",
+    "gameCenter": "Game Centerへ移動",
+    "retryFailed": "ログイン画面を開けませんでした。しばらくしてからもう一度お試しください。"
+  },
   "menu": {
     "file": "ファイル",
     "openProject": "プロジェクトを開く",
@@ -609,6 +617,7 @@
     "resumeQuestion": "経歴Q&A",
     "resumePreview": "履歴書プレビュー",
     "share": "共有結果",
+    "signInError": "ログインのご案内",
     "readmeTitle": "README.md",
     "readmeFrontendTitle": "README.md · FE",
     "readmeVariantTitle": "README.md · {variant}",

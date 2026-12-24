@@ -68,3 +68,7 @@ test("갱신 실패 시 기존 인증 오류를 유지한다", async t => {
   assert.ok(result);
   assert.equal(result.error, "RefreshAccessTokenError");
 });
+
+test("로그인 취소·실패는 사이트의 안내 화면으로 보낸다", () => {
+  assert.deepEqual(authConfig.pages, { signIn: "/auth/error", error: "/auth/error" });
+});

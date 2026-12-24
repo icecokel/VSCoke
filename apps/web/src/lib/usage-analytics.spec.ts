@@ -60,6 +60,8 @@ test("전송 전에 쿼리·해시·동적 식별자를 제거하고 알려진 �
   assert.equal(getUsagePath("/ko-KR/hobby/espresso/123"), "/ko-KR/hobby/espresso/:id");
   assert.equal(getUsagePath("/ko-KR/blog/dashboard"), "/ko-KR/blog/dashboard");
   assert.equal(getUsagePath("/ko-KR/game/arcade-basketball"), "/ko-KR/game/arcade-basketball");
+  // 로그인 안내 화면은 API가 받는 경로 목록에 없으므로 집계하지 않는다.
+  assert.equal(getUsagePath("/ko-KR/auth/error"), undefined);
   await trackUsageEvent("page_view", undefined, { path: "/unknown/person@example.com" });
   assert.equal(requests.length, 0);
   await trackUsageEvent("page_view", undefined, { path: "/ko-KR/share/private-id?token=secret" });

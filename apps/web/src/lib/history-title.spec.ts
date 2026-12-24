@@ -99,6 +99,10 @@ for (const [locale, messages] of [
       getHistoryTitle("/share/id?query=1#section", t, { documents }),
       messages.historyTabs.share,
     );
+    assert.equal(
+      getHistoryTitle("/auth/error?error=OAuthCallbackError", t, { documents }),
+      messages.historyTabs.signInError,
+    );
     assert.equal(getHistoryTitle("/readme?resume=fe", t, { documents }), "README.md · FE");
     assert.equal(
       getHistoryTitle("/resume/career-document", t, {

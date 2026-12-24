@@ -244,8 +244,9 @@ export const HistoryTabs = ({ children }: TParentNode) => {
                     aria-label={`${t("close")}: ${getTabTitle(item.path, item.title)}`}
                     className={twMerge(
                       "absolute top-1/2 right-1 inline-flex -translate-y-1/2 rounded-sm text-gray-300/80 focus-visible:ring-2 focus-visible:ring-blue-300 focus-visible:outline-none",
+                      // hover가 없는 기기에서는 닫기 버튼이 끝까지 안 보이므로, 보이지 않는 동안 탭을 누른 것으로 처리한다.
                       !item.isActive &&
-                        "opacity-0 group-hover:opacity-100 focus-visible:opacity-100",
+                        "opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:not-focus-visible:pointer-events-none",
                     )}
                     onClick={event => handleSmartClose(event, item)}
                   >

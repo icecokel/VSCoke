@@ -58,15 +58,20 @@ const DevWhyNotMomentjsPost = () => {
           https:&#47;&#47;momentjs.com/docs/#:~:text=We%20now%20generally%20consider%20Moment%20to%20be%20a%20legacy%20project%20in%20maintenance%20mode.%20It%20is%20not%20dead%2C%20but%20it%20is%20indeed%20done.
         </PostLink>
       </PostParagraph>
-      <PostParagraph>{" [Moment.js | Docs"}</PostParagraph>
+      <PostParagraph>
+        <PostLink
+          href={
+            "https://momentjs.com/docs/#:~:text=We%20now%20generally%20consider%20Moment%20to%20be%20a%20legacy%20project%20in%20maintenance%20mode.%20It%20is%20not%20dead%2C%20but%20it%20is%20indeed%20done."
+          }
+        >
+          {"Moment.js | Docs"}
+        </PostLink>
+      </PostParagraph>
       <PostParagraph>
         moment.relativeTimeThreshold(unit); &#47;&#47; getter moment.relativeTimeThreshold(unit,
         limit); &#47;&#47; setter duration.humanize has thresholds which define when a unit is
         considered a minute, an hour and so on. For example, by default more than 45 seconds is
         consider
-      </PostParagraph>
-      <PostParagraph>
-        momentjs.com](https:&#47;&#47;momentjs.com/docs/#:~:text=We%20now%20generally%20consider%20Moment%20to%20be%20a%20legacy%20project%20in%20maintenance%20mode.%20It%20is%20not%20dead%2C%20but%20it%20is%20indeed%20done.)
       </PostParagraph>
       <PostParagraph>
         현재는 급한 문제는 없겠지만, 라이브러리이 가벼운 편도아니고, 타임존 설정등 추가기능을
@@ -147,9 +152,10 @@ const DevWhyNotMomentjsPost = () => {
           https:&#47;&#47;moment.github.io/luxon/#/formatting
         </PostLink>
       </PostParagraph>
-      <PostParagraph>{" [luxon - Immutable date wrapper"}</PostParagraph>
       <PostParagraph>
-        moment.github.io](https:&#47;&#47;moment.github.io/luxon/#/moment)
+        <PostLink href={"https://moment.github.io/luxon/#/moment"}>
+          {"luxon - Immutable date wrapper"}
+        </PostLink>
       </PostParagraph>
       <PostHorizontalRule />
       <PostParagraph>

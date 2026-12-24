@@ -48,6 +48,8 @@ export const authConfig: NextAuthConfig = {
       },
     }),
   ],
+  // 로그인 취소·실패는 Auth.js 기본 영어 화면 대신 사이트의 안내 화면으로 보낸다. 언어 구간은 미들웨어가 붙인다.
+  pages: { signIn: "/auth/error", error: "/auth/error" },
   callbacks: {
     async jwt({ token, account }) {
       // 최초 로그인 시 토큰 저장

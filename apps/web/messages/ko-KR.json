@@ -18,6 +18,14 @@
     "reference": "오류 번호: {eventId}",
     "retry": "다시 시도"
   },
+  "signInError": {
+    "title": "로그인을 마치지 못했습니다",
+    "description": "Google 로그인이 취소되었거나 도중에 문제가 생겼습니다. 다시 로그인하거나 보던 화면으로 돌아갈 수 있습니다.",
+    "retry": "Google로 다시 로그인",
+    "back": "보던 화면으로 돌아가기",
+    "gameCenter": "Game Center로 가기",
+    "retryFailed": "로그인 화면을 열지 못했습니다. 잠시 후 다시 시도해 주세요."
+  },
   "menu": {
     "file": "파일",
     "openProject": "프로젝트 열기",
@@ -609,6 +617,7 @@
     "resumeQuestion": "이력 질문",
     "resumePreview": "이력서 미리보기",
     "share": "공유 결과",
+    "signInError": "로그인 안내",
     "readmeTitle": "README.md",
     "readmeFrontendTitle": "README.md · FE",
     "readmeVariantTitle": "README.md · {variant}",

@@ -38,6 +38,30 @@
   outline: none;
 }
 
+/* 낮은 창에서도 시작 버튼이 스크롤 없이 보이게 아래에 붙이고, 자리가 모자라면 간격과 장식부터
+   줄인다. 642px·594px은 원래 배치와 간격만 줄인 배치가 랭킹 3줄까지 다 들어가는 가장 낮은 높이다.
+   가로로 든 휴대폰(높이 500px 이하)은 붙인 버튼 두 개가 화면 절반 가까이를 가리므로 그대로 둔다. */
+@media (min-height: 501px) {
+  .readyActions {
+    position: sticky;
+    bottom: 0;
+    background: var(--background);
+  }
+
+  @container (max-height: 642px) {
+    .readyBody {
+      gap: 12px;
+      padding-block: 8px;
+    }
+  }
+
+  @container (max-height: 594px) {
+    .readyPreview {
+      display: none;
+    }
+  }
+}
+
 .board {
   position: relative;
   flex: 1;

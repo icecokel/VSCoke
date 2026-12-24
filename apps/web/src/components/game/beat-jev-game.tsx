@@ -31,6 +31,28 @@ const forgetExpiredMatch = () => {
 const isMissingMatch = (error: unknown): boolean =>
   error instanceof ApiError && error.status === 404;
 
+const isStateConflict = (error: unknown): boolean =>
+  error instanceof ApiError && error.status === 409;
+
+const isJevTurnOver = (snapshot: MatchSnapshot): boolean =>
+  snapshot.status !== "PLAYING" || snapshot.game.turn !== "JEV";
+
+// JEV 응답은 보통 1초 안에 오고 한 수의 제한 시간은 12초다. 여러 수를 잇는 차례까지 기다릴 만큼만 읽는다.
+const jevTurnReadIntervalMs = 1000;
+const jevTurnReadLimit = 20;
+
+// continue는 IP별 사용량 제한에 걸리므로 다시 보내지 않고 상태 조회만 반복한다.
+const readUntilJevTurnEnds = async (
+  matchId: string,
+  isActive: () => boolean,
+): Promise<MatchSnapshot> => {
+  for (let attempt = 1; ; attempt += 1) {
+    const snapshot = await getBeatJevMatch(matchId);
+    if (isJevTurnOver(snapshot) || attempt >= jevTurnReadLimit || !isActive()) return snapshot;
+    await new Promise(resolve => setTimeout(resolve, jevTurnReadIntervalMs));
+  }
+};
+
 export const BeatJevGame = () => {
   const path = `/${useLocale()}/game/beat-jev`;
   const t = useTranslations("Game.beatJev");
@@ -46,7 +68,15 @@ export const BeatJevGame = () => {
       ? t("requestFailed")
       : `${t("requestFailed")}: ${error}`;
   const inFlight = useRef(false);
+  const isMounted = useRef(false);
   const previousMatch = useRef<MatchSnapshot | null>(null);
+
+  useEffect(() => {
+    isMounted.current = true;
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (
@@ -140,14 +170,25 @@ export const BeatJevGame = () => {
           setMatch(null);
           setError(null);
         } else if (match?.id && operation !== "start") {
-          setError(resolveBeatJevErrorMessage(cause, t));
+          // 자동 continue의 409는 새로고침 전 화면이 시작한 JEV 차례가 서버에서 아직 진행 중이거나
+          // 방금 끝났다는 뜻이다. 오류로 보여 주지 않고 차례가 끝날 때까지 상태를 다시 읽는다.
+          const isJevTurnRunning = operation === "jev" && isStateConflict(cause);
+          if (!isJevTurnRunning) setError(resolveBeatJevErrorMessage(cause, t));
           try {
-            setMatch(await getBeatJevMatch(match.id));
+            const snapshot = isJevTurnRunning
+              ? await readUntilJevTurnEnds(match.id, () => isMounted.current)
+              : await getBeatJevMatch(match.id);
+            setMatch(snapshot);
+            if (isJevTurnRunning && !isJevTurnOver(snapshot)) {
+              setError(resolveBeatJevErrorMessage(cause, t));
+            }
           } catch (readError) {
             if (isMissingMatch(readError)) {
               forgetExpiredMatch();
               setMatch(null);
               setError(null);
+            } else if (isJevTurnRunning) {
+              setError(resolveBeatJevErrorMessage(readError, t));
             }
           }
         } else {

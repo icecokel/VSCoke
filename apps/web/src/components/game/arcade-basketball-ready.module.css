@@ -52,7 +52,9 @@
 
 .cabinet {
   position: relative;
-  width: min(100%, 240px);
+  /* 낮은 창에서는 그림이 먼저 줄어든다. 320px은 두 단 배치에서 그림을 뺀 나머지 높이다
+     (안내 문구가 세 줄인 언어 기준). */
+  width: min(100%, 240px, max(96px, (100cqh - 320px) * 216 / 246));
   aspect-ratio: 216 / 246;
   margin: 22px auto 16px;
   overflow: hidden;
@@ -133,8 +135,11 @@
 }
 
 .tableScroll {
-  min-height: 260px;
-  max-height: 360px;
+  /* 낮은 창에서는 시작 버튼이 화면에 남도록 표 영역이 줄어든다.
+     300px은 두 단 배치에서 표를 뺀 나머지 높이다. */
+  --table-room: max(96px, 100cqh - 300px);
+  min-height: min(260px, var(--table-room));
+  max-height: min(360px, var(--table-room));
   overflow: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--border) transparent;
@@ -221,6 +226,11 @@
 }
 
 .start {
+  /* 그래도 넘치는 화면(가로로 든 휴대폰, 큰 글꼴)에서는 스크롤 영역 아래에 붙어 항상 보인다.
+     배경색 그림자는 붙었을 때 버튼 아래 여백으로 지나가는 내용을 가린다. */
+  position: sticky;
+  bottom: 0;
+  box-shadow: 0 20px 0 12px var(--background);
   width: 100%;
   min-height: 48px;
   justify-content: space-between;

@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { getSessionApiIdToken, type ApiTokenSession } from "@/lib/auth-token";
 import { submitScore, type GameHistoryResponseDto } from "@/services/score-service";
+import type { RoundStats } from "./arcade-basketball-engine";
 import {
   clearPendingBasketballScore,
   readPendingBasketballScore,
@@ -14,9 +15,11 @@ import {
 
 interface SubmitProps {
   score: number;
+  stats: RoundStats | null;
+  onSubmitted: (resultId: string) => void;
 }
 
-export const BasketballScoreSubmit = ({ score }: SubmitProps) => {
+export const BasketballScoreSubmit = ({ score, stats, onSubmitted }: SubmitProps) => {
   const t = useTranslations("Game");
   const basketball = useTranslations("Game.arcadeBasketball");
   const { data: session, status } = useSession();
@@ -40,6 +43,7 @@ export const BasketballScoreSubmit = ({ score }: SubmitProps) => {
       );
       if (response.success && response.data) {
         setResult(response.data);
+        onSubmitted(response.data.id);
         clearPendingBasketballScore();
       } else {
         if (response.requiresAuth) setNeedsLogin(true);
@@ -62,7 +66,7 @@ export const BasketballScoreSubmit = ({ score }: SubmitProps) => {
   const onSubmit = () => {
     if (status === "loading" || lock.current || result) return;
     if (!token || needsLogin) {
-      if (!savePendingBasketballScore(score)) {
+      if (!savePendingBasketballScore(score, stats)) {
         setError(basketball("loginStorageError"));
         return;
       }

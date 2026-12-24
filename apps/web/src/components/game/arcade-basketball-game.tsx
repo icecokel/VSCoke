@@ -1,6 +1,6 @@
 "use client";
 
-import { Pause } from "lucide-react";
+import { Pause, Volume2, VolumeX } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   useCallback,
@@ -21,12 +21,14 @@ import {
   basketballReducer,
   countdownMs,
   flightDurationMs,
+  getPerfectPower,
   getShotPower,
   isTrayBallAvailable,
   roundDurationMs,
   createShotDifficulty,
   getShotOutcome,
   meterSegments,
+  streakBonusStart,
   traySides,
   type TraySide,
 } from "./arcade-basketball-engine";
@@ -34,7 +36,8 @@ import { getTrayBallPose } from "./arcade-basketball-motion";
 import styles from "./arcade-basketball.module.css";
 import { ArcadeBasketballReady } from "./arcade-basketball-ready";
 import { BasketballFlipScore } from "./basketball-flip-score";
-import { BasketballScoreSubmit } from "./basketball-score-submit";
+import { BasketballResult } from "./basketball-result";
+import { useBasketballEffects } from "./use-basketball-effects";
 import {
   readPendingBasketballScore,
   clearPendingBasketballScore,
@@ -62,10 +65,9 @@ export const ArcadeBasketballGame = () => {
   const [previousBest, setPreviousBest] = useState(0);
   const shotInput = useRef<ShotInput | null>(null);
   const shootRef = useRef<HTMLButtonElement>(null);
-  const resultRef = useRef<HTMLDivElement>(null);
   const instructionId = "arcade-basketball-instruction";
-  const resultTitleId = "arcade-basketball-result-title";
   const { setGamePlaying } = useGame();
+  const { isMuted, toggleMuted, unlockSound } = useBasketballEffects(state);
 
   const { phase } = state;
   const round = phase === "round" || phase === "paused" ? state.round : null;
@@ -86,22 +88,33 @@ export const ArcadeBasketballGame = () => {
   const shots = round?.shots ?? [];
   const heldBall = round?.heldBall ?? null;
   const trayBalls = traySides.filter(side => isTrayBallAvailable(round, side));
-  const feedback = shots.findLast(
+  const streak = round?.streak ?? 0;
+  const feedbackShot = shots.findLast(
     shot => shot.isResolved && elapsedMs - shot.startedAt < flightDurationMs + 430,
-  )?.outcome;
+  );
+  const feedback = feedbackShot?.outcome;
   const isPlaying = phase === "round" && countdown === 0 && remaining > 0;
   const canPick = isPlaying && !heldBall;
   const canShoot = isPlaying && !!heldBall;
 
   const pickBall = (side: TraySide) => {
     if (!canPick || !trayBalls.includes(side)) return;
-    dispatch({ type: "pick", side, now: performance.now(), difficulty: createShotDifficulty() });
+    const roundProgress = (elapsedMs - countdownMs) / roundDurationMs;
+    dispatch({
+      type: "pick",
+      side,
+      now: performance.now(),
+      difficulty: createShotDifficulty(roundProgress),
+    });
     shootRef.current?.focus({ preventScroll: true });
   };
 
   useEffect(() => {
     const pending = readPendingBasketballScore();
-    if (pending) dispatch({ type: "restore-result", score: pending.score });
+    if (!pending) return;
+    // 복원한 결과도 저장된 최고 기록과 견준다. 읽지 않으면 매번 신기록으로 보인다.
+    setPreviousBest(readBestScore());
+    dispatch({ type: "restore-result", score: pending.score, stats: pending.stats });
   }, []);
 
   useEffect(() => {
@@ -124,9 +137,6 @@ export const ArcadeBasketballGame = () => {
 
   useEffect(() => {
     if (phase === "round") shootRef.current?.focus({ preventScroll: true });
-    // 슛 키(Space·Enter)는 버튼 실행 키이기도 하다. 버튼에 포커스를 주면 종료 순간의 슛 입력이
-    // 새 판을 시작해 방금 점수를 지우므로 결과 영역 자체로 옮긴다.
-    if (phase === "finished") resultRef.current?.focus({ preventScroll: true });
   }, [phase]);
 
   useEffect(() => {
@@ -179,6 +189,7 @@ export const ArcadeBasketballGame = () => {
   }, [phase, pause]);
 
   const start = () => {
+    unlockSound?.();
     clearPendingBasketballScore();
     shotInput.current = null;
     setPreviousBest(readBestScore());
@@ -237,7 +248,10 @@ export const ArcadeBasketballGame = () => {
     if (input?.type === "key" && input.key === event.key) endCharge("release");
   };
 
-  const resume = () => dispatch({ type: "resume", now: performance.now() });
+  const resume = () => {
+    unlockSound?.();
+    dispatch({ type: "resume", now: performance.now() });
+  };
   const exit = () => {
     clearPendingBasketballScore();
     router.push("/game");
@@ -254,7 +268,14 @@ export const ArcadeBasketballGame = () => {
     >
       <header className={styles.header}>
         <div className={styles.score}>
-          <span>{t("score")}</span>
+          <span>
+            {t("score")}
+            {streak >= 2 && (
+              <b className={styles.streak} data-testid="basketball-streak">
+                {t("streak", { count: streak })}
+              </b>
+            )}
+          </span>
           <BasketballFlipScore score={score} isPaused={phase === "paused"} />
         </div>
         <div className={styles.clock}>
@@ -263,17 +284,34 @@ export const ArcadeBasketballGame = () => {
             00:{String(remaining).padStart(2, "0")}
           </span>
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          className="size-11"
-          disabled={phase !== "round"}
-          aria-label={t("pause")}
-          onClick={pause}
-        >
-          <Pause aria-hidden="true" />
-        </Button>
+        <div className={styles.headerActions}>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            className="size-11"
+            aria-label={t("mute")}
+            aria-pressed={isMuted}
+            onClick={event => {
+              toggleMuted();
+              // 마우스·터치로 눌렀을 때는 이어서 누른 슛 키가 음소거를 다시 바꾸지 않게 한다.
+              if (event.detail > 0) shootRef.current?.focus({ preventScroll: true });
+            }}
+          >
+            {isMuted ? <VolumeX aria-hidden="true" /> : <Volume2 aria-hidden="true" />}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            className="size-11"
+            disabled={phase !== "round"}
+            aria-label={t("pause")}
+            onClick={pause}
+          >
+            <Pause aria-hidden="true" />
+          </Button>
+        </div>
       </header>
 
       <div className={styles.courtArea}>
@@ -334,38 +372,21 @@ export const ArcadeBasketballGame = () => {
               data-outcome={feedback ?? undefined}
               data-testid="basketball-feedback"
             >
-              {feedback === "basket" && <strong aria-hidden="true">+1</strong>}
-              {feedback && <span>{t(feedback)}</span>}
+              {feedback === "basket" && <strong>+{feedbackShot?.points}</strong>}
+              {feedback && <span>{t(feedbackShot?.isPerfect ? "perfect" : feedback)}</span>}
+              {feedbackShot && feedbackShot.streak >= streakBonusStart && (
+                <span>{t("streak", { count: feedbackShot.streak })}</span>
+              )}
             </div>
           )}
           {phase === "finished" && (
-            <div
-              ref={resultRef}
-              tabIndex={-1}
-              role="group"
-              aria-labelledby={resultTitleId}
-              className={styles.overlay}
-              data-testid="basketball-result"
-            >
-              <h1 id={resultTitleId}>{t("finished")}</h1>
-              <dl className={styles.result}>
-                <div>
-                  <dt>{t("score")}</dt>
-                  <dd>{score}</dd>
-                </div>
-                <div>
-                  <dt>{t("best")}</dt>
-                  <dd data-testid="basketball-best">{Math.max(score, previousBest)}</dd>
-                </div>
-              </dl>
-              <BasketballScoreSubmit score={score} />
-              <Button size="lg" className={styles.primary} onClick={start}>
-                {t("restart")}
-              </Button>
-              <Button type="button" variant="ghost" className={styles.exit} onClick={exit}>
-                {game("exit")}
-              </Button>
-            </div>
+            <BasketballResult
+              score={score}
+              previousBest={previousBest}
+              stats={state.stats}
+              onRestart={start}
+              onExit={exit}
+            />
           )}
         </div>
       </div>
@@ -393,6 +414,13 @@ export const ArcadeBasketballGame = () => {
               data-filled={index < Math.floor(power * meterSegments)}
             />
           ))}
+          {difficulty && (
+            <i
+              aria-hidden="true"
+              className={styles.perfectMark}
+              style={{ "--perfect": getPerfectPower(difficulty) } as CSSProperties}
+            />
+          )}
           {isCharging && <i aria-hidden="true" className={styles.marker} />}
         </div>
         <p id={instructionId}>

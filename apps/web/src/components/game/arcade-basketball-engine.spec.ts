@@ -9,6 +9,9 @@ import {
   getShotOutcome,
   getShotPower,
   isTrayBallAvailable,
+  getShotPoints,
+  isPerfectShot,
+  maxBasketballScore,
   returnDurationMs,
   roundDurationMs,
   type BasketballState,
@@ -42,7 +45,11 @@ test("일시정지 중에는 날아가는 공과 시간이 멈추고 재개 후 
   assert.equal(state.phase, "round");
 
   state = basketballReducer(state, { type: "tick", now: resumedAt + remainingFlight });
-  assert.deepEqual(state, { phase: "finished", score: 1 });
+  assert.deepEqual(state, {
+    phase: "finished",
+    score: 2,
+    stats: { attempts: 1, baskets: 1, perfectShots: 1, bestStreak: 1 },
+  });
   assert.equal(basketballReducer(state, { type: "tick", now: resumedAt + 1_000 }), state);
 });
 
@@ -62,7 +69,7 @@ test("공은 집거나 날고 있는 동안 같은 자리에서 다시 집을 �
   );
   state = basketballReducer(state, { type: "tick", now: releasedAt + flightDurationMs });
   assert.equal(state.phase, "round");
-  assert.equal(state.round.score, 1);
+  assert.equal(state.round.score, 2);
   assert.equal(isTrayBallAvailable(state.round, "left"), false);
   assert.equal(isTrayBallAvailable(state.round, "right"), true);
   state = basketballReducer(state, {
@@ -70,36 +77,70 @@ test("공은 집거나 날고 있는 동안 같은 자리에서 다시 집을 �
     now: releasedAt + flightDurationMs + returnDurationMs,
   });
   assert.equal(state.phase, "round");
-  assert.equal(state.round.score, 1);
+  assert.equal(state.round.score, 2);
   assert.equal(isTrayBallAvailable(state.round, "left"), true);
 });
 
-test("폭·위치·속도는 독립적으로 추첨하고 가장 어려운 조건도 반복한다", () => {
-  const sample = (values: number[]) => {
-    let index = 0;
-    return createShotDifficulty(() => values[index++]);
-  };
-  assert.deepEqual(sample([0, 0, 0]), { startSegment: 0, segmentCount: 2, chargeDurationMs: 600 });
-  assert.deepEqual(sample([0, 0, 0]), { startSegment: 0, segmentCount: 2, chargeDurationMs: 600 });
-  for (const [value, count] of [
-    [0, 2],
-    [0.25, 3],
-    [0.5, 4],
-    [0.75, 5],
-  ]) {
-    const first = sample([value, 0, 0]);
-    const last = sample([value, 0.999999, 0.999999]);
-    assert.equal(first.segmentCount, count);
-    assert.equal(last.startSegment + last.segmentCount, 20);
-    assert.equal(first.chargeDurationMs, 600);
-    assert.ok(last.chargeDurationMs > 1199 && last.chargeDurationMs < 1200);
-    assert.equal(getShotOutcome(1, last), "basket");
-    assert.equal(getShotOutcome(first.segmentCount / 20, first), "long");
+test("난이도는 판이 흐를수록 좁고 빨라지며 구간은 항상 게이지 안에 있다", () => {
+  const sample = (progress: number, value: number) => createShotDifficulty(progress, () => value);
+  assert.deepEqual(sample(0, 0), { startSegment: 0, segmentCount: 4, chargeDurationMs: 950 });
+  assert.deepEqual(sample(1, 0), { startSegment: 0, segmentCount: 2, chargeDurationMs: 600 });
+  assert.equal(sample(0, 0.999).segmentCount, 5);
+  assert.equal(sample(1, 0.999).segmentCount, 3);
+  assert.deepEqual(sample(2, 0), sample(1, 0));
+
+  for (const value of [0, 0.5, 0.999]) {
+    let previous = sample(0, value);
+    for (let progress = 0.1; progress <= 1; progress += 0.1) {
+      const next = sample(progress, value);
+      assert.ok(next.segmentCount <= previous.segmentCount);
+      assert.ok(next.chargeDurationMs < previous.chargeDurationMs);
+      assert.ok(next.startSegment + next.segmentCount <= 20);
+      previous = next;
+    }
   }
 });
 
+test("정중앙 반 칸 안쪽만 보너스를 받고 최대 점수는 서버 상한과 같다", () => {
+  // 13~17번 칸의 정중앙은 15번 경계(0.75)다.
+  assert.equal(isPerfectShot(0.75, difficulty), true);
+  assert.equal(isPerfectShot(0.77, difficulty), true);
+  assert.equal(isPerfectShot(0.78, difficulty), false);
+  assert.equal(isPerfectShot(0.72, difficulty), false);
+
+  let total = 0;
+  for (let streak = 1; streak <= 42; streak += 1) total += getShotPoints(true, streak);
+  assert.equal(total, maxBasketballScore);
+});
+
+test("3연속 골부터 보너스를 주고 실패하면 연속 기록이 끊긴다", () => {
+  let now = countdownMs;
+  let state = basketballReducer({ phase: "ready" }, { type: "start", now: 0 });
+  const shoot = (chargeMs: number) => {
+    state = basketballReducer(state, { type: "pick", difficulty, side: "left", now });
+    state = basketballReducer(state, { type: "press", now });
+    now += chargeMs;
+    state = basketballReducer(state, { type: "release", now });
+    now += flightDurationMs + returnDurationMs;
+    state = basketballReducer(state, { type: "tick", now });
+    assert.equal(state.phase, "round");
+    return { score: state.round.score, streak: state.round.streak };
+  };
+  const basketMs = 600;
+  const perfectMs = 675;
+
+  assert.deepEqual(shoot(basketMs), { score: 1, streak: 1 });
+  assert.deepEqual(shoot(perfectMs), { score: 3, streak: 2 });
+  assert.deepEqual(shoot(basketMs), { score: 5, streak: 3 });
+  assert.deepEqual(shoot(perfectMs), { score: 8, streak: 4 });
+  assert.deepEqual(shoot(100), { score: 8, streak: 0 });
+  assert.deepEqual(shoot(basketMs), { score: 9, streak: 1 });
+  assert.equal(state.phase, "round");
+  assert.deepEqual(state.round.stats, { attempts: 6, baskets: 5, perfectShots: 2, bestStreak: 4 });
+});
+
 test("같은 공의 조건은 충전 취소와 일시정지 뒤에도 유지한다", () => {
-  const hard = createShotDifficulty(() => 0);
+  const hard = createShotDifficulty(1, () => 0);
   let state = basketballReducer({ phase: "ready" }, { type: "start", now: 0 });
   state = basketballReducer(state, { type: "pick", side: "right", difficulty: hard, now: 3000 });
   state = basketballReducer(state, { type: "press", now: 3000 });

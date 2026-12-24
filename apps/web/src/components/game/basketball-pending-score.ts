@@ -1,9 +1,25 @@
+import { maxBasketballScore, type RoundStats } from "./arcade-basketball-engine";
+
 const pendingKey = "vscoke-basketball-pending-score";
 
 interface PendingBasketballScore {
   score: number;
   timestamp: number;
+  stats: RoundStats | null;
 }
+
+const isCount = (value: unknown): value is number =>
+  typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+
+// 통계가 없거나 깨졌어도 점수는 제출할 수 있어야 하므로 통계만 버린다.
+const parseStats = (value: unknown): RoundStats | null => {
+  if (!value || typeof value !== "object") return null;
+  const { attempts, baskets, perfectShots, bestStreak } = value as Record<string, unknown>;
+  if (!isCount(attempts) || !isCount(baskets) || !isCount(perfectShots) || !isCount(bestStreak))
+    return null;
+  if (baskets > attempts || perfectShots > baskets || bestStreak > baskets) return null;
+  return { attempts, baskets, perfectShots, bestStreak };
+};
 
 export const readPendingBasketballScore = (): PendingBasketballScore | null => {
   try {
@@ -11,27 +27,27 @@ export const readPendingBasketballScore = (): PendingBasketballScore | null => {
     if (!raw) return null;
     const value: unknown = JSON.parse(raw);
     if (!value || typeof value !== "object") return null;
-    const { score, timestamp } = value as Record<string, unknown>;
+    const { score, timestamp, stats } = value as Record<string, unknown>;
     if (
       typeof score !== "number" ||
       !Number.isInteger(score) ||
       score < 1 ||
-      score > 42 ||
+      score > maxBasketballScore ||
       typeof timestamp !== "number" ||
       !Number.isFinite(timestamp) ||
       timestamp > Date.now() ||
       Date.now() - timestamp > 600_000
     )
       return null;
-    return { score, timestamp };
+    return { score, timestamp, stats: parseStats(stats) };
   } catch {
     return null;
   }
 };
 
-export const savePendingBasketballScore = (score: number): boolean => {
+export const savePendingBasketballScore = (score: number, stats: RoundStats | null): boolean => {
   try {
-    sessionStorage.setItem(pendingKey, JSON.stringify({ score, timestamp: Date.now() }));
+    sessionStorage.setItem(pendingKey, JSON.stringify({ score, stats, timestamp: Date.now() }));
     return true;
   } catch {
     return false;

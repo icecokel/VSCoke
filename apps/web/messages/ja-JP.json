@@ -353,7 +353,7 @@
       "finished": "タイムアップ",
       "best": "ベストスコア",
       "restart": "もう一度",
-      "lobbyRules": "ボールを取り、タイミングを合わせてシュート。\n30秒でベストスコアに挑戦。",
+      "lobbyRules": "30秒間、タイミングよくシュート。\nど真ん中で+1点、3連続から毎回+1点。",
       "lobbyControls": "タッチ・マウス・キーボード",
       "rankingTitle": "ランキング",
       "topTen": "TOP 10",
@@ -363,7 +363,15 @@
       "rankingLoginHint": "Googleでログインすると、スコアをランキングに登録できます。",
       "retry": "再読み込み",
       "rankResult": "全体{rank}位 · ベスト{best}点",
-      "loginStorageError": "スコアを一時保存できません。ブラウザのストレージを許可してから、もう一度お試しください。"
+      "loginStorageError": "スコアを一時保存できません。ブラウザのストレージを許可してから、もう一度お試しください。",
+      "perfect": "ど真ん中！",
+      "streak": "{count}連続",
+      "mute": "音と振動をオフ",
+      "newRecord": "新記録！",
+      "accuracy": "成功率",
+      "bestStreak": "最多連続",
+      "perfectShots": "ど真ん中",
+      "share": "シェア"
     },
     "beatJev": {
       "arcade": {
@@ -464,7 +472,12 @@
       "yourCard": "あなたが選んだカード",
       "jevCard": "JEVが選んだカード",
       "revealedCards": "公開カード：あなた{player} · JEV{jev}",
-      "colors": { "rose": "赤", "amber": "黄", "teal": "青緑", "violet": "紫" },
+      "colors": {
+        "rose": "赤",
+        "amber": "黄",
+        "teal": "青緑",
+        "violet": "紫"
+      },
       "categories": {
         "choice": "チョイス",
         "four-kind": "フォーカード",

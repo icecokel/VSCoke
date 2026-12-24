@@ -35,6 +35,13 @@ const resumeKeys = [
   "anchor-collisions",
   "print",
   "inline-code",
+  "career-skills",
+];
+// 기술 줄만 있는 성과, 요약 뒤에 기술 줄이 붙은 성과, 기술 줄이 없는 성과를 차례로 둔다.
+const careerSkillAchievements = [
+  "기술: Synthetic Alpha, Synthetic Beta, Synthetic Gamma",
+  "Synthetic career summary line one\nSynthetic career summary line two\n기술: Synthetic Delta, Synthetic Epsilon",
+  "Synthetic career result without a skill line",
 ];
 const documents = resumeKeys.map((key, index) => {
   const documentId = `00000000-0000-4000-8000-${String(index + 1).padStart(12, "0")}`;
@@ -101,6 +108,14 @@ const documents = resumeKeys.map((key, index) => {
                       { subtitle: "Synthetic subtitle", tasks: ["Group with `Promise.all`."] },
                     ],
                   })),
+                })),
+              }
+            : {}),
+          ...(key === "career-skills"
+            ? {
+                careers: careerSkillAchievements.map((achievement, careerIndex) => ({
+                  ...baseDocument.careers[careerIndex],
+                  achievement,
                 })),
               }
             : {}),

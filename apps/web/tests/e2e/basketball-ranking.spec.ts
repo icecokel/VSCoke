@@ -1,5 +1,7 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import ko from "../../messages/ko-KR.json";
+import en from "../../messages/en-US.json";
+import ja from "../../messages/ja-JP.json";
 import { gotoWithRetry } from "./test-helpers";
 
 const copy = ko.Game.arcadeBasketball;
@@ -51,6 +53,57 @@ test("랭킹 장애를 재시도해 빈 랭킹으로 복구하고 게임을 시�
   isAvailable = true;
   await page.getByRole("button", { name: copy.retry }).click();
   await expect(page.getByText(ko.Game.leaderboardEmpty)).toBeVisible();
+});
+
+const fullRanking = Array.from({ length: 10 }, (_, index) => ({
+  rank: index + 1,
+  score: 24 - index * 2,
+  createdAt: "2026-11-21T00:00:00Z",
+  user: { displayName: `player ${index + 1}` },
+}));
+const openLobbyWithRanking = async (page: Page, locale: string) => {
+  await page.route("**/game/ranking*", response => response.fulfill({ json: fullRanking }));
+  await gotoWithRetry(page, `/${locale}/game/arcade-basketball`);
+  const lobby = page.getByTestId("basketball-ready");
+  await expect(lobby.getByRole("row")).toHaveCount(fullRanking.length + 1);
+  return lobby;
+};
+
+for (const viewport of [
+  { width: 1280, height: 600 },
+  { width: 1024, height: 600 },
+  { width: 1366, height: 650 },
+]) {
+  test(`낮은 창 ${viewport.width}×${viewport.height}의 시작 화면이 스크롤 없이 다 보인다`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    for (const [locale, messages] of [
+      ["ko-KR", ko],
+      ["en-US", en],
+      ["ja-JP", ja],
+    ] as const) {
+      const lobby = await openLobbyWithRanking(page, locale);
+      await expect(
+        lobby.getByRole("button", { name: messages.Game.arcadeBasketball.start, exact: true }),
+      ).toBeInViewport({ ratio: 1 });
+      expect(await lobby.evaluate(element => element.scrollHeight - element.clientHeight)).toBe(0);
+    }
+  });
+}
+
+test("가로로 든 휴대폰처럼 내용이 넘치는 화면에서도 시작 버튼은 아래에 붙어 보인다", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  const lobby = await openLobbyWithRanking(page, "ko-KR");
+  expect(
+    await lobby.evaluate(element => element.scrollHeight - element.clientHeight),
+  ).toBeGreaterThan(0);
+  const start = lobby.getByRole("button", { name: copy.start, exact: true });
+  await expect(start).toBeInViewport({ ratio: 1 });
+  await start.click();
+  await expect(page.getByTestId("basketball-countdown")).toHaveText("3");
 });
 
 test("로그인 복귀 후 농구 결과를 한 번 제출하고 등수를 표시한다", async ({ page }) => {

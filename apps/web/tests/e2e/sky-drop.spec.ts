@@ -528,6 +528,49 @@ for (const viewport of [
   });
 }
 
+const fullRanking = [24, 22, 20].map((score, index) => ({
+  rank: index + 1,
+  score,
+  createdAt: "2026-11-21T00:00:00Z",
+  user: { displayName: `player ${index + 1}` },
+}));
+const openReadyWithRanking = async (page: Page, locale: string) => {
+  await page.route("**/game/ranking*", route => route.fulfill({ json: fullRanking }));
+  await gotoWithRetry(page, `/${locale}/game/sky-drop`);
+  const ready = page.getByTestId("sky-drop-ready");
+  await expect(ready.getByRole("listitem")).toHaveCount(fullRanking.length);
+  return ready;
+};
+
+for (const viewport of [
+  { width: 1280, height: 600 },
+  { width: 1024, height: 600 },
+  { width: 1366, height: 650 },
+]) {
+  test(`낮은 창 ${viewport.width}×${viewport.height}의 시작 화면이 스크롤 없이 다 보인다`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    for (const locale of ["ko-KR", "en-US", "ja-JP"]) {
+      const ready = await openReadyWithRanking(page, locale);
+      await expect(page.getByTestId("game-start-button")).toBeInViewport({ ratio: 1 });
+      await expect(page.getByTestId("game-exit-button")).toBeInViewport({ ratio: 1 });
+      expect(await ready.evaluate(element => element.scrollHeight - element.clientHeight)).toBe(0);
+    }
+  });
+}
+
+test("내용이 다 들어가지 않는 창에서도 시작 버튼은 아래에 붙어 보인다", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 540 });
+  const ready = await openReadyWithRanking(page, "ko-KR");
+  expect(
+    await ready.evaluate(element => element.scrollHeight - element.clientHeight),
+  ).toBeGreaterThan(0);
+  await expect(page.getByTestId("game-start-button")).toBeInViewport({ ratio: 1 });
+  await page.getByTestId("game-start-button").click();
+  await expect(page.getByTestId("sky-drop-game")).toHaveAttribute("data-state", "playing");
+});
+
 for (const [locale, messages] of [
   ["en-US", en],
   ["ja-JP", ja],

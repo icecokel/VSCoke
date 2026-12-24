@@ -22,7 +22,7 @@ export const GameReadyScreen = ({ onStart, isReady }: GameReadyScreenProps) => {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto" data-testid="sky-drop-ready">
-      <div className="my-auto flex w-full flex-col items-center gap-5 py-5">
+      <div className={`${styles.readyBody} my-auto flex w-full flex-col items-center gap-5 py-5`}>
         <header className="text-center">
           <p className="mb-2 text-[10px] font-semibold tracking-[0.25em] text-muted-foreground">
             {t("skyDrop.tagline")}
@@ -35,7 +35,7 @@ export const GameReadyScreen = ({ onStart, isReady }: GameReadyScreenProps) => {
           </p>
         </header>
         <div
-          className="grid w-full max-w-52 grid-cols-3 gap-2 rounded-xl border border-border bg-muted/30 p-4"
+          className={`${styles.readyPreview} grid w-full max-w-52 grid-cols-3 gap-2 rounded-xl border border-border bg-muted/30 p-4`}
           aria-hidden="true"
         >
           {[0, 3, 2, 5, 6, 7, 1, 4, 3].map((color, index) => (
@@ -94,7 +94,7 @@ export const GameReadyScreen = ({ onStart, isReady }: GameReadyScreenProps) => {
             </ol>
           )}
         </section>
-        <div className="flex w-full max-w-xs flex-col gap-2">
+        <div className={`${styles.readyActions} flex w-full max-w-xs flex-col gap-2`}>
           <Button
             type="button"
             onClick={onStart}

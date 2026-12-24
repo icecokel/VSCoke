@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import ko from "../../messages/ko-KR.json";
 import en from "../../messages/en-US.json";
 import ja from "../../messages/ja-JP.json";
-import { gotoWithRetry } from "./test-helpers";
+import { formatMessage, gotoWithRetry } from "./test-helpers";
 
 const path = "/ko-KR/game/sky-drop";
 const game = ko.Game;
@@ -587,6 +587,106 @@ for (const [locale, messages] of [
     await expect(page.getByRole("heading", { name: messages.Game.gameOver })).toBeVisible();
   });
 }
+
+// GameConstants.BLOCK_PALETTE와 같은 순서의 색 이름 키.
+const colorKeys = ["coral", "orange", "yellow", "teal", "sky", "blue", "white", "red"] as const;
+// 화면에 놓인 블록의 색을 열마다 아래(집히는 쪽)부터 읽는다. 들고 있는 블록은 뺀다.
+const readColumnsBottomUp = (page: Page) =>
+  page.locator('[data-testid="sky-drop-block"][data-held="false"]').evaluateAll(elements => {
+    const columns: { row: number; color: number }[][] = [[], [], []];
+    for (const element of elements)
+      columns[Number(element.getAttribute("data-column"))].push({
+        row: Number(element.getAttribute("data-row")),
+        color: Number(element.getAttribute("data-color")),
+      });
+    return columns.map(column => column.sort((a, b) => b.row - a.row).map(block => block.color));
+  });
+
+for (const [locale, messages] of [
+  ["ko-KR", ko],
+  ["en-US", en],
+  ["ja-JP", ja],
+] as const) {
+  test(`${locale} 낭독기에 열의 블록 색과 집기·소멸을 알리고 새 줄은 알리지 않는다`, async ({
+    page,
+  }) => {
+    const copy = messages.Game.skyDrop;
+    const colorName = (color: number) => copy.colors[colorKeys[color]];
+    const columnName = (bottomUp: number[], index: number) => {
+      const [first = "", second = "", third = ""] = bottomUp.slice(0, 3).map(colorName);
+      return formatMessage(locale, copy.column, {
+        number: index + 1,
+        count: bottomUp.length,
+        colors: formatMessage(locale, copy.columnColors, {
+          shown: Math.min(bottomUp.length, 3),
+          first,
+          second,
+          third,
+        }),
+        key: "QWE"[index],
+      });
+    };
+    const expectColumnNames = async (columns: number[][]) => {
+      for (const [index, bottomUp] of columns.entries())
+        await expect(page.getByTestId(`sky-drop-column-${index}`)).toHaveAccessibleName(
+          columnName(bottomUp, index),
+        );
+    };
+
+    await gotoWithRetry(page, `/${locale}/game/sky-drop`);
+    await expect(page.getByTestId("game-start-button")).toBeEnabled();
+    await freeze(page);
+    await page.getByTestId("game-start-button").click();
+    await expect(page.getByTestId("sky-drop-block")).toHaveCount(9);
+    const announcement = page.getByTestId("sky-drop-playfield").getByRole("status");
+    const initial = await readColumnsBottomUp(page);
+    await expectColumnNames(initial);
+    await expect(announcement).toHaveText("");
+
+    await page.keyboard.press("q");
+    await expect(announcement).toHaveText(
+      formatMessage(locale, copy.pickedUp, { color: colorName(initial[0][0]) }),
+    );
+    await expectColumnNames([initial[0].slice(1), initial[1], initial[2]]);
+    await page.keyboard.press("q");
+    await expect(announcement).toHaveText(copy.putDown);
+    await expectColumnNames(initial);
+
+    await matchThree(page);
+    const afterMatch = await readColumnsBottomUp(page);
+    const remaining = afterMatch.flat();
+    const cleared = [...new Set(initial.flat())].find(
+      color =>
+        initial.flat().filter(other => other === color).length -
+          remaining.filter(other => other === color).length ===
+        3,
+    );
+    expect(cleared).toBeDefined();
+    const clearedText = formatMessage(locale, copy.cleared, {
+      color: colorName(cleared!),
+      points: 100,
+    });
+    await expect(announcement).toHaveText(clearedText);
+    await expectColumnNames(afterMatch);
+
+    await page.clock.runFor(3100);
+    await expect(page.getByTestId("sky-drop-block")).toHaveCount(9);
+    await expectColumnNames(await readColumnsBottomUp(page));
+    await expect(announcement).toHaveText(clearedText);
+  });
+}
+
+test("빈 열은 낭독기에 비어 있다고 알린다", async ({ page }) => {
+  await start(page);
+  for (let moved = 0; moved < 3; moved += 1) {
+    await page.keyboard.press("q");
+    await page.keyboard.press("w");
+  }
+  await expect(page.getByTestId("sky-drop-column-0")).toHaveAttribute("data-count", "0");
+  await expect(page.getByTestId("sky-drop-column-0")).toHaveAccessibleName(
+    formatMessage("ko-KR", game.skyDrop.column, { number: 1, count: 0, colors: "", key: "Q" }),
+  );
+});
 
 test("재로그인이 필요한 복원 결과는 기존 세션으로 자동 제출하지 않는다", async ({ page }) => {
   await authenticate(page);

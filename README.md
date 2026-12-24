@@ -39,7 +39,7 @@ vscoke/
 ├─ apps/
 │  ├─ web/      # 포트폴리오 웹 애플리케이션
 │  └─ api/      # 데이터, 인증, 게임, 이력 질문 API
-└─ docs/        # 개발·운영·정책 문서
+└─ docs/        # 코딩 컨벤션, 구조 개념, 공개 자료 원본
 ```
 
 웹은 Next.js로, API는 NestJS로 만들었습니다. 하나의 pnpm workspace에서 함께 관리하지만 각 앱은 독립된 책임과 배포 환경을 가집니다. 웹과 API 사이의 계약은 OpenAPI로 생성하고 검증합니다.
@@ -62,6 +62,7 @@ pnpm check:api-contract
 ```
 
 - [Monorepo Concept](docs/vscoke-monorepo-concept.md): 앱의 책임과 데이터 흐름
-- [Local Development](docs/local-development.md): 로컬 실행과 환경 변수
-- [Deployment and Environment Plan](docs/deployment-and-env.md): Vercel 웹과 OCI 네이티브 API 배포
+- [Coding Convention](docs/coding-convention.md): 코드, 테스트, 커밋 규칙
 - [Game Score Policy](docs/game-score-policy.md): 게임 결과와 랭킹 검증 기준
+
+로컬 실행, 배포, 운영 절차 문서는 저장소 밖에서 비공개로 관리합니다.

@@ -3,9 +3,9 @@
 확인 기준일: 2026-10-23
 
 이 문서는 VSCoke monorepo의 앱 책임, 경계와 데이터 흐름을 설명한다. 실행 명령은
-[Local Development](./local-development.md), 배포와 환경 변수는
-[Deployment and Environment Plan](./deployment-and-env.md), 장애 대응은
-[Operations Runbook](./operations-runbook.md)을 기준으로 한다.
+프로젝트 문서 「Local Development」, 배포와 환경 변수는 「Deployment and Environment Plan」,
+장애 대응은 「Operations Runbook」을 기준으로 한다. 프로젝트 문서의 위치와 읽는 방법은
+[AGENTS.md](../AGENTS.md)에 있다.
 
 ## 현재 구조
 
@@ -67,7 +67,7 @@ apps/api controller/dto
 -> page/component
 ```
 
-갱신 절차는 [Local Development의 API 타입 갱신](./local-development.md#api-타입-갱신)을 따른다.
+갱신 절차는 프로젝트 문서 「Local Development」의 'API 타입 갱신' 절을 따른다.
 
 취미 검색은 브라우저가 외부 API를 직접 조합하지 않고 같은 origin의 Next route를 거친다.
 
@@ -80,7 +80,7 @@ SearchPanel
 ```
 
 이력 질문과 메인 채팅은 Web이 VSCoke API만 호출한다. 검색과 AI 답변 생성 경계는
-[메인 채팅·이력 질문 AI 사용 지침](./main-chat-ai-usage-guide.md)을 따른다.
+프로젝트 문서 「메인 채팅·이력 질문 AI 사용 지침」을 따른다.
 
 ```text
 Web
@@ -107,7 +107,7 @@ flowchart LR
 ```
 
 웹과 API의 구체적인 build 설정, 경로, 프로세스 이름과 환경 변수는 이 문서에 복제하지 않고
-[Deployment and Environment Plan](./deployment-and-env.md)에서 관리한다.
+프로젝트 문서 「Deployment and Environment Plan」에서 관리한다.
 
 ## 작업 경계
 
@@ -119,14 +119,14 @@ flowchart LR
 
 ## 기준 문서
 
-| 주제               | 기준 문서                                                  |
-| ------------------ | ---------------------------------------------------------- |
-| 코딩 정책          | [Coding Convention](./coding-convention.md)                |
-| 로컬 실행·검증     | [Local Development](./local-development.md)                |
-| Web E2E 정책       | [Playwright CLI Test Spec](./playwright-cli-test-spec.md)  |
-| Web E2E 검증 범위  | [웹 E2E 테스트](../apps/web/tests/e2e/)                    |
-| 배포·환경 변수     | [Deployment and Environment Plan](./deployment-and-env.md) |
-| 장애 대응          | [Operations Runbook](./operations-runbook.md)              |
-| API 실행·계약 개요 | [VSCoke API README](../apps/api/README.md)                 |
-| API 배포·migration | [API Deploy Guide](../apps/api/DEPLOY.md)                  |
-| 게임 점수·랭킹     | [Game Score Policy](./game-score-policy.md)                |
+| 주제               | 기준 문서                                                 |
+| ------------------ | --------------------------------------------------------- |
+| 코딩 정책          | [Coding Convention](./coding-convention.md)               |
+| 로컬 실행·검증     | 프로젝트 문서 「Local Development」                       |
+| Web E2E 정책       | [Playwright CLI Test Spec](./playwright-cli-test-spec.md) |
+| Web E2E 검증 범위  | [웹 E2E 테스트](../apps/web/tests/e2e/)                   |
+| 배포·환경 변수     | 프로젝트 문서 「Deployment and Environment Plan」         |
+| 장애 대응          | 프로젝트 문서 「Operations Runbook」                      |
+| API 실행·계약 개요 | [VSCoke API README](../apps/api/README.md)                |
+| API 배포·migration | 프로젝트 문서 「API 배포 가이드」                         |
+| 게임 점수·랭킹     | [Game Score Policy](./game-score-policy.md)               |

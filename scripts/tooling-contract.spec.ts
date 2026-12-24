@@ -164,11 +164,7 @@ test("실제 러너에서 WebKit 선택은 Chromium을 실행 목록에 포함�
   }
 });
 
-test("문서의 Jest 명령은 실제 직렬 실행 설정으로 해석된다", async () => {
-  assert.match(
-    read("docs/observability-and-usage.md"),
-    /pnpm --filter @vscoke\/api exec jest --runInBand/,
-  );
+test("Jest 직렬 실행 명령은 실제 직렬 실행 설정으로 해석된다", async () => {
   const { stdout } = await run(
     pnpm,
     ["--filter", "@vscoke/api", "exec", "jest", "--runInBand", "--showConfig"],
@@ -199,10 +195,6 @@ test("현재 문서의 API 목록·참조 링크가 구현과 맞는다", () => 
     }
   }
   assert.equal(count, 43);
-  assert.ok(
-    read("docs/local-development.md").includes("./main-chat-ai-usage-guide.md#로컬-api-연결"),
-  );
-  assert.ok(read("docs/main-chat-ai-usage-guide.md").includes("### 로컬 API 연결"));
 });
 
 test("통합 러너는 안전한 test migration과 실제 합성 이력서 등록을 브라우저 전에 완료한다", () => {

@@ -195,12 +195,15 @@ const DevScssProsConsUsagePost = () => {
       <PostParagraph>
         <PostLink href={"https://sass-lang.com/"}>https:&#47;&#47;sass-lang.com/</PostLink>
       </PostParagraph>
-      <PostParagraph>{" [Sass: Syntactically Awesome Style Sheets"}</PostParagraph>
+      <PostParagraph>
+        <PostLink href={"https://sass-lang.com/"}>
+          {"Sass: Syntactically Awesome Style Sheets"}
+        </PostLink>
+      </PostParagraph>
       <PostParagraph>
         Sass is the most mature, stable, and powerful professional grade CSS extension language in
         the world.
       </PostParagraph>
-      <PostParagraph>sass-lang.com](https:&#47;&#47;sass-lang.com/)</PostParagraph>
     </>
   );
 };

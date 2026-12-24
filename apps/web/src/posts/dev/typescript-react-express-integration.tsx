@@ -28,13 +28,16 @@ const DevTypescriptReactExpressIntegrationPost = () => {
           TypeScript를 사용하여 Express 세팅하기
         </PostLink>
       </PostParagraph>
-      <PostParagraph>{" [TypeSrcript를 사용하여 Express 세팅"}</PostParagraph>
+      <PostParagraph>
+        <PostLink href={"https://icecokel.tistory.com/9"}>
+          {"TypeSrcript를 사용하여 Express 세팅"}
+        </PostLink>
+      </PostParagraph>
       <PostParagraph>
         안녕하세요. 사이드 프로젝트를 시작하며, TypeScript를 사용하여 Express 서버를 세팅해봤는데,
         생각보다 찾아보고 설정해야할 항목이 많아서, 같은 상황에 도움이 될까하여 포스팅을
         진행해봅니다
       </PostParagraph>
-      <PostParagraph>icecokel.tistory.com](https:&#47;&#47;icecokel.tistory.com/9)</PostParagraph>
       <PostHorizontalRule />
       <PostOrderedList start={1}>
         <PostListItem>
@@ -93,11 +96,12 @@ const DevTypescriptReactExpressIntegrationPost = () => {
           https:&#47;&#47;ko.reactjs.org/docs/static-type-checking.html#typescript
         </PostLink>
       </PostParagraph>
-      <PostParagraph>{" [Static Type Checking – React"}</PostParagraph>
-      <PostParagraph>A JavaScript library for building user interfaces</PostParagraph>
       <PostParagraph>
-        ko.reactjs.org](https:&#47;&#47;ko.reactjs.org/docs/static-type-checking.html#typescript)
+        <PostLink href={"https://ko.reactjs.org/docs/static-type-checking.html#typescript"}>
+          {"Static Type Checking – React"}
+        </PostLink>
       </PostParagraph>
+      <PostParagraph>A JavaScript library for building user interfaces</PostParagraph>
       <PostCodeBlock code={"npx create-react-app my-app --template typescript"} />
       <PostParagraph>
         설치 콘솔로 프로젝트를 설치해줍니다. 중간에 my-app은 프로젝트이름 또는 디렉토리 이름 정도로

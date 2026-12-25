@@ -115,7 +115,7 @@ describe('농구 랭킹 PostgreSQL 저장과 조회', () => {
     ).resolves.toBe(12);
     await expect(
       service.createHistory(users[0], {
-        score: 43,
+        score: 125,
         playTime: 30,
         gameType: GameType.ARCADE_BASKETBALL,
       }),

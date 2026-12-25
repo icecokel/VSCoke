@@ -13,7 +13,7 @@ Wordle은 서버 저장만 빠진 것이 아니라 점수 계산·누적·연승
 | gameType          | score min | score max | playTime min | playTime max | max score/sec |
 | ----------------- | --------- | --------- | ------------ | ------------ | ------------- |
 | SKY_DROP          | 1         | 100000    | 1초          | 86400초      | 2000          |
-| ARCADE_BASKETBALL | 1         | 42        | 30초         | 30초         | 2             |
+| ARCADE_BASKETBALL | 1         | 124       | 30초         | 30초         | 5             |
 
 서버는 다음 조건을 강제한다.
 
@@ -25,8 +25,12 @@ Wordle은 서버 저장만 빠진 것이 아니라 점수 계산·누적·연승
 - 랭킹, 최고 점수, 등수 산정은 위 정책에 맞는 기존 기록만 사용한다.
 
 농구는 플레이 시간 30초를 필수로 제출한다. 비행 680ms와 회수 780ms 동안 각 공은 다시 사용할
-수 없으므로 두 공을 즉시 던져도 30초 안의 최대 슛은 42회다. 난이도 추첨값과 실제 플레이를
-서버에서 재현하지 않으므로 이 정책은 점수 범위 검증이다.
+수 없으므로 두 공을 즉시 던져도 30초 안의 최대 슛은 42회다. 골은 1점이고 득점 구간 정중앙이면
+1점, 3연속 골부터 골마다 1점을 더하므로 상한은 `2 × 2 + 40 × 3 = 124`점이다. 난이도 추첨값과
+실제 플레이를 서버에서 재현하지 않으므로 이 정책은 점수 범위 검증이다.
+
+2026-12-24 이전 기록은 보너스 없이 골마다 1점, 최대 42점이던 규칙으로 저장됐다. 새 정책 범위에
+들어가므로 지우거나 환산하지 않고 같은 랭킹에 그대로 둔다.
 
 ## 제한값의 의미와 선정 근거
 
@@ -64,7 +68,7 @@ Wordle은 서버 저장만 빠진 것이 아니라 점수 계산·누적·연승
 WITH policy(game_type, min_score, max_score, min_play_time, max_play_time, max_score_per_second) AS (
   VALUES
     ('SKY_DROP', 1, 100000, 1, 86400, 2000),
-    ('ARCADE_BASKETBALL', 1, 42, 30, 30, 2)
+    ('ARCADE_BASKETBALL', 1, 124, 30, 30, 5)
 )
 SELECT h.id, h.score, h."playTime", h."gameType", h."userId", h."createdAt"
 FROM game_history h
@@ -94,7 +98,7 @@ WHERE false;
 WITH policy(game_type, min_score, max_score, min_play_time, max_play_time, max_score_per_second) AS (
   VALUES
     ('SKY_DROP', 1, 100000, 1, 86400, 2000),
-    ('ARCADE_BASKETBALL', 1, 42, 30, 30, 2)
+    ('ARCADE_BASKETBALL', 1, 124, 30, 30, 5)
 )
 INSERT INTO game_history_invalid_backup
 SELECT h.*

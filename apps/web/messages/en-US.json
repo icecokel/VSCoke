@@ -353,7 +353,7 @@
       "finished": "Time’s up",
       "best": "Best score",
       "restart": "Play again",
-      "lobbyRules": "Pick up a ball and time your shot.\nGo for your best in 30 seconds.",
+      "lobbyRules": "Time your shots for 30 seconds.\nPerfect +1. From 3 in a row, +1 each.",
       "lobbyControls": "Touch · Mouse · Keyboard",
       "rankingTitle": "Leaderboard",
       "topTen": "TOP 10",
@@ -363,7 +363,15 @@
       "rankingLoginHint": "Sign in with Google to submit your score.",
       "retry": "Reload",
       "rankResult": "Overall #{rank} · Personal best {best}",
-      "loginStorageError": "Your score couldn't be saved before sign-in. Allow browser storage and try again."
+      "loginStorageError": "Your score couldn't be saved before sign-in. Allow browser storage and try again.",
+      "perfect": "Perfect!",
+      "streak": "{count} in a row",
+      "mute": "Mute sound and vibration",
+      "newRecord": "New record!",
+      "accuracy": "Accuracy",
+      "bestStreak": "Best streak",
+      "perfectShots": "Perfect",
+      "share": "Share"
     },
     "beatJev": {
       "arcade": {
@@ -464,7 +472,12 @@
       "yourCard": "your choice",
       "jevCard": "JEV's choice",
       "revealedCards": "Revealed cards: You {player} · JEV {jev}",
-      "colors": { "rose": "Red", "amber": "Yellow", "teal": "Teal", "violet": "Violet" },
+      "colors": {
+        "rose": "Red",
+        "amber": "Yellow",
+        "teal": "Teal",
+        "violet": "Violet"
+      },
       "categories": {
         "choice": "Choice",
         "four-kind": "Four of a kind",

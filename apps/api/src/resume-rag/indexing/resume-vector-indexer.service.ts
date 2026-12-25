@@ -106,6 +106,7 @@ export class ResumeVectorIndexerService {
       const chunks = this.chunker.chunk(
         {
           sourceItemId: sourceItem.id,
+          itemType: sourceItem.itemType,
           bodyText: sourceItem.bodyText,
           metadata: sourceItem.metadata,
         },

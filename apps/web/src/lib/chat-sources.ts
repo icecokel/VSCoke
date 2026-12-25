@@ -55,6 +55,8 @@ export const SITE_GUIDE_SECTION_PATHS: Readonly<Record<string, string>> = {
 };
 
 const SITE_GUIDE_SOURCE_KEY_PREFIX = "app:site-guide#";
+// 회사·기간·학력을 README 이력서에서 모은 자료에 API가 붙이는 key다.
+const CAREER_OVERVIEW_SOURCE_KEY = "app:career-overview";
 
 // 제목과 절 이름이 같으면(사이트 안내 절 등) 한 번만 보여준다.
 export const getChatSourceLabel = (source: ChatSourceIdentity): string =>
@@ -74,7 +76,8 @@ export const getChatSourceLink = (
     return path ? { kind: "inferred", href: path } : undefined;
   }
   const match = /^resume-detail\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(source.sourceKey);
-  if (!match) return undefined;
-  const path = `/resume/${match[1]}`;
+  const path =
+    source.sourceKey === CAREER_OVERVIEW_SOURCE_KEY ? "/readme" : match && `/resume/${match[1]}`;
+  if (!path) return undefined;
   return { kind: "inferred", href: resumeKey === undefined ? path : resumePath(path, resumeKey) };
 };

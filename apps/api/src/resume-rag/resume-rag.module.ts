@@ -33,6 +33,8 @@ import {
   describeResumeRagConfig,
   getResumeRagConfig,
 } from './resume-rag.config';
+import { ResumeModule } from '../resume/resume.module';
+import { ResumeCareerOverviewService } from './resume-career-overview.service';
 import { ResumeRagController } from './resume-rag.controller';
 import { ResumeRagChatLogService } from './resume-rag-chat-log.service';
 import { ResumeRagKeywordService } from './resume-rag-keyword.service';
@@ -53,9 +55,11 @@ import { ResumeRagService } from './resume-rag.service';
       ResumeSourceItem,
       ResumeVectorChunk,
     ]),
+    ResumeModule,
   ],
   controllers: [ResumeRagController, ResumeConversationController],
   providers: [
+    ResumeCareerOverviewService,
     ResumeConversationService,
     ResumeConversationRateLimitGuard,
     ResumeRagOriginGuard,

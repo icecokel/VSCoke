@@ -564,6 +564,9 @@
     "resultNotFoundTitle": "Game Result Not Found",
     "resultNotFoundDescription": "The shared game result could not be found.",
     "backToGame": "Back to games",
+    "resultUnavailableTitle": "Game Result Temporarily Unavailable",
+    "resultUnavailableDescription": "We couldn't reach the server to load this result. Please try again in a moment.",
+    "resultUnavailableRetry": "Try again",
     "skyDrop": {
       "title": "Sky Drop",
       "tagline": "Match colors. Stay in the game.",

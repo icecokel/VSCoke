@@ -116,7 +116,7 @@ PLAYWRIGHT_BASE_URL=http://127.0.0.1:37123 pnpm --filter @vscoke/web exec playwr
 | 범주                 | 현재 파일                                                                                                        |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | 스모크/i18n          | `i18n-integrity.spec.ts`                                                                                         |
-| 핵심 라우트/CTA      | `core-routes.spec.ts`, `deep-link.spec.ts`                                                                       |
+| 핵심 라우트/CTA      | `core-routes.spec.ts`, `deep-link.spec.ts`, `share-result.spec.ts`                                               |
 | 장애 복구/fallback   | `error-fallback.spec.ts`, `capability-fallback.spec.ts`, `not-found-recovery.spec.ts`, `resume-error.spec.ts`    |
 | API/client 계약      | `api-read-error.spec.ts`, `auth-token.spec.ts`, `server-route-fallback.spec.ts`                                  |
 | 상태 유지            | `history-tabs.spec.ts`, `state-persistence.spec.ts`                                                              |
@@ -157,6 +157,9 @@ skip하지 않으며, 원두의 여러 라운드와 레시피 재료 검색 데�
   취미 API만 530으로 바꾸고, 각 테스트 종료 시 `available=true`로 복구한다. 이 제어는
   fixture에서만 제공하며 공유 상태이므로 worker 1개로 실행한다. 기존 서비스는 503을 오류로
   전파하고 530·연결 실패를 빈 상태로 복구하므로 fixture도 530을 사용한다.
+- 게임 결과 공유 화면의 장애 테스트는 `POST /__test__/game-result-availability?available=false`로
+  `/game/result/:id`만 530으로 바꾸고 테스트 종료 시 복구한다. 같은 공유 상태이므로 worker 1개로
+  실행한다.
 - 취미 spec은 `Cache-Control: no-cache`로 요청한다. Next 개발 서버의 hard refresh는
   `next.revalidate: 60`인 서버 fetch 캐시도 우회하므로 런타임 캐시 정책을 바꾸지 않고
   정상→장애→복구 응답을 같은 URL에서 검증한다.

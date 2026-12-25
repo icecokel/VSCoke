@@ -13,6 +13,7 @@ import {
 } from "@/features/resume/lib/resume-selection";
 import { routing } from "@/i18n/routing";
 import { ApiError } from "@/lib/api-client";
+import { siteOgImage } from "@/lib/site-og-image";
 import { siteUrl } from "@/lib/site-url";
 import { getResumeDocument } from "@/services/resume-service";
 
@@ -51,13 +52,13 @@ export const generateMetadata = async ({
     twitter: {
       title: document.title,
       description: document.introduction.join(" "),
-      images: ["/og.png"],
+      images: [{ ...siteOgImage, alt: document.title }],
     },
     openGraph: {
       title: document.title,
       description: document.introduction.join(" "),
       url,
-      images: ["/og.png"],
+      images: [{ ...siteOgImage, alt: document.title }],
     },
   };
 };

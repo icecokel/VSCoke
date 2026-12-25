@@ -84,6 +84,11 @@ export interface AppMessages {
     leaderboardEmpty: string;
     loadFailed: string;
     resultNotFoundTitle: string;
+    resultUnavailableTitle: string;
+    resultUnavailableRetry: string;
+    playNow: string;
+    goToDashboard: string;
+    backToGame: string;
     notEnoughLetters: string;
     wordleTitle: string;
     viewOtherGames: string;
@@ -176,6 +181,14 @@ export const setHobbyApiAvailable = async (request: APIRequestContext, available
   expect(process.env.PLAYWRIGHT_RESUME_FIXTURE).toBe("1");
   const response = await request.post(
     `${process.env.NEXT_PUBLIC_API_URL}/__test__/hobby-availability?available=${available}`,
+  );
+  expect(response.status()).toBe(204);
+};
+
+export const setGameResultApiAvailable = async (request: APIRequestContext, available: boolean) => {
+  expect(process.env.PLAYWRIGHT_RESUME_FIXTURE).toBe("1");
+  const response = await request.post(
+    `${process.env.NEXT_PUBLIC_API_URL}/__test__/game-result-availability?available=${available}`,
   );
   expect(response.status()).toBe(204);
 };

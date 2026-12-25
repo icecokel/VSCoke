@@ -71,6 +71,31 @@ test("취미 장애 제어는 이력서와 독립적이며 정상 응답으로 �
   }
 });
 
+test("게임 결과 fixture는 결과 조회와 장애 제어·복구를 제공한다", async () => {
+  const { server, url } = await startResumeFixture();
+  try {
+    const resultPath = "/game/result/5b0e6f0a-3f3c-4c58-9d0e-0a1b2c3d4e02";
+    const missingPath = "/game/result/00000000-0000-4000-8000-000000000000";
+    const setAvailable = (available: boolean) =>
+      fetch(`${url}/__test__/game-result-availability?available=${available}`, { method: "POST" });
+
+    const found = await fetch(`${url}${resultPath}`);
+    assert.equal(found.status, 200);
+    assert.equal((await found.json()).data.gameType, "ARCADE_BASKETBALL");
+    assert.equal((await fetch(`${url}${missingPath}`)).status, 404);
+
+    assert.equal((await setAvailable(false)).status, 204);
+    assert.equal((await fetch(`${url}${resultPath}`)).status, 530);
+    assert.equal((await fetch(`${url}${missingPath}`)).status, 530);
+    assert.equal((await fetch(`${url}/recipes`)).status, 200);
+
+    assert.equal((await setAvailable(true)).status, 204);
+    assert.equal((await fetch(`${url}${resultPath}`)).status, 200);
+  } finally {
+    server.close();
+  }
+});
+
 test("이력서 fixture는 한국어 문서와 상세 조회를 제공하고 없는 경로는 404를 반환한다", async () => {
   const { server, url } = await startResumeFixture();
   try {

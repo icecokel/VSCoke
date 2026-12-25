@@ -23,14 +23,20 @@ export const GameReadyScreen = ({ onStart, isReady }: GameReadyScreenProps) => {
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto" data-testid="sky-drop-ready">
       <div className={`${styles.readyBody} my-auto flex w-full flex-col items-center gap-5 py-5`}>
-        <header className="text-center">
-          <p className="mb-2 text-[10px] font-semibold tracking-[0.25em] text-muted-foreground">
+        <header className={`${styles.readyHeader} text-center`}>
+          <p
+            className={`${styles.readyTagline} mb-2 text-[10px] font-semibold tracking-[0.25em] text-muted-foreground`}
+          >
             {t("skyDrop.tagline")}
           </p>
-          <h1 className="text-4xl font-extrabold tracking-tight text-teal-400">
+          <h1
+            className={`${styles.readyTitle} text-4xl font-extrabold tracking-tight text-teal-400`}
+          >
             {t("skyDrop.title")}
           </h1>
-          <p className="mt-3 max-w-xs text-sm leading-6 text-muted-foreground">
+          <p
+            className={`${styles.readyRules} mt-3 max-w-xs text-sm leading-6 text-muted-foreground`}
+          >
             {t("skyDrop.rules")}
           </p>
         </header>
@@ -41,21 +47,23 @@ export const GameReadyScreen = ({ onStart, isReady }: GameReadyScreenProps) => {
           {[0, 3, 2, 5, 6, 7, 1, 4, 3].map((color, index) => (
             <span
               key={index}
-              className={`${styles.tile} h-6`}
+              className={`${styles.tile} ${styles.readyTile} h-6`}
               style={{ backgroundColor: GameConstants.BLOCK_PALETTE[color] }}
             >
               <SkyDropBlockFace color={color} />
             </span>
           ))}
         </div>
-        <p className="text-center text-xs text-muted-foreground">{t("skyDrop.keyboardHint")}</p>
+        <p className={`${styles.readyHint} text-center text-xs text-muted-foreground`}>
+          {t("skyDrop.keyboardHint")}
+        </p>
         <section
-          className="w-full max-w-xs rounded-xl border border-border bg-card p-4"
+          className={`${styles.readyRanking} w-full max-w-xs rounded-xl border border-border bg-card p-4`}
           aria-labelledby="sky-drop-ranking"
         >
           <h2
             id="sky-drop-ranking"
-            className="mb-3 flex items-center gap-2 text-xs font-semibold tracking-wider text-muted-foreground"
+            className={`${styles.readyRankingTitle} mb-3 flex items-center gap-2 text-xs font-semibold tracking-wider text-muted-foreground`}
           >
             <Trophy className="size-4 text-yellow-500" aria-hidden="true" />
             {t("leaderboardTitle")}
@@ -76,7 +84,7 @@ export const GameReadyScreen = ({ onStart, isReady }: GameReadyScreenProps) => {
           ) : topRanking.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("leaderboardEmpty")}</p>
           ) : (
-            <ol className="space-y-2">
+            <ol className={`${styles.readyRankingList} flex flex-col gap-2`}>
               {topRanking.map(entry => (
                 <li
                   key={`${entry.rank}-${entry.createdAt}`}
@@ -101,7 +109,7 @@ export const GameReadyScreen = ({ onStart, isReady }: GameReadyScreenProps) => {
             disabled={!isReady}
             size="lg"
             data-testid="game-start-button"
-            className="min-h-12 rounded-xl bg-teal-400 text-base font-semibold text-gray-900 hover:bg-teal-500"
+            className={`${styles.readyStartButton} min-h-12 rounded-xl bg-teal-400 text-base font-semibold text-gray-900 hover:bg-teal-500`}
           >
             <Play aria-hidden="true" />
             {t("start")}
@@ -111,7 +119,7 @@ export const GameReadyScreen = ({ onStart, isReady }: GameReadyScreenProps) => {
             onClick={() => router.push("/game")}
             variant="ghost"
             data-testid="game-exit-button"
-            className="min-h-11 text-muted-foreground"
+            className={`${styles.readyExitButton} min-h-11 text-muted-foreground`}
           >
             <ArrowLeft aria-hidden="true" />
             {t("exit")}

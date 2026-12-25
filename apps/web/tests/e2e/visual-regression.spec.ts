@@ -132,7 +132,9 @@ test.describe("Sky Drop DOM 비주얼", () => {
         Math.random = () => 0.5;
       });
       await gotoWithRetry(page, "/ko-KR/game/sky-drop");
-      await expect(page.getByTestId("game-start-button")).toBeEnabled();
+      const startButton = page.getByTestId("game-start-button");
+      await expect(startButton).toBeEnabled();
+      await expect(startButton).toBeInViewport({ ratio: 1 });
       await page.addStyleTag({
         content: "nextjs-portal, [data-nextjs-dev-overlay] { display: none !important; }",
       });
@@ -142,7 +144,7 @@ test.describe("Sky Drop DOM 비주얼", () => {
       await expect.soft(game).toHaveScreenshot(`sky-drop-${layout.name}-ready.png`, {
         animations: "disabled",
       });
-      await page.getByTestId("game-start-button").click();
+      await startButton.click();
       await page.clock.runFor(1500);
       await expect(page.getByTestId("sky-drop-time")).toHaveText("00:01");
       await expect(page.getByTestId("sky-drop-block")).toHaveCount(9);

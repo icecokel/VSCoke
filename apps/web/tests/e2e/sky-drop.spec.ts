@@ -508,7 +508,15 @@ for (const viewport of [
     page,
   }) => {
     await page.setViewportSize(viewport);
-    await start(page);
+    await gotoWithRetry(page, path);
+    const startButton = page.getByTestId("game-start-button");
+    await expect(startButton).toBeEnabled();
+    await expect(startButton).toBeInViewport({ ratio: 1 });
+    await expect(page.getByTestId("game-exit-button")).toBeInViewport({ ratio: 1 });
+    await freeze(page);
+    await startButton.click();
+    await expect(page.getByTestId("sky-drop-game")).toHaveAttribute("data-state", "playing");
+    await expect(page.getByTestId("sky-drop-block")).toHaveCount(9);
     await page.getByTestId("sky-drop-column-0").tap();
     await page.getByTestId("sky-drop-column-1").tap();
     expect(await counts(page)).toEqual([2, 4, 3]);
@@ -546,6 +554,7 @@ for (const viewport of [
   { width: 1280, height: 600 },
   { width: 1024, height: 600 },
   { width: 1366, height: 650 },
+  { width: 844, height: 390 },
 ]) {
   test(`낮은 창 ${viewport.width}×${viewport.height}의 시작 화면이 스크롤 없이 다 보인다`, async ({
     page,

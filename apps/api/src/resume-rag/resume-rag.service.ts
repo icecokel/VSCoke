@@ -29,6 +29,7 @@ import {
   type ChatChannel,
 } from './chat-definition';
 import { RESUME_RAG_RETRIEVED_CHUNK_MAX_CHARS } from './resume-rag.config';
+import { ResumeCareerOverviewService } from './resume-career-overview.service';
 
 type AnswerRequest = {
   question: string;
@@ -90,6 +91,7 @@ export class ResumeRagService {
     @Inject(RESUME_RAG_CHAT_PROVIDER)
     private readonly chatProvider: ChatProvider,
     private readonly chatLogService: ResumeRagChatLogService,
+    private readonly careerOverviewService: ResumeCareerOverviewService,
   ) {}
 
   async answer(
@@ -230,6 +232,12 @@ export class ResumeRagService {
         });
       }
 
+      // 개요는 검색 순위와 무관하게 늘 필요하므로 검색 결과 뒤에 붙여 근거 번호를 함께 쓴다.
+      const careerOverview = await this.careerOverviewService.load(
+        request.resumeKey,
+      );
+      const contexts = careerOverview ? [...chunks, careerOverview] : chunks;
+
       stage = 'answer';
       stageStartedAt = performance.now();
       let generated: ChatAnswer;
@@ -238,7 +246,7 @@ export class ResumeRagService {
           channel,
           question: request.question,
           locale: request.locale,
-          contexts: chunks,
+          contexts,
           ...(options.history?.length ? { history: options.history } : {}),
         });
       } catch (error) {
@@ -246,7 +254,7 @@ export class ResumeRagService {
           error instanceof Error ? error.message : String(error),
         );
       }
-      const usedChunks = selectUsedChunks(chunks, generated.usedReferences);
+      const usedChunks = selectUsedChunks(contexts, generated.usedReferences);
       const grounded = generated.answerable && usedChunks.length > 0;
       // 근거가 없다고 판단한 답변도 모델 문장을 그대로 돌려준다. 요청 언어로 무엇이 공개 자료에
       // 없는지 설명하거나 되묻는 문장이 고정 안내문보다 정확하다. 출처와 grounded만 거둔다.

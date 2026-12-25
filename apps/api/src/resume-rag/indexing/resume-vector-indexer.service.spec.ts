@@ -107,6 +107,18 @@ describe('ResumeVectorIndexerService', () => {
       expect.objectContaining({ embedding: [1, 0], visibility: 'public' }),
     ]);
   });
+  it('경력 자료는 범위를 한정하는 문장을 뺀 내용으로 임베딩하고 저장한다', async () => {
+    const { service, source, vectors, embed } = createHarness();
+    source.bodyText =
+      '검색 도구를 만들었습니다. 탐지 정확도를 의미하는 수치는 아닙니다.';
+
+    await service.indexAll();
+
+    expect(embed).toHaveBeenCalledWith('검색 도구를 만들었습니다.', 'passage');
+    expect(vectors.save).toHaveBeenCalledWith([
+      expect.objectContaining({ content: '검색 도구를 만들었습니다.' }),
+    ]);
+  });
   it('임베딩 중 불렛 공개 조건이 바뀌면 이전 source의 청크를 게시하지 않는다', async () => {
     const { service, source, sources, vectors, manager } = createHarness();
     source.sourceType = 'career_data';

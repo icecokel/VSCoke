@@ -7,8 +7,12 @@ import { ResumeRagService } from './resume-rag.service';
 import type { ChatProvider } from './ai/chat-provider';
 import type { ResumeRagRetrieverService } from './resume-rag-retriever.service';
 import type { ResumeRagChatLogService } from './resume-rag-chat-log.service';
+import type { ResumeCareerOverviewService } from './resume-career-overview.service';
 
 const numberMatcher: unknown = expect.any(Number);
+const noCareerOverview = {
+  load: () => Promise.resolve(undefined),
+} as unknown as ResumeCareerOverviewService;
 let logSpy: jest.SpiedFunction<Logger['log']>;
 let errorSpy: jest.SpiedFunction<Logger['error']>;
 let warnSpy: jest.SpiedFunction<Logger['warn']>;
@@ -59,6 +63,7 @@ describe('ResumeRagService', () => {
       retriever,
       chatProvider,
       chatLogService,
+      noCareerOverview,
     );
 
     await expect(
@@ -109,6 +114,7 @@ describe('ResumeRagService', () => {
       } as unknown as ResumeRagRetrieverService,
       chatProvider,
       chatLogService,
+      noCareerOverview,
     );
 
     await service.answer(
@@ -135,6 +141,7 @@ describe('ResumeRagService', () => {
       } as unknown as ResumeRagRetrieverService,
       createChatProvider(),
       chatLogService,
+      noCareerOverview,
     );
 
     await expect(
@@ -161,6 +168,7 @@ describe('ResumeRagService', () => {
       } as unknown as ResumeRagRetrieverService,
       createChatProvider(),
       chatLogService,
+      noCareerOverview,
     );
 
     await expect(
@@ -198,6 +206,7 @@ describe('ResumeRagService', () => {
       retriever,
       chatProvider,
       createChatLogService().chatLogService,
+      noCareerOverview,
     );
 
     await expect(
@@ -240,6 +249,7 @@ describe('ResumeRagService', () => {
       retriever,
       chatProvider,
       chatLogService,
+      noCareerOverview,
     );
 
     await expect(
@@ -321,6 +331,7 @@ describe('ResumeRagService', () => {
         } as unknown as ResumeRagRetrieverService,
         createChatProvider({ answer }),
         chatLogService,
+        noCareerOverview,
       );
 
       const result = service.answer({
@@ -376,6 +387,7 @@ describe('ResumeRagService', () => {
       retriever,
       chatProvider,
       createChatLogService().chatLogService,
+      noCareerOverview,
     );
 
     await expect(
@@ -417,6 +429,7 @@ describe('ResumeRagService conversational retrieval', () => {
         } as unknown as ResumeRagRetrieverService,
         createChatProvider({ answer, rewriteQuery }),
         createChatLogService().chatLogService,
+        noCareerOverview,
       );
       const result = await service.answer(
         { question: '거기서 맡은 역할은?', locale: 'ko-KR' },
@@ -478,6 +491,7 @@ describe('ResumeRagService conversational retrieval', () => {
         } as unknown as ResumeRagRetrieverService,
         createChatProvider({ answer, rewriteQuery }),
         chatLogService,
+        noCareerOverview,
       );
 
       const result = await service.answer(
@@ -542,6 +556,7 @@ describe('ResumeRagService conversational retrieval', () => {
         rewriteQuery: jest.fn().mockRejectedValue(new Error('private-secret')),
       }),
       chatLogService,
+      noCareerOverview,
     );
 
     await expect(
@@ -575,6 +590,7 @@ describe('ResumeRagService conversational retrieval', () => {
         } as unknown as ResumeRagRetrieverService,
         createChatProvider({ rewriteQuery }),
         createChatLogService().chatLogService,
+        noCareerOverview,
       );
 
       await service.answer({ question, locale: 'ko-KR' }, { history });
@@ -601,6 +617,7 @@ describe('ResumeRagService conversational retrieval', () => {
         } as unknown as ResumeRagRetrieverService,
         createChatProvider({ rewriteQuery }),
         createChatLogService().chatLogService,
+        noCareerOverview,
       );
 
       await service.answer({ question, locale: 'ko-KR' }, { history });
@@ -624,6 +641,7 @@ describe('ResumeRagService conversational retrieval', () => {
       } as unknown as ResumeRagRetrieverService,
       createChatProvider({ answer }),
       createChatLogService().chatLogService,
+      noCareerOverview,
     );
     const result = await service.answer(
       { question: '정확한 수치는?', locale: 'ko-KR' },
@@ -648,6 +666,7 @@ describe('ResumeRagService conversational retrieval', () => {
       } as unknown as ResumeRagRetrieverService,
       createChatProvider({ answer }),
       createChatLogService().chatLogService,
+      noCareerOverview,
     );
     const result = await service.answer(
       {
@@ -679,6 +698,7 @@ describe('공통 채팅 인사 처리', () => {
         } as unknown as ResumeRagRetrieverService,
         createChatProvider({ answer }),
         createChatLogService().chatLogService,
+        noCareerOverview,
       );
       const result = await service.answer(
         { question: '안녕하세요!', locale: 'ko-KR' },
@@ -722,6 +742,7 @@ describe('독립 사실의 맥락 경계', () => {
       } as unknown as ResumeRagRetrieverService,
       createChatProvider({ answer }),
       createChatLogService().chatLogService,
+      noCareerOverview,
     );
     await service.answer({
       question: '공개 사실의 수치는?',
@@ -761,6 +782,7 @@ describe('모델 판단에 따른 근거 표시', () => {
       } as unknown as ResumeRagRetrieverService,
       createChatProvider({ answer }),
       chatLogService,
+      noCareerOverview,
     );
     return { service, recordOutcome, answer };
   };
@@ -851,4 +873,61 @@ describe('모델 판단에 따른 근거 표시', () => {
       expect(JSON.stringify(logSpy.mock.calls)).not.toContain(modelAnswer);
     },
   );
+  it('경력 개요를 검색 결과 뒤에 붙이고 답변에 쓰였으면 출처로 돌려준다', async () => {
+    const retrieved = {
+      id: 'chunk-1',
+      content: '근거 내용',
+      title: 'Source',
+      sourcePath: 'docs/source.md',
+      sourceKey: 'source#section',
+      citationMetadata: {},
+      similarity: 0.91,
+    };
+    const careerOverview = {
+      id: 'career-overview',
+      content: '경력 목록',
+      title: '경력 개요',
+      sourcePath: '/readme',
+      sourceKey: 'app:career-overview',
+      citationMetadata: {},
+      similarity: 1,
+    };
+    const load = jest.fn().mockResolvedValue(careerOverview);
+    const answer = jest.fn().mockResolvedValue(groundedAnswer('총 경력', [2]));
+    const service = new ResumeRagService(
+      {
+        assertSelection: jest.fn().mockResolvedValue(undefined),
+        retrieve: jest.fn().mockResolvedValue([retrieved]),
+      } as unknown as ResumeRagRetrieverService,
+      createChatProvider({ answer }),
+      createChatLogService().chatLogService,
+      { load } as unknown as ResumeCareerOverviewService,
+    );
+
+    await expect(
+      service.answer({
+        question: '총 경력이 몇 년이야?',
+        locale: 'ko-KR',
+        resumeKey: 'fe',
+      }),
+    ).resolves.toEqual({
+      answer: '총 경력',
+      grounded: true,
+      sources: [
+        {
+          title: '경력 개요',
+          sourcePath: '/readme',
+          sourceKey: 'app:career-overview',
+          sectionPath: undefined,
+          version: undefined,
+          excerpt: '',
+          similarity: 1,
+        },
+      ],
+    });
+    expect(load).toHaveBeenCalledWith('fe');
+    expect(answer).toHaveBeenCalledWith(
+      expect.objectContaining({ contexts: [retrieved, careerOverview] }),
+    );
+  });
 });

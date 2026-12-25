@@ -14,6 +14,7 @@ import {
   RESUME_CHAT_STORED_TURNS,
 } from '../src/resume-rag/resume-chat-history';
 import { ResumeConversationService } from '../src/resume-rag/resume-conversation.service';
+import { ResumeCareerOverviewService } from '../src/resume-rag/resume-career-overview.service';
 import { ResumeRagService } from '../src/resume-rag/resume-rag.service';
 import type { ResumeRagRetrieverService } from '../src/resume-rag/resume-rag-retriever.service';
 import type { ResumeRagChatLogService } from '../src/resume-rag/resume-rag-chat-log.service';
@@ -137,6 +138,9 @@ describe('ResumeConversationService PostgreSQL integration', () => {
       {
         recordOutcome: jest.fn().mockResolvedValue(undefined),
       } as unknown as ResumeRagChatLogService,
+      {
+        load: () => Promise.resolve(undefined),
+      } as unknown as ResumeCareerOverviewService,
     );
     const access = await createConversation();
     for (const question of ['Oprimed 역할을 알려줘', '좋아하는 음식은 뭐야']) {

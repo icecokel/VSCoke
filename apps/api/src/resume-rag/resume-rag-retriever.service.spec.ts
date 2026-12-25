@@ -94,6 +94,35 @@ describe('ResumeRagRetrieverService', () => {
     },
   );
 
+  it('키워드 검색 결과에도 범위를 한정하는 문장을 싣지 않는다', async () => {
+    const query = jest.fn().mockResolvedValue([
+      {
+        id: 'item-1',
+        itemType: 'project_detail',
+        title: '검색 도구',
+        bodyText:
+          '검색 도구를 만들었습니다. 탐지 정확도를 의미하는 수치는 아닙니다.',
+        sourcePath: 'resume/tool.md',
+        sourceKey: 'tool',
+        metadata: {},
+      },
+    ]);
+    const service = createService(
+      { query } as unknown as DataSource,
+      createConfig(),
+    );
+
+    const result = await service.retrieve({
+      channel: 'resume',
+      question: '검색 도구',
+      locale: 'ko-KR',
+    });
+
+    expect(result.map((chunk) => chunk.content)).toEqual([
+      '검색 도구를 만들었습니다.',
+    ]);
+  });
+
   it('matches Korean query terms after stripping common particles', async () => {
     const query = jest.fn().mockResolvedValue([
       {

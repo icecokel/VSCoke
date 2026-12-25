@@ -45,6 +45,7 @@ export type RetrievedResumeChunk = {
 
 type ResumeSourceItemRow = {
   id: string;
+  itemType?: string;
   title: string;
   bodyText: string;
   sourcePath: string;
@@ -78,6 +79,7 @@ const toSourceItemRow = (value: unknown): ResumeSourceItemRow | null => {
 
   return {
     id: value.id,
+    ...(typeof value.itemType === 'string' ? { itemType: value.itemType } : {}),
     title: value.title,
     bodyText: value.bodyText,
     sourcePath: value.sourcePath,
@@ -198,6 +200,7 @@ export class ResumeRagRetrieverService {
       `
         SELECT
           "id",
+          "itemType",
           "title",
           "bodyText",
           "sourcePath",
@@ -247,6 +250,7 @@ export class ResumeRagRetrieverService {
         const chunks = new ResumeSourceItemChunker().chunk(
           {
             sourceItemId: row.id,
+            itemType: row.itemType,
             bodyText: row.bodyText,
             metadata: row.metadata,
           },

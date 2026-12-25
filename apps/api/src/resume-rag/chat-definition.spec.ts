@@ -71,13 +71,25 @@ describe('채팅 정의', () => {
         expect(rules).not.toMatch(/@|\d{2,4}[-.\s]\d{3,4}[-.\s]\d{4}/);
       });
 
-      it('검색된 일부 문서로 전체 경력이나 총 경력 연수를 단정하지 않는다', () => {
-        expect(rules).toContain("not the owner's whole career");
+      it('회사·기간·학력은 경력 개요로 답하고 검색된 일부 문서를 전부로 말하지 않는다', () => {
         expect(rules).toContain(
-          'do not add up employment periods to compute total years of experience',
+          'One document titled "경력 개요" is always included',
         );
         expect(rules).toContain(
           'full career history, employment periods, education, or total years of experience',
+        );
+        expect(rules).toContain('do not compute a different total yourself');
+        expect(rules).toContain(
+          'do not present the projects or achievements found in them as everything the owner did',
+        );
+      });
+
+      it('자료에 적힌 것보다 넓게 말하지 않고 한계 설명 절을 만들지 않는다', () => {
+        expect(rules).toContain(
+          'do not broaden a result to production use, all users, business impact, or other projects',
+        );
+        expect(rules).toContain(
+          'Do not add a section of caveats, interpretation notes, or scope notes',
         );
       });
 

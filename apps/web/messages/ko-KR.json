@@ -564,6 +564,9 @@
     "resultNotFoundTitle": "게임 결과를 찾을 수 없습니다",
     "resultNotFoundDescription": "공유된 게임 결과를 찾을 수 없습니다.",
     "backToGame": "게임으로 돌아가기",
+    "resultUnavailableTitle": "게임 결과를 잠시 불러올 수 없습니다",
+    "resultUnavailableDescription": "서버에 연결하지 못해 결과를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+    "resultUnavailableRetry": "다시 시도",
     "skyDrop": {
       "title": "Sky Drop",
       "tagline": "색을 맞추고, 오래 살아남기",

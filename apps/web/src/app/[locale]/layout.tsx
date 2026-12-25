@@ -16,6 +16,7 @@ import { GameProvider } from "@/contexts/game-context";
 import { Loader } from "@/components/loader";
 import { getExplorer } from "@/utils/get/explorer";
 import { getAllPosts } from "@/lib/blog";
+import { siteOgImage } from "@/lib/site-og-image";
 import { routing } from "@/i18n/routing";
 
 const OPEN_GRAPH_LOCALES: Record<(typeof routing.locales)[number], string> = {
@@ -52,13 +53,13 @@ export async function generateMetadata({ params }: Props) {
       siteName: t("title"),
       locale: OPEN_GRAPH_LOCALES[locale as (typeof routing.locales)[number]] ?? "ko_KR",
       type: "website",
-      images: ["/og.png"],
+      images: [{ ...siteOgImage, alt: t("title") }],
     },
     twitter: {
-      card: "summary",
+      card: "summary_large_image",
       title: t("title"),
       description: t("description"),
-      images: ["/og.png"],
+      images: [{ ...siteOgImage, alt: t("title") }],
     },
     robots: {
       index: true,

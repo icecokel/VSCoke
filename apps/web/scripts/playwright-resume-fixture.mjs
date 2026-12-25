@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import matter from "gray-matter";
+import { gameResults } from "../tests/fixtures/game-result.ts";
 import { espressoBeans, recipes } from "../tests/fixtures/hobby-api.ts";
 import { resumeDocument } from "../tests/fixtures/resume-document.ts";
 
@@ -215,6 +216,7 @@ End of ${format} detail.`,
 export const startResumeFixture = async () => {
   let isAvailable = true;
   let isHobbyAvailable = true;
+  let isGameResultAvailable = true;
   const currentDocuments = structuredClone(documents);
   const unavailableDetails = new Set();
   const server = createServer((request, response) => {
@@ -233,6 +235,17 @@ export const startResumeFixture = async () => {
         url.pathname.startsWith("/espresso-history/beans"))
     ) {
       // 취미 서비스가 복구 가능한 장애로 분류하는 기존 530 정책을 따른다.
+      response.writeHead(530, { "Content-Type": "application/json" });
+      response.end(JSON.stringify({ success: false }));
+      return;
+    }
+    if (request.method === "POST" && url.pathname === "/__test__/game-result-availability") {
+      isGameResultAvailable = url.searchParams.get("available") === "true";
+      response.writeHead(204).end();
+      return;
+    }
+    if (!isGameResultAvailable && url.pathname.startsWith("/game/result/")) {
+      // 공유 화면이 '없는 결과'(404)와 구분해 잠시 조회 불가로 다루는 530을 쓴다.
       response.writeHead(530, { "Content-Type": "application/json" });
       response.end(JSON.stringify({ success: false }));
       return;
@@ -285,6 +298,8 @@ export const startResumeFixture = async () => {
       data = espressoBeans.find(
         bean => bean.id === url.pathname.slice("/espresso-history/beans/".length),
       );
+    } else if (url.pathname.startsWith("/game/result/")) {
+      data = gameResults.find(result => result.id === url.pathname.slice("/game/result/".length));
     } else if (url.pathname === "/resume" || url.pathname === "/resume/preview") {
       const document = currentDocuments.find(
         item =>

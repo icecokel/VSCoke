@@ -564,6 +564,9 @@
     "resultNotFoundTitle": "ゲーム結果が見つかりません",
     "resultNotFoundDescription": "共有されたゲーム結果を見つけられませんでした。",
     "backToGame": "ゲームへ戻る",
+    "resultUnavailableTitle": "ゲーム結果を一時的に読み込めません",
+    "resultUnavailableDescription": "サーバーに接続できず、結果を確認できませんでした。しばらくしてからもう一度お試しください。",
+    "resultUnavailableRetry": "再試行",
     "skyDrop": {
       "title": "Sky Drop",
       "tagline": "色をそろえて、長く生き残ろう",

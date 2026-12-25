@@ -13,13 +13,12 @@ interface Props {
 
 export const generateMetadata = async ({ params }: Props): Promise<Metadata> => {
   const { locale, id } = await params;
-  const result = await getGameResult(id);
+  const lookup = await getGameResult(id);
+  const t = await getTranslations({ locale, namespace: "Game" });
 
-  if (!result) {
-    const notFoundT = await getTranslations({ locale, namespace: "Game" });
-
+  if (lookup.status !== "found") {
     return {
-      title: notFoundT("resultNotFoundTitle"),
+      title: t(lookup.status === "unavailable" ? "resultUnavailableTitle" : "resultNotFoundTitle"),
       robots: {
         index: false,
         follow: false,
@@ -27,8 +26,7 @@ export const generateMetadata = async ({ params }: Props): Promise<Metadata> => 
     };
   }
 
-  const t = await getTranslations({ locale, namespace: "Game" });
-
+  const { result } = lookup;
   const gameTitle = getShareGameTitle(result.gameType, t);
   const scoreTitle = `${gameTitle} - ${result.score}${t("scorePointSuffix")}`;
   const description = t("shareDescription", { gameName: gameTitle, score: result.score });
@@ -55,12 +53,42 @@ export const generateMetadata = async ({ params }: Props): Promise<Metadata> => 
 
 const SharePage = async ({ params }: Props) => {
   const { locale, id } = await params;
-  const result = await getGameResult(id);
+  const lookup = await getGameResult(id);
   const t = await getTranslations({ locale, namespace: "Game" });
 
-  if (!result) {
+  if (lookup.status === "notFound") {
     notFound();
   }
+
+  // 조회 실패를 "결과 없음"으로 보여 주면 방문자가 공유받은 결과가 지워졌다고 오해한다.
+  if (lookup.status === "unavailable") {
+    return (
+      <main className="flex min-h-screen w-full flex-col items-center justify-center bg-slate-900 p-6 text-center text-white">
+        <div className="max-w-md">
+          <h1 className="text-3xl font-bold text-balance break-keep">
+            {t("resultUnavailableTitle")}
+          </h1>
+          <p className="mt-3 break-keep text-gray-400">{t("resultUnavailableDescription")}</p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <CustomLink
+              href={`/share/${id}`}
+              className="inline-flex rounded-xl border border-gray-600 px-6 py-3 font-semibold text-gray-100 transition-colors hover:border-gray-400 hover:bg-gray-800"
+            >
+              {t("resultUnavailableRetry")}
+            </CustomLink>
+            <CustomLink
+              href="/game"
+              className="inline-flex rounded-xl border border-gray-600 px-6 py-3 font-semibold text-gray-100 transition-colors hover:border-gray-400 hover:bg-gray-800"
+            >
+              {t("backToGame")}
+            </CustomLink>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  const { result } = lookup;
 
   const isSkyDrop = (result.gameType as string) === "SKY_DROP";
 
@@ -98,11 +126,13 @@ const SharePage = async ({ params }: Props) => {
   });
 
   return (
-    <main className="relative flex min-h-screen w-full flex-col items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-6">
+    // 가운데 행 위아래를 같은 비율(1fr)로 나눠 넓은 화면에서는 결과가 화면 가운데에 오고, 낮거나 좁은
+    // 화면에서는 첫 행이 뒤로가기 링크 높이만큼 남아 결과와 겹치지 않는다.
+    <main className="grid min-h-screen w-full grid-rows-[1fr_auto_1fr] justify-items-center bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-6">
       {/* 상단 뒤로가기 버튼 */}
       <CustomLink
         href="/game"
-        className="absolute top-6 left-6 flex items-center gap-2 text-white/50 hover:text-white transition-colors"
+        className="mb-4 flex items-center gap-2 self-start justify-self-start text-white/50 hover:text-white transition-colors"
       >
         <ArrowLeft className="w-6 h-6" />
         <span className="text-lg font-medium">{t("goToDashboard")}</span>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { siteOgImage } from "@/lib/site-og-image";
 import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
@@ -27,13 +28,13 @@ export const metadata: Metadata = {
     siteName: "VSCOKE",
     locale: "ko_KR",
     type: "website",
-    images: ["/og.png"],
+    images: [{ ...siteOgImage, alt: "VSCOKE" }],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "VSCOKE",
     description: "Developer Portfolio & Blog",
-    images: ["/og.png"],
+    images: [{ ...siteOgImage, alt: "VSCOKE" }],
   },
   robots: {
     index: true,

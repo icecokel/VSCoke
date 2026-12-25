@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { getSkyDropMedal } from "@/utils/sky-drop-util";
 import { getGameResult } from "@/services/score-service";
 import { siteHost } from "@/lib/site-url";
-import { getShareGameTitle } from "@/lib/share-game-title";
+import { gameCenterTitle, getShareGameTitle } from "@/lib/share-game-title";
 
 export const runtime = "edge";
 export const alt = "Game Result";
@@ -12,10 +12,14 @@ export const contentType = "image/png";
 
 const OGImage = async ({ params }: { params: Promise<{ id: string; locale: string }> }) => {
   const { id, locale } = await params;
-  const result = await getGameResult(id);
+  const lookup = await getGameResult(id);
   const t = await getTranslations({ locale, namespace: "Game" });
 
-  if (!result) {
+  if (lookup.status !== "found") {
+    // 메신저와 CDN은 받은 미리보기를 오래 보관한다. 장애 중에는 "결과 없음"으로 읽히지 않는 게임 센터
+    // 이름만 보여 주고 저장하지 않게 한다. 없는 결과도 기본값(1년, 변경 없음)으로 남기지 않는다.
+    const isUnavailable = lookup.status === "unavailable";
+
     return new ImageResponse(
       <div
         style={{
@@ -30,12 +34,16 @@ const OGImage = async ({ params }: { params: Promise<{ id: string; locale: strin
           fontSize: 48,
         }}
       >
-        {t("resultNotFoundTitle")}
+        {isUnavailable ? gameCenterTitle : t("resultNotFoundTitle")}
       </div>,
-      { ...size },
+      {
+        ...size,
+        headers: { "Cache-Control": isUnavailable ? "no-store" : "public, max-age=60" },
+      },
     );
   }
 
+  const { result } = lookup;
   const isSkyDrop = (result.gameType as string) === "SKY_DROP";
   const gameTitle = getShareGameTitle(result.gameType as string, t);
   const medal = isSkyDrop ? getSkyDropMedal(result.score) : null;

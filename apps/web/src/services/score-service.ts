@@ -1,6 +1,10 @@
 import type { components } from "@/types/api";
 import { apiClient, ApiError } from "@/lib/api-client";
-import { isRecoverableReadError, logRecoverableReadError } from "@/services/api-read-error";
+import {
+  isNotFoundReadError,
+  isRecoverableReadError,
+  logRecoverableReadError,
+} from "@/services/api-read-error";
 
 // API 스키마에서 자동 생성된 타입
 export type CreateGameHistoryDto = components["schemas"]["CreateGameHistoryDto"];
@@ -89,23 +93,30 @@ export const submitScore = async (
   }
 };
 
+// 없는 결과와 잠시 조회할 수 없는 상태를 같은 값으로 돌려주면 API 장애가 "결과 없음" 화면과
+// 오래 캐시되는 미리보기 이미지로 남는다.
+type GameResultLookup =
+  | { status: "found"; result: GameHistoryResponseDto }
+  | { status: "notFound" }
+  | { status: "unavailable" };
+
 /**
  * 게임 결과를 조회합니다.
  */
-export const getGameResult = async (id: string): Promise<GameHistoryResponseDto | null> => {
+export const getGameResult = async (id: string): Promise<GameResultLookup> => {
   if (!UUID_PATTERN.test(id)) {
-    return null;
+    return { status: "notFound" };
   }
 
   try {
     const result = await apiClient.get<GameHistoryResponseDto>(`/game/result/${id}`, {
       next: { revalidate: 60 },
     });
-    return result;
+    return { status: "found", result };
   } catch (error) {
     if (isRecoverableReadError(error)) {
       logRecoverableReadError("game-result", error);
-      return null;
+      return { status: isNotFoundReadError(error) ? "notFound" : "unavailable" };
     }
 
     throw error;

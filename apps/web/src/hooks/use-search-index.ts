@@ -81,6 +81,7 @@ export const useStaticSearchIndex = (): SearchItem[] => {
   const tProfile = useTranslations("profile");
   const tResumeRag = useTranslations("resumeRag");
   const tGame = useTranslations("Game");
+  const tCards = useTranslations("home.cards");
   const tHobbyRecipes = useTranslations("hobby.recipes");
   const tHobbyEspresso = useTranslations("hobby.espresso");
 
@@ -172,9 +173,9 @@ export const useStaticSearchIndex = (): SearchItem[] => {
       {
         id: "game:index",
         type: "game",
-        title: "Game Center",
+        title: tCards("gameTitle"),
         description: tGame("viewOtherGames"),
-        keywords: ["game", "dashboard", "play"],
+        keywords: ["game center", "dashboard", "play"],
         path: "/game",
         featured: true,
         priority: 410,
@@ -239,7 +240,7 @@ export const useStaticSearchIndex = (): SearchItem[] => {
       ...blogPosts,
       ...gameItems,
     ];
-  }, [resumeKey, posts, tBlog, tGame, tHobbyEspresso, tHobbyRecipes, tProfile, tResumeRag]);
+  }, [resumeKey, posts, tBlog, tCards, tGame, tHobbyEspresso, tHobbyRecipes, tProfile, tResumeRag]);
 
   return items;
 };

@@ -100,7 +100,7 @@ const OGImage = async ({ params }: { params: Promise<{ id: string; locale: strin
           marginBottom: 8,
         }}
       >
-        SCORE
+        {t("arcadeBasketball.score")}
       </div>
 
       {/* 점수 및 메달 */}

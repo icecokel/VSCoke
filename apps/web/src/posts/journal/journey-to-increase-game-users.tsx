@@ -127,7 +127,7 @@ const JournalJourneyToIncreaseGameUsersPost = () => {
       <PostHeading2>5. 끝없는 디자인 욕심</PostHeading2>
       <PostParagraph>
         {
-          '기능이 해결되니 이제 "예쁨"이 신경 쓰이기 시작했습니다.\n처음엔 "다양하면 좋겠지!" 하고 10가지 파스텔 톤을 넣었는데, 막상 모바일에서 보니 색깔 구분이 안 되는 대참사가...'
+          '기능 문제가 해결되니 이제 "예쁨"이 신경 쓰이기 시작했습니다.\n처음엔 "다양하면 좋겠지!" 하고 10가지 파스텔 톤을 넣었는데, 막상 모바일에서 보니 색깔 구분이 안 되는 대참사가...'
         }
       </PostParagraph>
       <PostParagraph>

@@ -47,7 +47,7 @@ const JournalResumeRagChatDesignDecisionsPost = () => {
           <PostParagraph>질문 응답은 DB에 들어간 데이터에서 근거를 찾는다.</PostParagraph>
         </PostListItem>
         <PostListItem>
-          <PostParagraph>AI 모델은 자연어 답변 생성 역할만 맡긴다.</PostParagraph>
+          <PostParagraph>AI 모델에는 자연어 답변 생성 역할만 맡긴다.</PostParagraph>
         </PostListItem>
         <PostListItem>
           <PostParagraph>모델은 아직 확정하지 않았으므로 교체 가능해야 한다.</PostParagraph>
@@ -73,7 +73,7 @@ const JournalResumeRagChatDesignDecisionsPost = () => {
         <PostInlineCode>resume_vector_chunks</PostInlineCode>와 embedding 설정도 포함했습니다.
         하지만 운영 채팅을 붙이는 단계에서는 벡터 검색을 바로 중심에 두지 않았습니다.
       </PostParagraph>
-      <PostParagraph>이유는 데이터 성격 때문입니다.</PostParagraph>
+      <PostParagraph>이유는 데이터의 성격에 있습니다.</PostParagraph>
       <PostParagraph>이력서는 보통 다음과 같은 텍스트입니다.</PostParagraph>
       <PostUnorderedList>
         <PostListItem>
@@ -244,7 +244,7 @@ const JournalResumeRagChatDesignDecisionsPost = () => {
         있어야 전체 경험이 성립합니다.
       </PostParagraph>
       <PostHeading2>6. 실패 UI는 나중에 붙이는 장식이 아니었다</PostHeading2>
-      <PostParagraph>AI 기능은 실패 가능성이 많습니다.</PostParagraph>
+      <PostParagraph>AI 기능은 여러 상황에서 실패할 수 있습니다.</PostParagraph>
       <PostUnorderedList>
         <PostListItem>
           <PostParagraph>운영 origin이 아니어서 막힘</PostParagraph>
@@ -277,7 +277,7 @@ const JournalResumeRagChatDesignDecisionsPost = () => {
         일시적인 서비스 오류는 재시도 버튼이 의미가 있습니다.
       </PostParagraph>
       <PostParagraph>
-        또한 사용자 메시지는 일반 입력 박스처럼 보이면 채팅 흐름이 깨졌습니다. 마지막에는 사용자
+        또한 사용자 메시지가 일반 입력 박스처럼 보이면 채팅 흐름이 깨졌습니다. 마지막에는 사용자
         질문을 오른쪽 말풍선으로 정리하고, 입력부도 큰 textarea가 아니라 일반적인 채팅 composer처럼
         바꿨습니다.
       </PostParagraph>
@@ -357,7 +357,7 @@ const JournalResumeRagChatDesignDecisionsPost = () => {
       <PostParagraph>
         {"현재는 "}
         <PostInlineCode>grounded=false</PostInlineCode>라는 값이 여러 의미를 가질 수 있습니다. 검색
-        근거가 부족한 경우와 질문 범위가 벗어난 경우는 UI에서 다르게 보여주는 것이 맞습니다.
+        근거가 부족한 경우와 질문이 범위를 벗어난 경우는 UI에서 다르게 보여주는 것이 맞습니다.
       </PostParagraph>
       <PostParagraph>
         {"다음에는 API 응답에 "}

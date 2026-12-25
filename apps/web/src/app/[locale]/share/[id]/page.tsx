@@ -96,7 +96,7 @@ const SharePage = async ({ params }: Props) => {
 
   // Fallback for interactions with deleted games
   if ((result.gameType as string) === "BLOCK_TOWER") {
-    gameTitle = "BLOCK TOWER (Archived)";
+    gameTitle = `BLOCK TOWER (${t("archived")})`;
     playLink = "/game";
     colorClass = "text-gray-400";
     fromColor = "#9ca3af";
@@ -153,7 +153,7 @@ const SharePage = async ({ params }: Props) => {
 
         {/* 점수 */}
         <div className="mb-8">
-          <p className="text-gray-400 text-lg mb-2">SCORE</p>
+          <p className="text-gray-400 text-lg mb-2">{t("arcadeBasketball.score")}</p>
           <div className="flex items-center justify-center gap-4">
             {medal && (
               <span className="text-6xl filter drop-shadow-lg animate-bounce duration-1000">

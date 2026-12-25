@@ -67,7 +67,7 @@ test.describe("비주얼 회귀", () => {
       } else if (pageCase.ready === "dashboard") {
         await expect(page.getByText(ko.blog.stats, { exact: true })).toBeVisible();
       } else if (pageCase.ready === "game") {
-        await expect(page.getByRole("heading", { name: "Game Center" })).toBeVisible();
+        await expect(page.getByRole("heading", { name: ko.home.cards.gameTitle })).toBeVisible();
         await expect(
           page.getByRole("button", { name: new RegExp(ko.Game.beatJev.title) }),
         ).toBeVisible();

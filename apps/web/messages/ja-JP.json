@@ -78,22 +78,22 @@
     "greeting": "こんにちは、",
     "developer": "開発者のイ・サンミン",
     "suffix": "です",
-    "welcome": "Welcome to IceCokel Portfolio",
-    "entertainment": "Entertainment",
+    "welcome": "IceCokelのポートフォリオへようこそ",
+    "entertainment": "エンターテインメント",
     "entertainmentDesc": "ゲームダッシュボードでさまざまなミニゲームを確認できます。",
     "playGame": "開始",
     "headline": "今必要な画面へすばやく移動できます。",
     "subheadline": "メインページをハブとして、履歴書、ブログ、ゲームをまとめて探索できます。",
     "primaryCta": "READMEを見る",
     "secondaryCta": "ゲームを始める",
-    "quickLaunchTitle": "Quick Launch",
+    "quickLaunchTitle": "クイックアクセス",
     "quickLaunchDescription": "よく使うセクションへ直接移動します。",
     "cards": {
       "readmeTitle": "README",
       "readmeDesc": "プロフィールと経歴サマリーを確認します。",
-      "blogDashboardTitle": "Blog Dashboard",
+      "blogDashboardTitle": "ブログダッシュボード",
       "blogDashboardDesc": "投稿一覧と検索状態を確認します。",
-      "gameTitle": "Game Center",
+      "gameTitle": "ゲームセンター",
       "gameDesc": "ミニゲームを選んですぐにプレイします。",
       "open": "開く"
     },
@@ -120,8 +120,8 @@
       "navigationLabel": "主要ページ",
       "navigation": {
         "readme": "README",
-        "game": "Game Center",
-        "blog": "Blog Dashboard"
+        "game": "ゲームセンター",
+        "blog": "ブログダッシュボード"
       },
       "guideTitle": "このチャットで確認できること",
       "guide": {
@@ -237,7 +237,7 @@
     },
     "benchmark": {
       "title": "記録で見る性能比較",
-      "eyebrow": "BENCHMARK EXPLORER",
+      "eyebrow": "ベンチマーク比較",
       "recorded": "測定記録 · リアルタイム実行ではありません",
       "queryLabel": "クエリの種類",
       "filter": "条件検索",
@@ -283,6 +283,7 @@
     }
   },
   "Game": {
+    "archived": "アーカイブ済み",
     "submitScore": "スコアを記録する",
     "submitting": "記録中...",
     "loginAndSubmit": "Googleでログインして記録する",
@@ -375,7 +376,7 @@
     },
     "beatJev": {
       "arcade": {
-        "opponent": "TODAY’S OPPONENT",
+        "opponent": "今日の対戦相手",
         "rounds": "ランダムゲーム",
         "wins": "勝利条件",
         "games": "ミニゲーム",
@@ -616,7 +617,7 @@
     "wordleText": "VSCoke {gameName}に挑戦してみてください！"
   },
   "intro": {
-    "title": "Welcome VSCoke",
+    "title": "VSCokeへようこそ",
     "osWindow": "OSがWindowsの場合",
     "osMac": "OSがmacOSの場合",
     "fullScreenGuide": "「全画面表示」でご覧いただくと",

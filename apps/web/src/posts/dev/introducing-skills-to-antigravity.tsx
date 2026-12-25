@@ -61,8 +61,8 @@ const DevIntroducingSkillsToAntigravityPost = () => {
         </PostListItem>
         <PostListItem>
           <PostParagraph>
-            <PostStrong>SKILL.md</PostStrong>: 스킬의 메타데이터(이름, 설명)와 상세한 작업 지침이
-            담긴 YAML Frontmatter 포함 마크다운 파일입니다.
+            <PostStrong>SKILL.md</PostStrong>: 스킬의 메타데이터(이름, 설명)를 담은 YAML
+            Frontmatter와 상세한 작업 지침으로 구성된 마크다운 파일입니다.
           </PostParagraph>
         </PostListItem>
         <PostListItem>

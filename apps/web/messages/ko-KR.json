@@ -78,22 +78,22 @@
     "greeting": "안녕하세요,",
     "developer": "개발자 이상민",
     "suffix": "입니다",
-    "welcome": "Welcome to IceCokel Portfolio",
-    "entertainment": "Entertainment",
+    "welcome": "IceCokel 포트폴리오에 오신 것을 환영합니다",
+    "entertainment": "즐길 거리",
     "entertainmentDesc": "게임 대시보드에서 다양한 미니게임을 확인하세요.",
     "playGame": "시작하기",
     "headline": "지금 필요한 화면으로 빠르게 이동하세요.",
     "subheadline": "메인 페이지를 허브로 사용해서 이력서, 블로그, 게임을 한 번에 탐색할 수 있습니다.",
     "primaryCta": "README 보기",
     "secondaryCta": "게임 시작",
-    "quickLaunchTitle": "Quick Launch",
+    "quickLaunchTitle": "빠른 이동",
     "quickLaunchDescription": "자주 사용하는 섹션으로 바로 이동합니다.",
     "cards": {
       "readmeTitle": "README",
       "readmeDesc": "프로필과 경력 요약을 확인합니다.",
-      "blogDashboardTitle": "Blog Dashboard",
+      "blogDashboardTitle": "블로그 대시보드",
       "blogDashboardDesc": "게시글 목록과 검색 상태를 점검합니다.",
-      "gameTitle": "Game Center",
+      "gameTitle": "게임 센터",
       "gameDesc": "미니게임을 골라 바로 플레이합니다.",
       "open": "열기"
     },
@@ -120,8 +120,8 @@
       "navigationLabel": "주요 페이지",
       "navigation": {
         "readme": "README",
-        "game": "Game Center",
-        "blog": "Blog Dashboard"
+        "game": "게임 센터",
+        "blog": "블로그 대시보드"
       },
       "guideTitle": "이 채팅에서 확인할 수 있어요",
       "guide": {
@@ -237,7 +237,7 @@
     },
     "benchmark": {
       "title": "기록으로 보는 성능 비교",
-      "eyebrow": "BENCHMARK EXPLORER",
+      "eyebrow": "벤치마크 비교",
       "recorded": "실측 기록 · 실시간 실행 아님",
       "queryLabel": "조회 유형",
       "filter": "조건 조회",
@@ -283,6 +283,7 @@
     }
   },
   "Game": {
+    "archived": "보관됨",
     "submitScore": "점수 기록하기",
     "submitting": "기록 중...",
     "loginAndSubmit": "Google 로그인하고 기록하기",
@@ -375,7 +376,7 @@
     },
     "beatJev": {
       "arcade": {
-        "opponent": "TODAY’S OPPONENT",
+        "opponent": "오늘의 상대",
         "rounds": "랜덤 게임",
         "wins": "승리 조건",
         "games": "미니게임",
@@ -616,7 +617,7 @@
     "wordleText": "VSCoke {gameName}에 도전해보세요!"
   },
   "intro": {
-    "title": "Welcome VSCoke",
+    "title": "VSCoke에 오신 것을 환영합니다",
     "osWindow": "OS가 윈도우인 경우",
     "osMac": "OS가 MAC인 경우",
     "fullScreenGuide": "눌러 \"전체 화면\" 으로 보시면",
@@ -683,7 +684,7 @@
       "backToList": "원두 목록으로",
       "round": "라운드",
       "roundLabel": "라운드 {number}",
-      "roundCount": "{count} rounds",
+      "roundCount": "{count}라운드",
       "recentExtraction": "최근 추출",
       "recentRecord": "최근 기록",
       "viewRecords": "추출 기록 보기",

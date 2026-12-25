@@ -43,8 +43,14 @@ import {
   CareerDetailResultDto,
   CareerPublishResultDto,
   ManagedResumeDto,
+  ResumeCompositionDto,
+  ResumeCompositionParamsDto,
+  ResumeCompositionSaveDto,
   ResumeDetailSaveDto,
   ResumeSaveResultDto,
+  ResumeTemplateDto,
+  ResumeTemplateParamsDto,
+  ResumeTemplateSaveDto,
   ResumeVersionSaveDto,
   ResumeVisibilityDto,
   RevisionDto,
@@ -113,7 +119,8 @@ export class CareerDataController {
   @Patch('curation')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({
-    summary: '불렛·사실 분류 메타데이터와 불렛 짧은 문장 원자적 CAS 변경',
+    summary:
+      '불렛·사실 분류 메타데이터와 불렛 제목·짧은 문장·번역 원자적 CAS 변경',
     description:
       '내용 revision·status·updated_at·사실 연결과 공개 출력은 바꾸지 않는다. 하나라도 curation_revision 불일치·삭제 원본·제약 위반이면 전체를 되돌린다.',
   })
@@ -271,6 +278,56 @@ export class ResumeManagementController {
     @Body() body: ResumeVisibilityDto,
   ): Promise<ManagedResumeDto> {
     return this.service.setVisibility(id, body);
+  }
+  @Get('compositions')
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({ summary: '불렛 id로 조합한 이력서 목록 조회' })
+  @ApiOkResponse({
+    description: '관리 요청 처리 성공',
+    type: [ResumeCompositionDto],
+  })
+  compositions(): Promise<ResumeCompositionDto[]> {
+    return this.service.listCompositions();
+  }
+  @Put('compositions/:key')
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({
+    summary: '이력서 조합(회사별 불렛 id 순서) CAS upsert',
+    description:
+      '새 조합은 expectedRevision 0으로 만든다. 같은 키·언어의 공개 문서와 공통 정보가 있으면 공개 조회가 이 조합과 현재 불렛 문장으로 본문을 만든다.',
+  })
+  @ApiOkResponse({
+    description: '관리 요청 처리 성공',
+    type: ResumeCompositionDto,
+  })
+  composition(
+    @Param() params: ResumeCompositionParamsDto,
+    @Body() body: ResumeCompositionSaveDto,
+  ): Promise<ResumeCompositionDto> {
+    return this.service.saveComposition(params.key, body);
+  }
+  @Get('templates')
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({ summary: '모든 이력서가 같이 쓰는 공통 정보 조회' })
+  @ApiOkResponse({
+    description: '관리 요청 처리 성공',
+    type: [ResumeTemplateDto],
+  })
+  templates(): Promise<ResumeTemplateDto[]> {
+    return this.service.listTemplates();
+  }
+  @Put('templates/:locale')
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({ summary: '언어별 공통 정보 CAS upsert' })
+  @ApiOkResponse({
+    description: '관리 요청 처리 성공',
+    type: ResumeTemplateDto,
+  })
+  template(
+    @Param() params: ResumeTemplateParamsDto,
+    @Body() body: ResumeTemplateSaveDto,
+  ): Promise<ResumeTemplateDto> {
+    return this.service.saveTemplate(params.locale, body);
   }
   @Put('details/:slug')
   @Header('Cache-Control', 'no-store')

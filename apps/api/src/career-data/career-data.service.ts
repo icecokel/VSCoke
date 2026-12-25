@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { createHash, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { DataSource, type EntityManager } from 'typeorm';
 import type {
   CareerCurationDto,
@@ -17,15 +17,24 @@ import type {
   CareerIdentityDto,
   CareerDeleteResultDto,
   ManagedResumeDto,
+  ResumeCompositionDto,
+  ResumeCompositionSaveDto,
   ResumeDetailSaveDto,
   ResumeSaveResultDto,
+  ResumeTemplateDto,
+  ResumeTemplateSaveDto,
   ResumeVersionSaveDto,
   ResumeVisibilityDto,
 } from './career-data.dto';
+import type { ResumeLocale } from '../resume/resume.dto';
+import { shortTextLines } from '../resume/resume-composition';
 import {
   publicBulletCondition,
   publicDependencyCondition,
 } from './career-data-publication';
+import { careerContentHash } from './career-content-hash';
+
+export { careerContentHash };
 
 type Row = Record<string, unknown> & {
   id: string;
@@ -58,18 +67,6 @@ const tables = {
   bullet: 'career_bullets',
   keyword: 'career_keywords',
 } as const;
-const canonicalJson = (value: unknown): string => {
-  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
-  if (value !== null && typeof value === 'object')
-    return `{${Object.entries(value)
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([key, entry]) => `${JSON.stringify(key)}:${canonicalJson(entry)}`)
-      .join(',')}}`;
-  return JSON.stringify(value);
-};
-export const careerContentHash = (value: unknown): string =>
-  createHash('sha256').update(canonicalJson(value)).digest('hex');
-
 type SourceFact = {
   content: string;
   metric: {
@@ -464,12 +461,69 @@ export class CareerDataService {
     });
   }
 
-  // 분류 값과 이력서용 짧은 문장만 CAS로 바꾼다. 내용 revision·status·updated_at·사실 연결을 건드리지 않으므로
-  // 연쇄 검토 표시나 RAG 원문 동기화(syncBulletSources/withdrawSources)를 실행하지 않는다.
+  // 분류 값과 이력서에 싣는 제목·문장(번역 포함)만 CAS로 바꾼다. 내용 revision·status·updated_at·사실 연결을
+  // 건드리지 않으므로 연쇄 검토 표시나 RAG 원문 동기화(syncBulletSources/withdrawSources)를 실행하지 않는다.
   curateData(input: CareerCurationDto): Promise<CareerCurationResultDto> {
     return this.write(async (manager) => {
       const bullets: CareerCurationRowResultDto[] = [];
-      for (const row of input.bullets)
+      for (const row of input.bullets) {
+        const [stored] = await manager.query<
+          Record<
+            | 'title'
+            | 'title_en'
+            | 'title_ja'
+            | 'short_text'
+            | 'short_text_en'
+            | 'short_text_ja',
+            string | null
+          >[]
+        >(
+          'SELECT title,title_en,title_ja,short_text,short_text_en,short_text_ja FROM career_bullets WHERE id=$1',
+          [row.id],
+        );
+        const title = row.title === undefined ? stored?.title : row.title;
+        // 번역은 보낸 값을 쓰고, 생략했으면 한국어가 그대로일 때만 유지한다.
+        const translated = (
+          value: string | null | undefined,
+          current: string | null | undefined,
+          sourceChanged: boolean,
+        ): string | null =>
+          value !== undefined
+            ? value
+            : sourceChanged
+              ? null
+              : (current ?? null);
+        const titleChanged = title !== stored?.title;
+        const shortChanged = row.shortText !== stored?.short_text;
+        const translations = {
+          title_en: translated(row.titleEn, stored?.title_en, titleChanged),
+          title_ja: translated(row.titleJa, stored?.title_ja, titleChanged),
+          short_text_en: translated(
+            row.shortTextEn,
+            stored?.short_text_en,
+            shortChanged,
+          ),
+          short_text_ja: translated(
+            row.shortTextJa,
+            stored?.short_text_ja,
+            shortChanged,
+          ),
+        };
+        const lineCount = row.shortText
+          ? shortTextLines(row.shortText).length
+          : 0;
+        if (
+          [translations.title_en, translations.title_ja].some(
+            (value) => value !== null && !title,
+          ) ||
+          [translations.short_text_en, translations.short_text_ja].some(
+            (value) =>
+              value !== null && shortTextLines(value).length !== lineCount,
+          )
+        )
+          throw new BadRequestException(
+            `번역은 한국어 제목·문장이 있어야 하고 줄 수가 같아야 합니다. (${row.id})`,
+          );
         bullets.push(
           await this.curateRow(manager, tables.bullet, row, {
             // fe, pe 순서로 정규화한다. 잘못된 값은 버리지 않고 DB CHECK가 거부하게 둔다.
@@ -479,8 +533,14 @@ export class CareerDataService {
             ai_involvement: row.aiInvolvement,
             curation_note: row.curationNote,
             short_text: row.shortText,
+            title: title ?? null,
+            ...translations,
+            ...(row.detailSlug === undefined
+              ? {}
+              : { detail_slug: row.detailSlug }),
           }),
         );
+      }
       const facts: CareerCurationRowResultDto[] = [];
       for (const row of input.facts)
         facts.push(
@@ -744,6 +804,76 @@ export class CareerDataService {
         );
       await this.withdrawSources(manager);
       return this.result(resume, version);
+    });
+  }
+
+  listCompositions(): Promise<ResumeCompositionDto[]> {
+    return this.dataSource.query(
+      'SELECT key,name,title,profile,roles,bullets,revision,updated_at AS "updatedAt" FROM resume_compositions ORDER BY key',
+    );
+  }
+
+  // 조합은 불렛 id만 가진다. 문장은 공개 조회 때 불렛에서 읽으므로 여기서는 id가 살아 있는지만 본다.
+  saveComposition(
+    key: string,
+    input: ResumeCompositionSaveDto,
+  ): Promise<ResumeCompositionDto> {
+    return this.write(async (manager) => {
+      const ids = Object.values(input.bullets).flat();
+      const found = await manager.query<{ id: string }[]>(
+        'SELECT b.id FROM career_bullets b JOIN career_experiences e ON e.id=b.experience_id WHERE b.id=ANY($1::uuid[]) AND b.deleted_at IS NULL AND e.deleted_at IS NULL',
+        [ids],
+      );
+      if (found.length !== ids.length)
+        throw new ConflictException('삭제됐거나 없는 불렛이 있습니다.');
+      const values = [
+        key,
+        input.name,
+        input.title,
+        input.profile,
+        JSON.stringify(input.roles),
+        JSON.stringify(input.bullets),
+      ];
+      const returning =
+        'RETURNING key,name,title,profile,roles,bullets,revision,updated_at AS "updatedAt"';
+      // 새 조합은 expectedRevision 0으로만 만들고, 있는 조합은 revision이 같을 때만 바꾼다.
+      const [saved] = await manager.query<ResumeCompositionDto[]>(
+        input.expectedRevision === 0
+          ? `INSERT INTO resume_compositions(key,name,title,profile,roles,bullets) VALUES($1,$2,$3,$4,$5::jsonb,$6::jsonb) ON CONFLICT(key) DO NOTHING ${returning}`
+          : `WITH changed AS (UPDATE resume_compositions SET name=$2,title=$3,profile=$4,roles=$5::jsonb,bullets=$6::jsonb,revision=revision+1,updated_at=now() WHERE key=$1 AND revision=$7 ${returning}) SELECT * FROM changed`,
+        input.expectedRevision === 0
+          ? values
+          : [...values, input.expectedRevision],
+      );
+      if (!saved) throw new ConflictException('조합 revision 불일치');
+      return saved;
+    });
+  }
+
+  listTemplates(): Promise<ResumeTemplateDto[]> {
+    return this.dataSource.query(
+      'SELECT locale,content,revision,updated_at AS "updatedAt" FROM resume_templates ORDER BY locale',
+    );
+  }
+
+  saveTemplate(
+    locale: ResumeLocale,
+    input: ResumeTemplateSaveDto,
+  ): Promise<ResumeTemplateDto> {
+    return this.write(async (manager) => {
+      const values = [locale, JSON.stringify(input.content)];
+      const returning =
+        'RETURNING locale,content,revision,updated_at AS "updatedAt"';
+      const [saved] = await manager.query<ResumeTemplateDto[]>(
+        input.expectedRevision === 0
+          ? `INSERT INTO resume_templates(locale,content) VALUES($1,$2::jsonb) ON CONFLICT(locale) DO NOTHING ${returning}`
+          : `WITH changed AS (UPDATE resume_templates SET content=$2::jsonb,revision=revision+1,updated_at=now() WHERE locale=$1 AND revision=$3 ${returning}) SELECT * FROM changed`,
+        input.expectedRevision === 0
+          ? values
+          : [...values, input.expectedRevision],
+      );
+      if (!saved) throw new ConflictException('공통 정보 revision 불일치');
+      return saved;
     });
   }
 

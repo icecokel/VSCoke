@@ -286,7 +286,7 @@ describe('OpenAPI 의미 계약', () => {
         }
       }
     }
-    expect(operations).toBe(43);
+    expect(operations).toBe(47);
   });
 
   it('점수·시간·등수는 정수이며 제출에는 시간이 필수다', async () => {

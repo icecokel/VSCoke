@@ -194,7 +194,7 @@ test("현재 문서의 API 목록·참조 링크가 구현과 맞는다", () => 
       );
     }
   }
-  assert.equal(count, 43);
+  assert.equal(count, 47);
 });
 
 test("통합 러너는 안전한 test migration과 실제 합성 이력서 등록을 브라우저 전에 완료한다", () => {

@@ -86,7 +86,7 @@ const JournalGameUxImprovementPost = () => {
         {
           "PC에서는 괜찮았지만, 모바일이나 태블릿 환경에서는 화면이 잘리거나 UI가 겹치는 현상이 발생했습니다.\n가장 아쉬웠던 점은 "
         }
-        <PostStrong>&quot;화면의 사이즈를 충분히 사용하지 못한다는 점&quot;</PostStrong>
+        <PostStrong>&quot;화면을 충분히 활용하지 못한다는 것&quot;</PostStrong>
         {
           "이었습니다.\n특히 브라우저의 주소창이나 하단 바 때문에 게임 영역이 가려지는 문제는 플레이 경험을 심각하게 해쳤습니다."
         }

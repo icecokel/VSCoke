@@ -23,7 +23,8 @@ export const generateMetadata = async ({ params }: BlogPostPageProps): Promise<M
   const post = getPostBySlug(slugPath);
 
   if (!post || !post.published) {
-    return { title: "Post Not Found" };
+    const t = await getTranslations({ locale, namespace: "notFound" });
+    return { title: t("title") };
   }
 
   const url = `${siteUrl}/${locale}/blog/${slugPath}`;

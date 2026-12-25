@@ -102,7 +102,11 @@ const isQuestionTopic = (value: unknown): value is QuestionTopic => {
   );
 };
 
-const readQuestionTopics = (value: unknown, fallbackSuggestions: string[]): QuestionTopic[] => {
+const readQuestionTopics = (
+  value: unknown,
+  fallbackSuggestions: string[],
+  fallbackTitle: string,
+): QuestionTopic[] => {
   if (Array.isArray(value)) {
     return value.filter(isQuestionTopic);
   }
@@ -111,7 +115,7 @@ const readQuestionTopics = (value: unknown, fallbackSuggestions: string[]): Ques
 
   return [
     {
-      title: "Questions",
+      title: fallbackTitle,
       description: "",
       questions: fallbackSuggestions,
     },
@@ -459,7 +463,11 @@ export const ResumeQuestionChat = ({ initialChatId, resumeKey }: ResumeQuestionC
   const suggestions = Array.isArray(rawSuggestions)
     ? rawSuggestions.filter((suggestion): suggestion is string => typeof suggestion === "string")
     : [];
-  const questionTopics = readQuestionTopics(t.raw("questionTopics"), suggestions);
+  const questionTopics = readQuestionTopics(
+    t.raw("questionTopics"),
+    suggestions,
+    t("suggestionsLabel"),
+  );
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);

@@ -13,6 +13,7 @@ import { ChevronRight } from "lucide-react";
 export default function GameDashboard() {
   const locale = useLocale();
   const t = useTranslations("Game");
+  const tCards = useTranslations("home.cards");
   const { push, prefetch } = useCustomRouter();
   const isJevEnabled = useBeatJevAvailability();
 
@@ -51,7 +52,7 @@ export default function GameDashboard() {
   return (
     <main className="flex min-h-screen w-full flex-col items-center justify-start bg-slate-900 px-4 py-8 pb-[100px] md:justify-center md:p-4 md:pb-[100px]">
       <h1 className="mb-6 md:mb-12 text-2xl md:text-5xl font-bold text-white tracking-widest uppercase glow-text">
-        Game Center
+        {tCards("gameTitle")}
       </h1>
 
       <div className="grid w-full max-w-3xl grid-cols-1 gap-3 md:grid-cols-2 md:gap-6">

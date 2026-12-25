@@ -283,6 +283,7 @@
     }
   },
   "Game": {
+    "archived": "Archived",
     "submitScore": "Submit Score",
     "submitting": "Submitting...",
     "loginAndSubmit": "Sign in with Google & Submit",

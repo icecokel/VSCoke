@@ -53,7 +53,7 @@ const JournalGameDevLogPost = () => {
         {
           "로컬 개발 환경에서는 부드럽게 돌아가던 게임이 특정 브라우저나 저사양 기기에서 검게 나오거나 멈추는 현상이 발생했습니다.\n원인은 WebGL 컨텍스트 문제였습니다. 화려한 그래픽보다는 안정적인 구동이 중요했기에, 과감하게 기본 렌더러를 "
         }
-        <PostStrong>Canvas</PostStrong>로 전환하거나 WebGL 설정을 타협하는 과정을 거쳤습니다.
+        <PostStrong>Canvas</PostStrong>로 전환하거나 WebGL 설정을 조정하는 과정을 거쳤습니다.
       </PostParagraph>
       <PostHeading2>3. 디테일이 완성도를 만든다</PostHeading2>
       <PostParagraph>

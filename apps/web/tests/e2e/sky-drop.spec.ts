@@ -287,6 +287,28 @@ test("탭이 숨겨지면 자동으로 멈추고 돌아와도 명시적으로 �
   expect(await counts(page)).toEqual([4, 4, 4]);
 });
 
+test("창이 포커스를 잃으면 탭이 보이는 채여도 멈춘다", async ({ page }) => {
+  await start(page);
+  await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+  await expect(page.getByTestId("sky-drop-paused")).toBeVisible();
+  await page.clock.runFor(120000);
+  expect(await counts(page)).toEqual([3, 3, 3]);
+});
+
+test("로그인하지 않고 돌아오면 남아 있던 공유 예약을 지운다", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("pendingShare", "true");
+    localStorage.setItem(
+      "pendingScore",
+      JSON.stringify({ gameName: "sky-drop", score: 1200, timestamp: Date.now(), playTime: 42 }),
+    );
+  });
+  await gotoWithRetry(page, path);
+  await expect(page.getByTestId("sky-drop-submit")).toHaveText(game.loginAndSubmit);
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("pendingShare"))).toBeNull();
+  await expect(page.getByTestId("sky-drop-final-score")).toHaveText("1,200");
+});
+
 test("로그인 복귀의 기존 pendingScore가 시작 화면 뒤에 숨지 않고 재시작 시 비워진다", async ({
   page,
 }) => {

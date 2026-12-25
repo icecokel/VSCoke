@@ -33,6 +33,15 @@ const getMedalForGame = (gameName: string, score: number): string | null => {
   }
 };
 
+// 자랑하기로 시작한 로그인을 취소하면 예약이 남아, 나중에 기록만 해도 공유가 저절로 실행된다.
+const clearPendingShare = () => {
+  try {
+    localStorage.removeItem("pendingShare");
+  } catch {
+    /* 저장소 접근 제한 */
+  }
+};
+
 interface ResultScreenProps {
   score: number;
   gameName: string;
@@ -110,7 +119,13 @@ export const ResultScreen = ({ score, gameName, playTime, onRestart }: ResultScr
     isLoginRedirectingRef.current = false;
     isSubmittingRef.current = false;
     setIsSubmitting(false);
+    clearPendingShare();
   }, []);
+
+  // 로그인하지 않은 채 돌아왔다면 공유 예약도 끝난 것이다.
+  useEffect(() => {
+    if (status === "unauthenticated") clearPendingShare();
+  }, [status]);
 
   const startLoginForSubmit = useCallback(() => {
     savePendingScore(false);

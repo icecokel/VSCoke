@@ -28,6 +28,9 @@ export interface ScoreSubmissionData {
   playTime: number;
 }
 
+// 응답이 없으면 결과 화면이 "기록 중"에 묶여 재시작도 할 수 없으므로 기다림에 끝을 둔다.
+const submitTimeoutMs = 15_000;
+
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 /**
@@ -69,6 +72,7 @@ export const submitScore = async (
 
     const result = await apiClient.post<GameHistoryResponseDto>("/game/result", payload, {
       token,
+      signal: AbortSignal.timeout(submitTimeoutMs),
     });
     return {
       success: true,

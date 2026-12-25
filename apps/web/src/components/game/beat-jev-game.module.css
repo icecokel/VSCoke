@@ -1097,6 +1097,14 @@
   max-width: 420px;
   margin-top: 24px;
 }
+.notice {
+  max-width: 420px;
+  margin-top: 24px;
+  padding: 12px 14px;
+  border: 3px solid var(--arcade-line);
+  color: var(--arcade-muted);
+  overflow-wrap: anywhere;
+}
 .arcade .error [data-slot="button"] {
   margin-top: 10px;
   border: 3px solid var(--arcade-ink);

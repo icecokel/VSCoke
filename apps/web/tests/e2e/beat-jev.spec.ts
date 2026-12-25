@@ -455,9 +455,116 @@ test("JEV 오류 후 최신 상태를 재조회하고 같은 매치를 이어간
   // 서버의 한국어 메시지 대신 현재 언어의 안내를 보여준다.
   await expect(alert).toContainText(ui.jevUnavailable);
   await expect(alert).not.toContainText("JEV API에 연결할 수 없습니다.");
+  // 요청이 멈춘 동안에는 JEV가 고르는 중이라고 하지 않는다.
+  await expect(page.getByText(ui.jevStalled)).toBeVisible();
+  await expect(page.getByText(ui.jevThinking)).toHaveCount(0);
   await page.getByRole("button", { name: ui.retry }).click();
   await expect(page.getByText(ui.roundWon)).toBeVisible();
   expect(sentRevisions).toEqual([0, 1, 1]);
+});
+
+test("시작에 실패한 뒤 재시도하면 새 매치를 다시 요청한다", async ({ page }) => {
+  const { locale, messages } = await resolveLocaleAndMessages(page);
+  const ui = messages.Game.beatJev;
+  let createCalls = 0;
+  await page.route("**/beat-jev/matches**", async route => {
+    if (route.request().method() !== "POST") {
+      await route.abort();
+      return;
+    }
+    createCalls += 1;
+    if (createCalls === 1) {
+      await route.fulfill({ status: 429, json: { message: "Too many requests" } });
+      return;
+    }
+    await route.fulfill({
+      json: {
+        success: true,
+        data: snapshotFor("bomb-dodge", { opened: [], bombPosition: null }, ["pick:0"]),
+      },
+    });
+  });
+
+  await gotoWithRetry(page, `/${locale}/game/beat-jev`);
+  await page.getByRole("button", { name: ui.startMatch }).click();
+  await expect(page.getByRole("alert").filter({ hasText: ui.rateLimited })).toBeVisible();
+  await page.getByRole("button", { name: ui.retry }).click();
+  await expect(page.getByTestId("beat-jev-bomb-dodge")).toBeVisible();
+  expect(createCalls).toBe(2);
+});
+
+test("진행 중인 매치가 서버에서 사라지면 첫 화면에서 이유를 알린다", async ({ page }) => {
+  const { locale, messages } = await resolveLocaleAndMessages(page);
+  const ui = messages.Game.beatJev;
+  await page.route("**/beat-jev/matches**", async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (route.request().method() === "POST" && path.endsWith("/matches")) {
+      await route.fulfill({
+        json: {
+          success: true,
+          data: snapshotFor("bomb-dodge", { opened: [], bombPosition: null }, ["pick:0"]),
+        },
+      });
+      return;
+    }
+    await route.fulfill({ status: 404, json: { message: "Match expired" } });
+  });
+
+  await gotoWithRetry(page, `/${locale}/game/beat-jev`);
+  await page.getByRole("button", { name: ui.startMatch }).click();
+  await page
+    .getByRole("button", {
+      name: formatMessage(ui.seaCell, { row: 1, column: 1, result: ui.hidden }),
+    })
+    .click();
+  await expect(page.getByRole("button", { name: ui.startMatch })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: ui.gameNotFound })).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: ui.requestFailed })).toHaveCount(0);
+});
+
+test("승부가 난 수에서는 보드를 유지하고 재경기에서만 새로 만든다", async ({ page }) => {
+  const { locale, messages } = await resolveLocaleAndMessages(page);
+  const ui = messages.Game.beatJev;
+  const board = emptyBoard(5);
+  let current = snapshotFor("connect-four", { board }, ["column:0"]);
+  await page.route("**/beat-jev/matches**", async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith("/actions")) {
+      current = {
+        ...current,
+        revision: 1,
+        status: "ROUND_END",
+        history: [{ gameId: "connect-four", result: "DRAW" }],
+        game: { ...current.game, result: "DRAW", legalActions: [] },
+      };
+    } else if (path.endsWith("/next")) {
+      current = {
+        ...current,
+        revision: 2,
+        status: "PLAYING",
+        game: { ...current.game, result: null, legalActions: ["column:0"] },
+      };
+    }
+    await route.fulfill({ json: { success: true, data: current } });
+  });
+  const isKept = () =>
+    page
+      .getByTestId("beat-jev-connect-four")
+      .evaluate(element => (element as HTMLElement).dataset.kept === "1");
+
+  await gotoWithRetry(page, `/${locale}/game/beat-jev`);
+  await page.getByRole("button", { name: ui.startMatch }).click();
+  await page.getByTestId("beat-jev-connect-four").evaluate(element => {
+    (element as HTMLElement).dataset.kept = "1";
+  });
+  await page.getByRole("button", { name: formatMessage(ui.columnAction, { number: 1 }) }).click();
+  await expect(page.getByText(ui.roundDraw)).toBeVisible();
+  // 다시 만들면 놓여 있던 말 전체가 처음부터 다시 움직여 마지막 수를 알 수 없다.
+  expect(await isKept()).toBe(true);
+
+  await page.getByRole("button", { name: ui.replay }).click();
+  await expect(page.getByText(ui.yourTurn)).toBeVisible();
+  expect(await isKept()).toBe(false);
 });
 
 test("비어 있거나 잘못된 API 응답을 게임 상태로 사용하지 않는다", async ({ page }) => {

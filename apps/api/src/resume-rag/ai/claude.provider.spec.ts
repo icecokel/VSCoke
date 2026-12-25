@@ -112,7 +112,7 @@ describe('ClaudeProvider', () => {
       );
       expect(body.system).toContain('contact button on the README screen');
       expect(body.system).toContain(
-        'do not add up employment periods to compute total years of experience',
+        'One document titled "경력 개요" is always included',
       );
       expect(body.system).toContain('do not give a verdict or recommendation');
       expect(body.messages).toHaveLength(1);

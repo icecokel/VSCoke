@@ -67,6 +67,15 @@ test("알려진 경력 출처만 공개 경로로 만들고 전달된 문서 선
   });
 });
 
+test("경력 개요 출처는 README로 잇고 전달된 문서 선택을 유지한다", () => {
+  const overview = { title: "경력 개요", sourceKey: "app:career-overview" };
+  assert.deepEqual(getChatSourceLink(overview), { kind: "inferred", href: "/readme" });
+  assert.deepEqual(getChatSourceLink(overview, "fe"), {
+    kind: "inferred",
+    href: "/readme?resume=fe",
+  });
+});
+
 test("모르는 출처와 잘못된 slug는 경로를 추측하지 않는다", () => {
   for (const sourceKey of [
     "private/file",

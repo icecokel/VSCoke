@@ -1,5 +1,6 @@
 import { RESUME_RAG_RETRIEVED_CHUNK_MAX_CHARS } from '../resume-rag.config';
 import { createHash } from 'node:crypto';
+import { removeResumeScopeStatements } from './resume-scope-statement';
 import { toResumeSourceText } from './resume-source-text';
 
 export type ResumeChunkerOptions = {
@@ -9,6 +10,7 @@ export type ResumeChunkerOptions = {
 
 export type ResumeSourceItemChunkInput = {
   sourceItemId: string;
+  itemType?: string;
   bodyText: string;
   metadata: Record<string, unknown>;
 };
@@ -62,7 +64,12 @@ export class ResumeSourceItemChunker {
     const chunkOverlap = options.chunkOverlap ?? DEFAULT_OPTIONS.chunkOverlap;
     // 키워드 검색과 임베딩이 같은 평문을 보도록 청킹 전에 MDX JSX 블록을 평문으로 바꾼다.
     // 바뀐 청크는 다음 색인에서 내용 해시가 달라져 다시 임베딩된다.
-    const text = normalizeText(toResumeSourceText(input.bodyText));
+    const text = normalizeText(
+      removeResumeScopeStatements(
+        toResumeSourceText(input.bodyText),
+        input.itemType,
+      ),
+    );
     if (!text) return [];
 
     if (typeof input.metadata.factId === 'string') {

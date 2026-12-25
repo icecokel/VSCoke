@@ -486,18 +486,25 @@ const battleship: GameEngine = {
     const jevSank = data.ships.PLAYER.flat().every((cell) =>
       jevCells.includes(cell),
     );
+    const result =
+      playerSank && jevSank
+        ? 'DRAW'
+        : playerSank
+          ? 'PLAYER'
+          : jevSank
+            ? 'JEV'
+            : null;
     return {
       ...state,
       turn: data.lead,
-      result:
-        playerSank && jevSank
-          ? 'DRAW'
-          : playerSank
-            ? 'PLAYER'
-            : jevSank
-              ? 'JEV'
-              : null,
-      data: { ...data, shots, pending: {}, round: data.round + 1 },
+      result,
+      data: {
+        ...data,
+        shots,
+        pending: {},
+        // 끝난 판은 마지막으로 쏜 턴 번호에 머문다. 다음 턴은 오지 않는다.
+        round: result === null ? data.round + 1 : data.round,
+      },
     };
   },
 };

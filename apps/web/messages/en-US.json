@@ -411,6 +411,7 @@
       "status": "Status",
       "yourTurn": "Your turn",
       "jevThinking": "JEV is choosing",
+      "jevStalled": "JEV’s turn has stalled",
       "roundWon": "You won this game",
       "roundLost": "JEV won this game",
       "roundDraw": "Draw",

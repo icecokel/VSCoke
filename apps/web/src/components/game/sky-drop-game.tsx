@@ -82,13 +82,17 @@ export const SkyDropGame = () => {
     if (state.status !== "playing") return;
     // 이동·소멸은 CSS가 처리한다. React는 100ms 단위 논리 틱만 갱신한다.
     const timer = window.setInterval(() => dispatch({ type: "tick", now: performance.now() }), 100);
+    const pause = () => dispatch({ type: "pause", now: performance.now() });
     const pauseWhenHidden = () => {
-      if (document.hidden) dispatch({ type: "pause", now: performance.now() });
+      if (document.hidden) pause();
     };
     document.addEventListener("visibilitychange", pauseWhenHidden);
+    // 다른 창이나 앱으로 가면 탭은 보이는 채로 남는다. 그동안 블록이 쌓여 판이 끝나지 않게 멈춘다.
+    window.addEventListener("blur", pause);
     return () => {
       clearInterval(timer);
       document.removeEventListener("visibilitychange", pauseWhenHidden);
+      window.removeEventListener("blur", pause);
     };
   }, [state.status]);
 

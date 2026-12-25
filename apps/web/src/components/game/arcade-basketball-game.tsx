@@ -177,14 +177,37 @@ export const ArcadeBasketballGame = () => {
         pause();
       }
     };
+    // 점수판 같은 빈 곳을 누르면 포커스가 슛 버튼을 떠나 body로 간다. 그때의 조작 키만 대신 받고,
+    // 다른 버튼·메뉴에 있는 포커스는 그 요소의 조작으로 둔다.
+    const onUnfocusedKey = (event: globalThis.KeyboardEvent) => {
+      if (
+        document.activeElement !== document.body ||
+        event.defaultPrevented ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey
+      )
+        return;
+      const isHandled =
+        event.type === "keydown"
+          ? gameKeys.current.press(event.key, event.repeat)
+          : gameKeys.current.release(event.key);
+      if (!isHandled) return;
+      event.preventDefault();
+      shootRef.current?.focus({ preventScroll: true });
+    };
 
     document.addEventListener("visibilitychange", onVisibilityChange);
     window.addEventListener("blur", pause);
     window.addEventListener("keydown", onEscape);
+    window.addEventListener("keydown", onUnfocusedKey);
+    window.addEventListener("keyup", onUnfocusedKey);
     return () => {
       document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("blur", pause);
       window.removeEventListener("keydown", onEscape);
+      window.removeEventListener("keydown", onUnfocusedKey);
+      window.removeEventListener("keyup", onUnfocusedKey);
     };
   }, [phase, pause]);
 
@@ -222,31 +245,45 @@ export const ArcadeBasketballGame = () => {
     if (input?.type === "pointer" && input.id === event.pointerId) endCharge(type);
   };
 
-  const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-    if (canPick && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
-      event.preventDefault();
-      if (!event.repeat) pickBall(event.key === "ArrowLeft" ? "left" : "right");
-      return;
+  // 게임이 쓴 키면 true를 돌려준다. 호출한 쪽이 브라우저 기본 동작을 막는다.
+  const pressGameKey = (key: string, isRepeat: boolean): boolean => {
+    if (canPick && (key === "ArrowLeft" || key === "ArrowRight")) {
+      if (!isRepeat) pickBall(key === "ArrowLeft" ? "left" : "right");
+      return true;
     }
 
-    if (!isShotKey(event.key)) return;
-    event.preventDefault();
-    if (event.repeat) return;
+    if (!isShotKey(key)) return false;
+    if (isRepeat) return true;
 
     const nextBall = trayBalls[0];
     if (canPick && nextBall) {
       pickBall(nextBall);
     } else {
-      beginCharge({ type: "key", key: event.key });
+      beginCharge({ type: "key", key });
     }
+    return true;
+  };
+
+  const releaseGameKey = (key: string): boolean => {
+    if (!isShotKey(key)) return false;
+    const input = shotInput.current;
+    if (input?.type === "key" && input.key === key) endCharge("release");
+    return true;
+  };
+
+  const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (pressGameKey(event.key, event.repeat)) event.preventDefault();
   };
 
   const onKeyUp = (event: KeyboardEvent<HTMLButtonElement>) => {
-    if (!isShotKey(event.key)) return;
-    event.preventDefault();
-    const input = shotInput.current;
-    if (input?.type === "key" && input.key === event.key) endCharge("release");
+    if (releaseGameKey(event.key)) event.preventDefault();
   };
+
+  // 창 전체 키 리스너는 판이 시작될 때 한 번만 달리므로 매 프레임 바뀌는 처리 함수를 ref로 넘긴다.
+  const gameKeys = useRef({ press: pressGameKey, release: releaseGameKey });
+  useEffect(() => {
+    gameKeys.current = { press: pressGameKey, release: releaseGameKey };
+  });
 
   const resume = () => {
     unlockSound?.();
@@ -423,7 +460,8 @@ export const ArcadeBasketballGame = () => {
           )}
           {isCharging && <i aria-hidden="true" className={styles.marker} />}
         </div>
-        <p id={instructionId}>
+        {/* 끝난 판에는 집을 공이 없다. 코트 크기가 흔들리지 않게 자리는 남기고 안내만 숨긴다. */}
+        <p id={instructionId} className={phase === "finished" ? "invisible" : undefined}>
           {t(heldBall ? "instruction" : trayBalls.length ? "pickInstruction" : "waitingForBall")}
           <span className="sr-only"> {t(heldBall ? "keyboardInstruction" : "pickKeyboard")}</span>
         </p>

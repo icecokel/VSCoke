@@ -62,6 +62,10 @@ export const BeatJevGame = () => {
   const [isLoaded, setLoaded] = useState(false);
   const [busy, setBusy] = useState<"start" | "action" | "jev" | "next" | "refresh" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // 재시도 버튼이 다시 보낼 요청을 정한다. 새 매치 요청이 실패했으면 다시 조회할 매치가 없다.
+  const [hasStartFailed, setStartFailed] = useState(false);
+  // 화면에 있던 매치가 서버에서 사라졌을 때만 첫 화면에 이유를 알린다.
+  const [isExpired, setExpired] = useState(false);
   // 기본 실패 문구와 상세 문구가 같으면 한 번만 보여준다.
   const errorText =
     error === null || error === t("requestFailed")
@@ -132,6 +136,7 @@ export const BeatJevGame = () => {
     }
     inFlight.current = true;
     setBusy("refresh");
+    setStartFailed(false);
     try {
       const snapshot = await getBeatJevMatch(matchId);
       setMatch(snapshot);
@@ -141,6 +146,7 @@ export const BeatJevGame = () => {
         forgetExpiredMatch();
         setMatch(null);
         setError(null);
+        setExpired(true);
       } else {
         setError(resolveBeatJevErrorMessage(cause, t));
       }
@@ -164,11 +170,15 @@ export const BeatJevGame = () => {
         setMatch(snapshot);
         sessionStorage.setItem(storageKey, snapshot.id);
         setError(null);
+        setStartFailed(false);
+        setExpired(false);
       } catch (cause) {
+        setStartFailed(operation === "start");
         if (isMissingMatch(cause) && operation !== "start") {
           forgetExpiredMatch();
           setMatch(null);
           setError(null);
+          setExpired(true);
         } else if (match?.id && operation !== "start") {
           // 자동 continue의 409는 새로고침 전 화면이 시작한 JEV 차례가 서버에서 아직 진행 중이거나
           // 방금 끝났다는 뜻이다. 오류로 보여 주지 않고 차례가 끝날 때까지 상태를 다시 읽는다.
@@ -187,6 +197,7 @@ export const BeatJevGame = () => {
               forgetExpiredMatch();
               setMatch(null);
               setError(null);
+              setExpired(true);
             } else if (isJevTurnRunning) {
               setError(resolveBeatJevErrorMessage(readError, t));
             }
@@ -227,10 +238,20 @@ export const BeatJevGame = () => {
     if (!match || match.status !== "ROUND_END") return;
     void runMutation("next", () => nextBeatJevGame(match.id, match.revision));
   };
+  const retry = () => {
+    if (hasStartFailed) start();
+    else void refresh();
+  };
   const game = match?.game;
   const isBusy = busy !== null || error !== null || match?.status !== "PLAYING";
   const isComplete = match?.status === "COMPLETE";
   const isJevTurn = busy === "jev" || game?.turn === "JEV";
+  // 오류가 떠 있으면 JEV 차례 요청을 다시 보내지 않으므로 "선택 중"이라고 하지 않는다.
+  const isJevStalled =
+    error !== null && busy === null && match?.status === "PLAYING" && game?.turn === "JEV";
+  // 결과는 승부가 난 순간 history에 쌓인다. 그 한 건을 빼야 판이 끝날 때 보드가 다시 만들어지지
+  // 않고, 무승부 재경기를 시작할 때만 값이 바뀐다.
+  const gameRun = match && game ? match.history.length - (game.result === null ? 0 : 1) : 0;
   // 상태 창에서 말하는 쪽. 끝난 판은 이긴 쪽, 진행 중에는 차례인 쪽이다.
   const speaker =
     isComplete && match
@@ -312,15 +333,15 @@ export const BeatJevGame = () => {
               {error && (
                 <div role="alert" className={styles.error}>
                   <p>{errorText}</p>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => void refresh()}
-                    disabled={busy !== null}
-                  >
+                  <Button type="button" variant="outline" onClick={retry} disabled={busy !== null}>
                     {t("retry")}
                   </Button>
                 </div>
+              )}
+              {isExpired && !error && (
+                <p role="status" className={styles.notice}>
+                  {t("gameNotFound")}
+                </p>
               )}
             </section>
             <div className={styles.matchRecipe}>
@@ -444,9 +465,11 @@ export const BeatJevGame = () => {
                                     ? "roundLost"
                                     : "roundDraw",
                               )
-                            : isJevTurn
-                              ? t("jevThinking")
-                              : t("yourTurn")}
+                            : isJevStalled
+                              ? t("jevStalled")
+                              : isJevTurn
+                                ? t("jevThinking")
+                                : t("yourTurn")}
                       </p>
                       {busy && (
                         <p className={styles.busy}>
@@ -454,7 +477,8 @@ export const BeatJevGame = () => {
                             className="size-4 animate-spin motion-reduce:animate-none"
                             aria-hidden="true"
                           />
-                          {t(busy === "jev" ? "jevThinking" : "saving")}
+                          {/* JEV 차례는 위 상태 문구가 이미 말하고 있어 같은 문장을 반복하지 않는다. */}
+                          {busy !== "jev" && t(busy === "action" ? "saving" : "loading")}
                         </p>
                       )}
                     </div>
@@ -465,7 +489,7 @@ export const BeatJevGame = () => {
                       <Button
                         type="button"
                         variant="outline"
-                        onClick={() => void refresh()}
+                        onClick={retry}
                         disabled={busy !== null}
                       >
                         <RotateCcw aria-hidden="true" />
@@ -515,7 +539,7 @@ export const BeatJevGame = () => {
                     data-flow-ignore
                   >
                     <BeatJevBoard
-                      key={`${match.id}-${match.gameIndex}-${match.history.length}-${game.gameId}`}
+                      key={`${match.id}-${match.gameIndex}-${gameRun}`}
                       game={game}
                       onAction={act}
                       isBusy={isBusy}

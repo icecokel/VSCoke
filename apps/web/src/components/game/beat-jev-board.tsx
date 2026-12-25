@@ -228,7 +228,7 @@ const DotsAndBoxesBoard = ({ game, onAction, isBusy }: BoardProps) => {
               type="button"
               disabled={!playable}
               onClick={() => onAction(action)}
-              className="grid size-full place-items-center rounded-none focus-visible:ring-2 focus-visible:ring-[var(--arcade-accent)]"
+              className={`group grid size-full place-items-center rounded-none focus-visible:ring-2 focus-visible:ring-[var(--arcade-accent)] ${playable ? "cursor-pointer" : ""}`}
               aria-label={t("edgeAction", {
                 direction: row % 2 === 0 ? t("horizontal") : t("vertical"),
                 row: Math.floor(row / 2) + 1,
@@ -477,7 +477,8 @@ const CodebreakerBoard = ({ game, onAction, isBusy }: BoardProps) => {
           </li>
         ))}
       </ol>
-      <div className="flex items-end justify-center gap-2">
+      {/* 세 칸을 나란히 두면 320px 폭에서 "0 · Red" 같은 색 이름이 잘린다. */}
+      <div className="flex items-end justify-center gap-2 max-[359px]:flex-col max-[359px]:items-stretch">
         {Array.from({ length: 3 }, (_, position) => (
           <label key={position} className="min-w-0 flex-1 text-xs text-muted-foreground">
             <span className="flex items-center gap-1.5">
@@ -632,7 +633,7 @@ const YachtBoard = ({ game, onAction, isBusy }: BoardProps) => {
             >
               <button
                 type="button"
-                className={`text-left ${playable ? "font-semibold text-[var(--arcade-accent)] underline underline-offset-4" : ""}`}
+                className={`flex w-full items-center self-stretch text-left ${playable ? "cursor-pointer font-semibold text-[var(--arcade-accent)] underline underline-offset-4" : ""}`}
                 disabled={!playable}
                 onClick={() => onAction(action)}
                 aria-label={t("recordCategory", { category: t(`categories.${category}`) })}

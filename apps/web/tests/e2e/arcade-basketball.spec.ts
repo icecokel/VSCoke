@@ -271,6 +271,37 @@ test("종료 전에 놓은 슛을 판정하고 최고 기록이 새로고침 뒤
   await expect(time).toHaveText("00:30");
 });
 
+test("빈 곳을 눌러 포커스가 빠져도 방향키와 Space로 조작한다", async ({ page }) => {
+  const copy = await startRound(page);
+  await page.getByTestId("basketball-time").click();
+  await expect(page.getByRole("button", { name: copy.shoot })).not.toBeFocused();
+
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.getByTestId("basketball-held-ball")).toBeVisible();
+  await expect(page.getByRole("button", { name: copy.shoot })).toBeFocused();
+
+  await page.getByTestId("basketball-time").click();
+  await holdSpace(page, 660);
+  await expect(page.getByTestId("basketball-score")).toHaveText("01");
+});
+
+test("로그인에서 돌아와 복원한 결과도 저장된 최고 기록을 보여 준다", async ({ page }) => {
+  const copy = loadMessages("ko-KR").Game.arcadeBasketball;
+  await page.addInitScript(() => {
+    localStorage.setItem("vscoke-arcade-basketball-best", "30");
+    sessionStorage.setItem(
+      "vscoke-basketball-pending-score",
+      JSON.stringify({ score: 7, timestamp: Date.now() }),
+    );
+  });
+  await gotoWithRetry(page, "/ko-KR/game/arcade-basketball");
+  await expect(page.getByTestId("basketball-result")).toBeVisible();
+  await expect(page.getByTestId("basketball-score")).toHaveText("07");
+  await expect(page.getByTestId("basketball-best")).toHaveText("30");
+  // 끝난 판에는 집을 공이 없으므로 조작 안내를 보이지 않는다.
+  await expect(page.getByText(copy.pickInstruction)).toBeHidden();
+});
+
 test("종료 순간에 누른 슛 키가 결과를 지우고 새 판을 시작하지 않는다", async ({ page }) => {
   const copy = await startRound(page);
   const result = page.getByTestId("basketball-result");

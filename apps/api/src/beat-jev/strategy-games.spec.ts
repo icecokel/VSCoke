@@ -277,7 +277,37 @@ describe('strategy games', () => {
     expect(jevView.data).not.toHaveProperty('ships');
     expect(jevView.data.ownShots).toEqual(previousShots);
     expect(() => engine.play(state, 'cell:0', fixedRandom)).toThrow();
-    expect(engine.play(waiting, 'cell:2', fixedRandom).result).toBe('DRAW');
+    const finished = engine.play(waiting, 'cell:2', fixedRandom);
+    expect(finished.result).toBe('DRAW');
+    expect(engine.view(finished, 'PLAYER').data.round).toBe(3);
+  });
+
+  it('battleship moves to the next round only while the game continues', () => {
+    const engine = strategyEngines.battleship;
+    const state: GameState = {
+      gameId: 'battleship',
+      turn: 'PLAYER',
+      result: null,
+      data: {
+        ships: {
+          PLAYER: [[0, 1], [2]],
+          JEV: [[0, 1], [2]],
+        },
+        shots: { PLAYER: [], JEV: [] },
+        pending: {},
+        lead: 'PLAYER',
+        round: 1,
+      },
+    };
+
+    const next = engine.play(
+      engine.play(state, 'cell:15', fixedRandom),
+      'cell:15',
+      fixedRandom,
+    );
+
+    expect(next.result).toBeNull();
+    expect(engine.view(next, 'PLAYER').data.round).toBe(2);
   });
 
   it('battleship places two non-overlapping ships inside the board', () => {

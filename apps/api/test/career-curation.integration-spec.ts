@@ -11,6 +11,7 @@ import { CreateSharedCareerData1795000000004 } from '../src/migrations/179500000
 import { AddResumeSoftDelete1795000000005 } from '../src/migrations/1795000000005-add-resume-soft-delete';
 import { AddCareerCuration1795000000006 } from '../src/migrations/1795000000006-add-career-curation';
 import { AddCareerBulletShortText1795250000001 } from '../src/migrations/1795250000001-add-career-bullet-short-text';
+import { AddResumeComposition1795250000003 } from '../src/migrations/1795250000003-add-resume-composition';
 import { CareerDataService } from '../src/career-data/career-data.service';
 import {
   CareerCurationDto,
@@ -29,6 +30,12 @@ const curationColumns = new Set([
   'ai_involvement',
   'curation_note',
   'short_text',
+  'title',
+  'title_en',
+  'title_ja',
+  'short_text_en',
+  'short_text_ja',
+  'detail_slug',
   'curation_revision',
   'curated_at',
   'evidence_level',
@@ -62,6 +69,7 @@ describe('경력 분류 메타데이터 PostgreSQL 저장', () => {
   const migrations = [
     new AddCareerCuration1795000000006(),
     new AddCareerBulletShortText1795250000001(),
+    new AddResumeComposition1795250000003(),
   ];
   const runMigration = async (direction: 'up' | 'down') => {
     const runner = db.createQueryRunner();
@@ -579,7 +587,7 @@ describe('경력 분류 메타데이터 PostgreSQL 저장', () => {
     const before = await contentState();
     await runMigration('down');
     const [{ count }] = await db.query<{ count: number }[]>(
-      `SELECT count(*)::int AS count FROM information_schema.columns WHERE table_schema=$1 AND column_name = ANY($2)`,
+      `SELECT count(*)::int AS count FROM information_schema.columns WHERE table_schema=$1 AND table_name IN ('career_bullets','career_facts') AND column_name = ANY($2)`,
       [schemaName, [...curationColumns]],
     );
     expect(count).toBe(0);

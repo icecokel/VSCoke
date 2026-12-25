@@ -308,7 +308,7 @@ export interface paths {
     options?: never;
     head?: never;
     /**
-     * 불렛·사실 분류 메타데이터와 불렛 짧은 문장 원자적 CAS 변경
+     * 불렛·사실 분류 메타데이터와 불렛 제목·짧은 문장·번역 원자적 CAS 변경
      * @description 내용 revision·status·updated_at·사실 연결과 공개 출력은 바꾸지 않는다. 하나라도 curation_revision 불일치·삭제 원본·제약 위반이면 전체를 되돌린다.
      */
     patch: operations["CareerDataController_curate"];
@@ -430,6 +430,77 @@ export interface paths {
     post?: never;
     /** 상세와 의존성·파생 원문 논리삭제 */
     delete: operations["ResumeManagementController_removeDetail"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/resume-management/compositions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 불렛 id로 조합한 이력서 목록 조회 */
+    get: operations["ResumeManagementController_compositions"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/resume-management/compositions/{key}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * 이력서 조합(회사별 불렛 id 순서) CAS upsert
+     * @description 새 조합은 expectedRevision 0으로 만든다. 같은 키·언어의 공개 문서와 공통 정보가 있으면 공개 조회가 이 조합과 현재 불렛 문장으로 본문을 만든다.
+     */
+    put: operations["ResumeManagementController_composition"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/resume-management/templates": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 모든 이력서가 같이 쓰는 공통 정보 조회 */
+    get: operations["ResumeManagementController_templates"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/resume-management/templates/{locale}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** 언어별 공통 정보 CAS upsert */
+    put: operations["ResumeManagementController_template"];
+    post?: never;
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -1358,6 +1429,16 @@ export interface components {
       curationNote: string | null;
       /** @description 이력서에 싣는 짧은 문장. 상세 원문 text와 별개이며 null은 미작성 */
       shortText: string | null;
+      /** @description 이력서에 싣는 불렛 제목(한국어). 생략하면 유지 */
+      title?: string | null;
+      titleEn?: string | null;
+      titleJa?: string | null;
+      /** @description shortText의 영어 번역. 줄 수가 shortText와 같아야 한다 */
+      shortTextEn?: string | null;
+      /** @description shortText의 일본어 번역. 줄 수가 shortText와 같아야 한다 */
+      shortTextJa?: string | null;
+      /** @description 이 불렛을 설명하는 상세 문서 slug. 생략하면 유지 */
+      detailSlug?: string | null;
     };
     CareerFactCurationDto: {
       /** Format: uuid */
@@ -1483,6 +1564,59 @@ export interface components {
       expectedRevision: number;
       /** @enum {string} */
       visibility: "private" | "public";
+    };
+    ResumeCompositionDto: {
+      key: string;
+      name: string;
+      title: string;
+      /** @enum {string} */
+      profile: "fe" | "pe";
+      roles: {
+        [key: string]: string;
+      };
+      bullets: {
+        [key: string]: string[];
+      };
+      revision: number;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    ResumeCompositionSaveDto: {
+      expectedRevision: number;
+      /** @description 관리 화면에 보이는 이력서 이름 */
+      name: string;
+      /** @description 이력서 제목 */
+      title: string;
+      /**
+       * @description 공통 정보에서 회사 설명·기술을 고르는 기준
+       * @enum {string}
+       */
+      profile: "fe" | "pe";
+      /** @description 회사 키별 역할 표기. 없으면 공통 정보의 역할 */
+      roles?: {
+        [key: string]: string;
+      };
+      /** @description 회사 키별 불렛 id 배열. 배열 순서가 이력서의 순서 */
+      bullets: {
+        [key: string]: string[];
+      };
+    };
+    ResumeTemplateDto: {
+      /** @enum {string} */
+      locale: "ko-KR" | "en-US" | "ja-JP";
+      content: {
+        [key: string]: unknown;
+      };
+      revision: number;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    ResumeTemplateSaveDto: {
+      expectedRevision: number;
+      /** @description 모든 이력서가 같이 쓰는 정보. name, intro, companies[key,name]은 필수이고 그 밖의 칸은 보존 */
+      content: {
+        [key: string]: unknown;
+      };
     };
     ResumeDetailSaveDto: {
       expectedRevision: number;
@@ -3563,6 +3697,330 @@ export interface operations {
             /** @enum {boolean} */
             success: true;
             data: components["schemas"]["CareerDeleteResultDto"];
+          };
+        };
+      };
+      /** @description 관리 입력 또는 JSON 구조 오류 */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+      /** @description 관리 Bearer 인증 실패 */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+      /** @description 대상 문서 없음 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+      /** @description revision, 현재 버전 또는 공개 조건 충돌 */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+      /** @description 문서 저장 또는 조회 실패 */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+      /** @description 관리 키 미설정 */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+    };
+  };
+  ResumeManagementController_compositions: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 관리 요청 처리 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {boolean} */
+            success: true;
+            data: components["schemas"]["ResumeCompositionDto"][];
+          };
+        };
+      };
+      /** @description 관리 입력 또는 JSON 구조 오류 */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+      /** @description 관리 Bearer 인증 실패 */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+      /** @description 대상 문서 없음 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+      /** @description revision, 현재 버전 또는 공개 조건 충돌 */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+      /** @description 문서 저장 또는 조회 실패 */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+      /** @description 관리 키 미설정 */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+    };
+  };
+  ResumeManagementController_composition: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        key: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ResumeCompositionSaveDto"];
+      };
+    };
+    responses: {
+      /** @description 관리 요청 처리 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {boolean} */
+            success: true;
+            data: components["schemas"]["ResumeCompositionDto"];
+          };
+        };
+      };
+      /** @description 관리 입력 또는 JSON 구조 오류 */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+      /** @description 관리 Bearer 인증 실패 */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+      /** @description 대상 문서 없음 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+      /** @description revision, 현재 버전 또는 공개 조건 충돌 */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+      /** @description 문서 저장 또는 조회 실패 */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+      /** @description 관리 키 미설정 */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+    };
+  };
+  ResumeManagementController_templates: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 관리 요청 처리 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {boolean} */
+            success: true;
+            data: components["schemas"]["ResumeTemplateDto"][];
+          };
+        };
+      };
+      /** @description 관리 입력 또는 JSON 구조 오류 */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+      /** @description 관리 Bearer 인증 실패 */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+      /** @description 대상 문서 없음 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+      /** @description revision, 현재 버전 또는 공개 조건 충돌 */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+      /** @description 문서 저장 또는 조회 실패 */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+      /** @description 관리 키 미설정 */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+    };
+  };
+  ResumeManagementController_template: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        locale: "ko-KR" | "en-US" | "ja-JP";
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ResumeTemplateSaveDto"];
+      };
+    };
+    responses: {
+      /** @description 관리 요청 처리 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {boolean} */
+            success: true;
+            data: components["schemas"]["ResumeTemplateDto"];
           };
         };
       };

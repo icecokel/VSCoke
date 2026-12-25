@@ -8,7 +8,7 @@
   border-radius: 1rem;
   background: var(--background);
   color: var(--foreground);
-  container-type: size;
+  container: sky-drop / size;
 }
 
 @media (max-width: 767px), (max-height: 500px) {
@@ -40,7 +40,7 @@
 
 /* 낮은 창에서도 시작 버튼이 스크롤 없이 보이게 아래에 붙이고, 자리가 모자라면 간격과 장식부터
    줄인다. 642px·594px은 원래 배치와 간격만 줄인 배치가 랭킹 3줄까지 다 들어가는 가장 낮은 높이다.
-   가로로 든 휴대폰(높이 500px 이하)은 붙인 버튼 두 개가 화면 절반 가까이를 가리므로 그대로 둔다. */
+   가로 휴대폰(높이 500px 이하)은 아래 컨테이너 쿼리에서 2열로 재배치한다. */
 @media (min-height: 501px) {
   .readyActions {
     position: sticky;
@@ -508,5 +508,91 @@
 
   .block {
     height: calc(100% / 13 - 2px);
+  }
+}
+
+/* 가로 휴대폰 등 넓고 낮은 컨테이너에서는 시작 화면을 2열로 배치해 버튼 잘림을 막는다. */
+@container sky-drop (max-block-size: 500px) and (min-inline-size: 520px) {
+  .readyBody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    grid-template-areas:
+      "header  ranking"
+      "preview actions"
+      "hint    actions";
+    align-items: center;
+    justify-items: center;
+    column-gap: 1.25rem;
+    row-gap: 0.5rem;
+    max-inline-size: 44rem;
+    margin-inline: auto;
+    padding-block: 0.25rem;
+  }
+
+  .readyHeader {
+    grid-area: header;
+  }
+
+  .readyTagline {
+    margin-block-end: 0.125rem;
+  }
+
+  .readyTitle {
+    font-size: var(--text-2xl, 1.5rem);
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  .readyRules {
+    margin-block-start: 0.25rem;
+    font-size: var(--text-xs, 0.75rem);
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+
+  .readyPreview {
+    grid-area: preview;
+    max-inline-size: 11.5rem;
+    gap: 0.375rem;
+    padding: 0.5rem;
+  }
+
+  .readyTile {
+    height: 1.125rem;
+  }
+
+  .readyHint {
+    grid-area: hint;
+  }
+
+  .readyRanking {
+    grid-area: ranking;
+    align-self: end;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .readyRankingTitle {
+    margin-block-end: 0.25rem;
+  }
+
+  .readyRankingList {
+    gap: 0.25rem;
+  }
+
+  .readyActions {
+    grid-area: actions;
+    align-self: start;
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .readyStartButton {
+    flex: 1 1 auto;
+  }
+
+  .readyExitButton {
+    flex: 0 0 auto;
+    padding-inline: 0.75rem;
   }
 }

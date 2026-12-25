@@ -710,7 +710,7 @@
       "extractionSetting": "추출 세팅",
       "extractionProgress": "추출 진행",
       "grind": "분쇄도 {value}",
-      "roasterFallback": "Roaster",
+      "roasterFallback": "로스터",
       "range": {
         "minSuffix": " 이상",
         "maxSuffix": " 이하"

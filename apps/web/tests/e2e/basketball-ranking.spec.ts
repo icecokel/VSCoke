@@ -113,7 +113,11 @@ test("로그인 복귀 후 농구 결과를 한 번 제출하고 등수를 표�
     ({ now }) => {
       sessionStorage.setItem(
         "vscoke-basketball-pending-score",
-        JSON.stringify({ score: 12, timestamp: now }),
+        JSON.stringify({
+          score: 12,
+          timestamp: now,
+          stats: { attempts: 10, baskets: 8, perfectShots: 2, bestStreak: 4 },
+        }),
       );
     },
     { now },
@@ -152,6 +156,7 @@ test("로그인 복귀 후 농구 결과를 한 번 제출하고 등수를 표�
   });
   await gotoWithRetry(page, route);
   await expect(page.getByTestId("basketball-result")).toBeVisible();
+  await expect(page.getByTestId("basketball-stats").locator("dd")).toHaveText(["80%", "4", "2"]);
   await expect(page.getByTestId("basketball-score-submit")).toContainText(
     copy.rankResult.replace("{rank}", "2").replace("{best}", "15"),
   );

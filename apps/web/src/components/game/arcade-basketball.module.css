@@ -21,6 +21,11 @@
   padding-inline: 4px;
 }
 
+.headerActions {
+  display: flex;
+  gap: 8px;
+}
+
 .score {
   display: grid;
   gap: 2px;
@@ -31,6 +36,12 @@
 .footer p {
   color: var(--muted-foreground);
   font-size: 0.75rem;
+}
+
+.score .streak {
+  margin-inline-start: 6px;
+  color: var(--basketball-target);
+  font-weight: 800;
 }
 
 .score strong {
@@ -264,7 +275,8 @@
   z-index: 2;
   inset: 0;
   display: grid;
-  align-content: center;
+  overflow-y: auto;
+  align-content: safe center;
   justify-items: center;
   gap: clamp(8px, 4cqw, 22px);
   padding: 8px;
@@ -362,6 +374,43 @@
   font-variant-numeric: tabular-nums;
 }
 
+.result [data-new-record="true"] dt {
+  color: var(--basketball-target);
+  font-weight: 800;
+}
+
+.stats {
+  display: flex;
+  gap: clamp(10px, 5cqw, 24px);
+}
+
+.stats div {
+  display: grid;
+  gap: 2px;
+}
+
+.stats dt {
+  color: #dbdbe4;
+  font-size: 0.7rem;
+}
+
+.stats dd {
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.resultActions {
+  display: flex;
+  width: 100%;
+  max-width: 20rem;
+  gap: 8px;
+}
+
+.resultActions button {
+  flex: 1;
+}
+
 .footer {
   display: grid;
   gap: 7px;
@@ -400,6 +449,17 @@
   box-shadow: inset 0 0 0 1px #d6ffec;
 }
 
+/* 게이지 안의 정중앙 눈금. 여기에 맞추면 보너스 점수를 받는다. */
+.perfectMark {
+  position: absolute;
+  inset-block: 3px;
+  left: calc(3px + (100% - 6px) * var(--perfect, 0));
+  width: 4px;
+  border-radius: 1px;
+  background: #fff0bb;
+  translate: -50%;
+}
+
 .marker {
   position: absolute;
   z-index: 1;
@@ -432,6 +492,7 @@
   }
 
   .header {
+    flex-wrap: wrap;
     grid-area: 1 / 2;
     padding-top: 6px;
   }
@@ -444,6 +505,26 @@
     grid-area: 2 / 2;
     align-self: end;
     padding-bottom: 6px;
+  }
+
+  .overlay {
+    gap: 4px;
+    padding: 4px;
+  }
+
+  .overlay h1,
+  .result dd {
+    font-size: 1rem;
+  }
+
+  .result div,
+  .stats div {
+    gap: 0;
+  }
+
+  .overlay dt,
+  .overlay dd {
+    line-height: 1.2;
   }
 
   .overlay button {

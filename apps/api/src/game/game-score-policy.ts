@@ -10,14 +10,15 @@ export type GameScorePolicy = {
   maxScorePerSecond: number;
 };
 
-// 두 공을 1.46초마다 즉시 재사용해도 30초 동안 가능한 슛은 최대 42회다.
+// 두 공을 1.46초마다 즉시 재사용해도 30초 동안 가능한 슛은 최대 42회다. 슛은 정중앙 보너스를 더해
+// 2점, 3연속부터는 3점이므로 상한은 2 * 2 + 40 * 3 = 124점이다.
 const GAME_SCORE_POLICIES: Record<GameType, GameScorePolicy> = {
   [GameType.ARCADE_BASKETBALL]: {
     minScore: 1,
-    maxScore: 42,
+    maxScore: 124,
     minPlayTimeSeconds: 30,
     maxPlayTimeSeconds: 30,
-    maxScorePerSecond: 2,
+    maxScorePerSecond: 5,
   },
   [GameType.SKY_DROP]: {
     minScore: 1,

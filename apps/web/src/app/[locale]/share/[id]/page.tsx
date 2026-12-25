@@ -73,6 +73,12 @@ const SharePage = async ({ params }: Props) => {
     colorClass = "text-gray-400";
     fromColor = "#9ca3af";
     toColor = "#4b5563";
+  } else if (result.gameType === "ARCADE_BASKETBALL") {
+    gameTitle = `🏀 ${t("arcadeBasketball.title")}`;
+    playLink = "/game/arcade-basketball";
+    colorClass = "text-[#FFD93D]";
+    fromColor = "#FFD93D";
+    toColor = "#FF8E3C";
   } else {
     gameTitle = `🎮 ${t("skyDrop.title")}`;
     playLink = "/game/sky-drop";

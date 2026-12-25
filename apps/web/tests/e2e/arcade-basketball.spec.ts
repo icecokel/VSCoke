@@ -323,6 +323,7 @@ for (const viewport of [
     expect(y + height).toBeLessThanOrEqual(viewport.height);
     expect((await getBounds(court)).width).toBeGreaterThan(200);
     await expectInside(page.getByRole("button", { name: copy.pause, exact: true }), frame);
+    await expectInside(page.getByRole("button", { name: copy.mute, exact: true }), frame);
     await expectInside(page.getByRole("meter", { name: copy.power }), frame);
     await expectInside(page.getByText(copy.pickInstruction), frame);
 
@@ -331,8 +332,9 @@ for (const viewport of [
     await page.clock.fastForward(30_100);
     await page.clock.runFor(1_000);
     const result = page.getByTestId("basketball-result");
+    await expectInside(result.getByRole("heading", { name: copy.finished }), result);
     const game = loadMessages("ko-KR").Game;
-    for (const name of [game.loginAndSubmit, copy.restart, game.exit]) {
+    for (const name of [game.loginAndSubmit, copy.restart, copy.share, game.exit]) {
       await expectInside(result.getByRole("button", { name, exact: true }), result);
     }
   });
@@ -402,44 +404,114 @@ test.describe("모바일 터치", () => {
   });
 });
 
-test("공마다 폭·위치·속도를 추첨하고 좁고 빠른 조건도 그대로 반복한다", async ({ page }) => {
+test("판이 흐를수록 득점 구간이 좁아지고 게이지가 빨라진다", async ({ page }) => {
   const copy = await startRound(page);
   await page.evaluate(() => {
     Math.random = () => 0;
   });
   const meter = page.getByRole("meter", { name: copy.power });
   const targets = meter.locator('[data-target="true"]');
+  const measurePower = async () => {
+    await page.keyboard.down("Space");
+    await page.clock.runFor(300);
+    const power = Number(await meter.getAttribute("aria-valuenow"));
+    await page.keyboard.up("Space");
+    return power;
+  };
   await pickBall(page, copy.pickLeft);
+  await expect(targets).toHaveCount(4);
+  const earlyPower = await measurePower();
+
+  await page.clock.fastForward(26_000);
+  await page.clock.runFor(50);
+  await pickBall(page, copy.pickRight);
   await expect(targets).toHaveCount(2);
-  expect(await targets.first().evaluate(el => el === el.parentElement?.firstElementChild)).toBe(
-    true,
+  expect(await measurePower()).toBeGreaterThan(earlyPower + 10);
+});
+
+test("연속 골과 정중앙 보너스를 점수와 결과 통계에 반영하고 공유한다", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "share", {
+      configurable: true,
+      value: async (data: ShareData) => {
+        document.documentElement.dataset.shared = JSON.stringify(data);
+      },
+    });
+  });
+  const copy = await startRound(page);
+  const score = page.getByTestId("basketball-score");
+  const feedback = page.getByTestId("basketball-feedback");
+
+  await pickBall(page, copy.pickLeft);
+  await holdSpace(page, 750);
+  await expect(feedback).toContainText("+2");
+  await expect(feedback).toContainText(copy.perfect);
+  await pickBall(page, copy.pickRight);
+  await holdSpace(page, 640);
+  await expect(score).toHaveText("03");
+  await pickBall(page, copy.pickLeft);
+  await holdSpace(page, 640);
+  await expect(score).toHaveText("05");
+  const streak = copy.streak.replace("{count}", "3");
+  await expect(feedback).toContainText(streak);
+  await expect(page.getByTestId("basketball-streak")).toHaveText(streak);
+  await pickBall(page, copy.pickRight);
+  await holdSpace(page, 100);
+  await expect(page.getByTestId("basketball-streak")).toBeHidden();
+
+  await page.clock.fastForward(30_000);
+  await page.clock.runFor(1_000);
+  const stats = page.getByTestId("basketball-stats");
+  await expect(stats).toContainText("75%");
+  await expect(stats.locator("dd")).toHaveText(["75%", "3", "1"]);
+  await expect(page.getByTestId("basketball-best-label")).toHaveText(copy.newRecord);
+  await page.getByRole("button", { name: copy.share, exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-shared",
+    /5.*\/ko-KR\/game\/arcade-basketball/,
   );
-  await releaseShot(page, 30);
-  await page.evaluate(() => {
-    Math.random = () => 0.99;
+});
+
+test("효과음과 진동을 내고 음소거하면 둘 다 멈추며 선택을 기억한다", async ({ page }) => {
+  await page.addInitScript(() => {
+    const calls = { sounds: 0, vibrations: 0 };
+    Object.assign(window, { effectCalls: calls });
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (when) {
+      calls.sounds += 1;
+      start.call(this, when);
+    };
+    Object.defineProperty(navigator, "vibrate", {
+      configurable: true,
+      value: () => {
+        calls.vibrations += 1;
+        return true;
+      },
+    });
   });
-  await pickBall(page, copy.pickRight);
-  await expect(targets).toHaveCount(5);
-  expect(await targets.last().evaluate(el => el === el.parentElement?.lastElementChild)).toBe(true);
-  await page.keyboard.down("Space");
-  await page.clock.runFor(600);
-  const power = Number(await meter.getAttribute("aria-valuenow"));
-  expect(power).toBeGreaterThanOrEqual(49);
-  expect(power).toBeLessThanOrEqual(51);
-  await page.keyboard.up("Space");
-  await page.clock.runFor(1200);
-  await page.evaluate(() => {
-    Math.random = () => 0;
-  });
+  const readCalls = () =>
+    page.evaluate(
+      () =>
+        (window as unknown as { effectCalls: { sounds: number; vibrations: number } }).effectCalls,
+    );
+  const copy = await startRound(page);
   await pickBall(page, copy.pickLeft);
-  await expect(targets).toHaveCount(2);
-  await page.keyboard.down("Space");
-  await page.clock.runFor(300);
-  expect(Number(await meter.getAttribute("aria-valuenow"))).toBeGreaterThanOrEqual(48);
-  await page.keyboard.up("Space");
-  await page.clock.runFor(1200);
+  await holdSpace(page, 640);
+  const before = await readCalls();
+  expect(before.sounds).toBeGreaterThan(0);
+  expect(before.vibrations).toBe(2);
+
+  const mute = page.getByRole("button", { name: copy.mute, exact: true });
+  await mute.click();
+  await expect(mute).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: copy.shoot })).toBeFocused();
   await pickBall(page, copy.pickRight);
-  await expect(targets).toHaveCount(2);
+  await holdSpace(page, 640);
+  expect(await readCalls()).toEqual(before);
+
+  await page.reload();
+  await page.getByRole("button", { name: copy.start, exact: true }).click();
+  await expect(mute).toHaveAttribute("aria-pressed", "true");
 });
 
 for (const reducedMotion of ["no-preference", "reduce"] as const) {
@@ -488,10 +560,20 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
 test("플립 점수판은 09에서 10으로 넘어갈 때 두 자리를 함께 바꾼다", async ({ page }, testInfo) => {
   const copy = await startRound(page);
   const score = page.getByTestId("basketball-score");
-  for (let value = 1; value <= 10; value += 1) {
-    await pickBall(page, value % 2 ? copy.pickLeft : copy.pickRight);
-    await holdSpace(page, 660);
-    await expect(score).toHaveText(String(value).padStart(2, "0"));
+  // 한 번 놓쳐 연속을 끊으면 3연속 보너스와 섞여 9점을 거친다.
+  for (const [index, [holdMs, total]] of [
+    [640, "01"],
+    [640, "02"],
+    [640, "04"],
+    [640, "06"],
+    [640, "08"],
+    [100, "08"],
+    [600, "09"],
+    [600, "10"],
+  ].entries()) {
+    await pickBall(page, index % 2 ? copy.pickRight : copy.pickLeft);
+    await holdSpace(page, Number(holdMs));
+    await expect(score).toHaveText(String(total));
   }
   const digits = score.getByTestId("basketball-score-digit");
   await expect(digits).toHaveCount(2);

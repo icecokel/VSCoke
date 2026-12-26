@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useReducer, useRef, useState, type KeyboardEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Pause, Play, Volume2, VolumeX, ArrowLeft } from "lucide-react";
+import { ArrowLeft, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCustomRouter } from "@/hooks/use-custom-router";
 import { useGame } from "@/contexts/game-context";
@@ -10,15 +10,25 @@ import { trackUsageEvent } from "@/lib/usage-analytics";
 import { GameReadyScreen } from "./game-ready-screen";
 import { ResultScreen } from "./result-screen";
 import { SkyDropBoard } from "./sky-drop-board";
-import { createSkyDropState, skyDropReducer } from "./sky-drop-engine";
+import { SkyDropTile } from "./sky-drop-block-art";
+import {
+  createSkyDropState,
+  findSkyDropOverflows,
+  getSkyDropStage,
+  skyDropReducer,
+} from "./sky-drop-engine";
+import { skyDropFontClass } from "./sky-drop-fonts";
+import { SkyDropHud } from "./sky-drop-hud";
+import { skyDropStageKeys } from "./sky-drop-icons";
 import { readSkyDropMuted, resolveTrappedFocus, writeSkyDropMuted } from "./sky-drop-preferences";
+import { SkyDropScene } from "./sky-drop-scene";
 import { clearSkyDropPendingScore, parsePendingSkyDropScore } from "./sky-drop-storage";
 import { useSkyDropSound } from "./use-sky-drop-sound";
 import styles from "./sky-drop.module.css";
 
-// 글자를 입력하거나 메뉴·대화상자를 쓰는 동안에는 그쪽 키 조작이 우선이다.
+// 글자를 입력하거나 메뉴·대화상자를 쓰는 동안에는 그쪽 키 조작이 우선이다. 일시정지 창은 Esc로 닫는다.
 const ownKeyboardSelector =
-  'input, textarea, select, [contenteditable="true"], [role="menu"], [role="dialog"], [role="alertdialog"]';
+  'input, textarea, select, [contenteditable="true"], [role="menu"], [role="dialog"]:not([aria-labelledby="sky-drop-paused"]), [role="alertdialog"]';
 
 export const SkyDropGame = () => {
   const path = `/${useLocale()}/game/sky-drop`;
@@ -96,6 +106,18 @@ export const SkyDropGame = () => {
     };
   }, [state.status]);
 
+  // 새 줄은 100ms 틱 사이에도 내려온다. 그 순간 바로 그려야 안전 표시를 보고 놓은 블록으로 끝나지 않는다.
+  const spawnDueAt = state.lastTickAt + state.nextSpawnAt - state.elapsedMs;
+  useEffect(() => {
+    if (state.status !== "playing") return;
+    const timer = window.setTimeout(
+      // 타이머가 조금 일찍 울려도 줄이 내려오게 예정 시각 이상으로 맞춘다.
+      () => dispatch({ type: "tick", now: Math.max(performance.now(), spawnDueAt) }),
+      spawnDueAt - performance.now(),
+    );
+    return () => clearTimeout(timer);
+  }, [state.status, spawnDueAt]);
+
   const start = useCallback(() => {
     hasActiveGame.current = true;
     void trackUsageEvent("game_started", "sky_drop", { path });
@@ -169,18 +191,19 @@ export const SkyDropGame = () => {
     event.preventDefault();
     target.focus();
   };
-  const seconds = Math.floor(state.elapsedMs / 1000);
-  const clock = `${Math.floor(seconds / 60)
-    .toString()
-    .padStart(2, "0")}:${(seconds % 60).toString().padStart(2, "0")}`;
+  // 제출용 시간은 초를 올림한 값이다. 복원한 판이 겪지 않은 시간대로 넘어가 보이지 않게 1ms를 뺀다.
+  const survivedMs = state.elapsedMs || Math.max(0, (state.restoredPlayTime ?? 0) * 1000 - 1);
+  const stage = getSkyDropStage(survivedMs);
 
   return (
     <section
-      className={styles.frame}
+      className={`${styles.frame} ${skyDropFontClass}`}
       aria-label={t("title")}
       data-testid="sky-drop-game"
       data-state={state.status}
+      data-stage={skyDropStageKeys[stage]}
     >
+      <SkyDropScene />
       <div ref={contentRef} className={styles.content} tabIndex={-1}>
         {state.status === "ready" ? (
           <GameReadyScreen onStart={start} isReady={isRestored} />
@@ -189,6 +212,8 @@ export const SkyDropGame = () => {
             score={state.score}
             gameName="sky-drop"
             onRestart={start}
+            survivedMs={survivedMs}
+            overflowColumns={findSkyDropOverflows(state)}
             playTime={
               state.elapsedMs > 0
                 ? Math.max(1, Math.ceil(state.elapsedMs / 1000))
@@ -196,99 +221,53 @@ export const SkyDropGame = () => {
             }
           />
         ) : (
-          <>
-            <header
-              inert={state.status === "paused"}
-              className="mb-3 flex shrink-0 items-center justify-between gap-2"
-            >
-              <div>
-                <p className="text-[10px] font-semibold tracking-widest text-muted-foreground">
-                  {t("title")}
-                </p>
-                <output
-                  data-testid="sky-drop-score"
-                  aria-label={game("score")}
-                  className="block text-3xl leading-tight font-bold tabular-nums"
-                >
-                  {state.score.toLocaleString()}
-                </output>
-              </div>
-              <div className="ml-auto text-right">
-                <span className="sr-only">{game("time")}</span>
-                <span
-                  data-testid="sky-drop-time"
-                  className="font-mono text-sm text-muted-foreground"
-                >
-                  {clock}
-                </span>
-                <p
-                  className="min-h-4 text-xs font-semibold text-coral-400"
-                  data-testid="sky-drop-combo"
-                >
-                  {state.combo >= 2 ? t("combo", { count: state.combo }) : ""}
-                </p>
-              </div>
-              <Button
-                type="button"
-                size="icon"
-                variant="ghost"
-                className="size-11"
-                onClick={toggleMuted}
-                aria-label={isMuted ? t("unmute") : t("mute")}
-                aria-pressed={isMuted}
-              >
-                {isMuted ? <VolumeX aria-hidden="true" /> : <Volume2 aria-hidden="true" />}
-              </Button>
-              <Button
-                type="button"
-                size="icon"
-                variant="outline"
-                className="size-11"
-                onClick={() => dispatch({ type: "pause", now: performance.now() })}
-                aria-label={t("pause")}
-                disabled={state.status === "paused"}
-              >
-                <Pause aria-hidden="true" />
-              </Button>
-            </header>
+          <div className={styles.play}>
+            <SkyDropHud
+              state={state}
+              stage={stage}
+              isMuted={isMuted}
+              onToggleMuted={toggleMuted}
+              onPause={() => dispatch({ type: "pause", now: performance.now() })}
+            />
             <SkyDropBoard state={state} onSelect={select} />
             {state.status === "paused" && (
               <div
-                className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-5 bg-background/95 px-6 text-center"
-                role="group"
+                className={styles.paused}
+                role="dialog"
+                aria-modal="true"
                 aria-labelledby="sky-drop-paused"
                 data-testid="sky-drop-paused"
                 onKeyDown={onPausedKeyDown}
               >
-                <Pause className="size-8 text-muted-foreground" aria-hidden="true" />
-                <h2 id="sky-drop-paused" className="text-2xl font-bold">
-                  {t("paused")}
-                </h2>
-                <p className="max-w-xs text-sm leading-6 text-muted-foreground">
-                  {t("pausedHint")}
-                </p>
-                <Button
-                  ref={resumeRef}
-                  type="button"
-                  onClick={resume}
-                  className="min-h-11 w-full max-w-xs"
-                >
-                  <Play aria-hidden="true" />
-                  {t("resume")}
-                </Button>
-                <Button
-                  ref={exitRef}
-                  type="button"
-                  variant="outline"
-                  onClick={exit}
-                  className="min-h-11 w-full max-w-xs"
-                >
-                  <ArrowLeft aria-hidden="true" />
-                  {game("exit")}
-                </Button>
+                <div className={styles.pausedCard}>
+                  <span className={styles.pausedFriend} aria-hidden="true">
+                    <SkyDropTile color={1} />
+                  </span>
+                  <h2 id="sky-drop-paused">{t("paused")}</h2>
+                  <p>{t("pausedHint")}</p>
+                  <Button
+                    ref={resumeRef}
+                    type="button"
+                    onClick={resume}
+                    className={styles.primaryButton}
+                  >
+                    <Play aria-hidden="true" />
+                    {t("resume")}
+                  </Button>
+                  <Button
+                    ref={exitRef}
+                    type="button"
+                    variant="ghost"
+                    onClick={exit}
+                    className={styles.quietButton}
+                  >
+                    <ArrowLeft aria-hidden="true" />
+                    {game("exit")}
+                  </Button>
+                </div>
               </div>
             )}
-          </>
+          </div>
         )}
       </div>
     </section>

@@ -2,7 +2,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   createSkyDropState,
+  findSkyDropOverflows,
+  getSkyDropPlacement,
+  isSkyDropColumnClosing,
   getSkyDropSpawnInterval,
+  getSkyDropSpawnProgress,
+  getSkyDropStage,
   isSkyDropInDanger,
   skyDropReducer,
   type SkyDropState,
@@ -196,4 +201,82 @@ test("Sky Drop 연출과 콤보는 시간이 지나면 정리되고 로그인 �
   assert.equal(restored.status, "over");
   assert.equal(restored.score, 200);
   assert.equal(restored.restoredPlayTime, 25);
+});
+
+test("Sky Drop 하늘은 점수 배율이 오르는 시각에 다음 시간대로 바뀐다", () => {
+  assert.deepEqual(
+    [0, 29_999, 30_000, 59_999, 60_000, 89_999, 90_000, 600_000].map(getSkyDropStage),
+    [0, 0, 1, 1, 2, 2, 3, 3],
+  );
+});
+
+test("Sky Drop 다음 줄 막대는 줄 사이에서 차오르고 새 줄이 내려오면 비워진다", () => {
+  let state = start();
+  assert.equal(getSkyDropSpawnProgress(state), 0);
+  state = skyDropReducer(state, { type: "tick", now: 1500 });
+  assert.equal(getSkyDropSpawnProgress(state), 0.5);
+  const rows = state.columns[0].length;
+  state = skyDropReducer(state, { type: "tick", now: 3000 });
+  assert.equal(state.columns[0].length, rows + 1);
+  assert.ok(getSkyDropSpawnProgress(state) < 0.05);
+});
+
+test("Sky Drop 착지 예고는 놓았을 때의 실제 결과와 언제나 같다", () => {
+  const full = Array.from({ length: 12 }, (_, index) => index % 2);
+  const boards = [
+    [[0], [0, 0], []],
+    [[2, 0, 0, 0], [1], [0]],
+    [[1], full, [...full.slice(0, 10), 1, 1]],
+    [full, [1, 1], full.slice(1)],
+  ];
+  for (const columns of boards) {
+    for (const from of [0, 1, 2]) {
+      const held = choose(board(columns), from);
+      if (!held.held) continue;
+      for (const to of [0, 1, 2]) {
+        const after = choose(held, to);
+        const actual = after.status === "over" ? "over" : after.match ? "match" : "safe";
+        assert.equal(getSkyDropPlacement(held, to), actual, JSON.stringify({ columns, from, to }));
+      }
+    }
+  }
+  assert.equal(getSkyDropPlacement(start(), 0), null);
+});
+
+test("Sky Drop 곧 막히는 열은 새 줄이 내려오면 실제로 놓을 수 없게 된다", () => {
+  const stripes = (length: number) => Array.from({ length }, (_, index) => index % 2);
+  // 왼쪽을 집으면 가운데·오른쪽에 한 칸씩 남는다. 오른쪽은 같은 색 둘로 끝나 언제든 맞출 수 있다.
+  let state = choose(board([[...stripes(10), 2], stripes(11), [...stripes(9), 2, 2]]), 0);
+  const closing = () => [0, 1, 2].map(index => isSkyDropColumnClosing(state, index));
+  state = skyDropReducer(state, { type: "tick", now: 2199 });
+  assert.deepEqual(closing(), [false, false, false]);
+  state = skyDropReducer(state, { type: "tick", now: 2999 });
+  assert.deepEqual(closing(), [false, true, false]);
+  assert.equal(choose(state, 1).status, "playing");
+  state = skyDropReducer(state, { type: "tick", now: 3000 });
+  assert.deepEqual(
+    [0, 1, 2].map(index => getSkyDropPlacement(state, index)),
+    ["safe", "over", "match"],
+  );
+  assert.deepEqual(closing(), [false, false, false]);
+});
+
+test("Sky Drop 한 줄로 함께 넘친 열을 모두 찾는다", () => {
+  const full = Array.from({ length: 12 }, (_, index) => index % 2);
+  const over = (columns: number[][]) =>
+    findSkyDropOverflows(skyDropReducer(board(columns), { type: "tick", now: 3000 }));
+  assert.deepEqual(over([full, [1], [2]]), [0]);
+  assert.deepEqual(over([[1], full, full]), [1, 2]);
+  assert.deepEqual(over([full, full, full]), [0, 1, 2]);
+  assert.deepEqual(over([[1], [2], [3]]), []);
+});
+
+test("Sky Drop 들고 있는 사이 원래 열이 다시 차면 되돌리기를 게임 종료로 예고한다", () => {
+  const full = Array.from({ length: 12 }, (_, index) => index % 2);
+  let state = choose(board([full, [2], [3]]), 0);
+  assert.equal(getSkyDropPlacement(state, 0), "safe");
+  state = skyDropReducer(state, { type: "tick", now: 3000 });
+  assert.equal(state.status, "playing");
+  assert.equal(getSkyDropPlacement(state, 0), "over");
+  assert.equal(choose(state, 0).status, "over");
 });

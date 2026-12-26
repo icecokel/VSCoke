@@ -7,7 +7,12 @@ import { useCustomRouter } from "@/hooks/use-custom-router";
 import { useGameShare } from "@/hooks/use-game-share";
 import { useSession, signIn } from "next-auth/react";
 import { Share2, RotateCcw, ArrowLeft, Save, Loader2, LogIn } from "lucide-react";
-import { getSkyDropMedal } from "@/utils/sky-drop-util";
+import { findNextSkyDropMedal, findSkyDropMedal } from "@/utils/sky-drop-util";
+import { SkyDropTile } from "./sky-drop-block-art";
+import { GameConstants } from "./game-constants";
+import { getSkyDropStage } from "./sky-drop-engine";
+import { SkyDropMedalBadge, skyDropLaneKeys, skyDropStageKeys } from "./sky-drop-icons";
+import { SkyDropCloudEdge } from "./sky-drop-scene";
 import { clearSkyDropPendingScore, parsePendingSkyDropScore } from "./sky-drop-storage";
 import { submitScore } from "@/services/score-service";
 import { toast } from "sonner";
@@ -22,16 +27,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-
-// 게임별 메달 계산
-const getMedalForGame = (gameName: string, score: number): string | null => {
-  switch (gameName) {
-    case "sky-drop":
-      return getSkyDropMedal(score);
-    default:
-      return null;
-  }
-};
+import styles from "./sky-drop.module.css";
 
 // 자랑하기로 시작한 로그인을 취소하면 예약이 남아, 나중에 기록만 해도 공유가 저절로 실행된다.
 const clearPendingShare = () => {
@@ -46,6 +42,9 @@ interface ResultScreenProps {
   score: number;
   gameName: string;
   playTime: number;
+  survivedMs: number;
+  /** 판을 끝낸 열. 로그인 뒤 복원한 결과처럼 알 수 없으면 -1이다. */
+  overflowColumns: number[];
   onRestart: () => void;
 }
 
@@ -57,7 +56,14 @@ interface PendingScore {
   requiresManualLogin?: boolean;
 }
 
-export const ResultScreen = ({ score, gameName, playTime, onRestart }: ResultScreenProps) => {
+export const ResultScreen = ({
+  score,
+  gameName,
+  playTime,
+  survivedMs,
+  overflowColumns,
+  onRestart,
+}: ResultScreenProps) => {
   const t = useTranslations("Game");
   const router = useCustomRouter();
   const { data: session, status } = useSession();
@@ -286,10 +292,39 @@ export const ResultScreen = ({ score, gameName, playTime, onRestart }: ResultScr
     handleScoreAction();
   };
 
-  const medal = getMedalForGame(gameName, score);
+  // 판이 끝나면 조작하던 화면이 사라진다. 결과 제목으로 포커스를 옮겨 낭독기가 종료와 점수를 읽게 한다.
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => headingRef.current?.focus({ preventScroll: true }), []);
+
+  const [firstLane = "", secondLane = ""] = overflowColumns.map(column =>
+    t(`skyDrop.lanes.${skyDropLaneKeys[column]}`),
+  );
+  const medal = findSkyDropMedal(score);
+  const nextMedal = findNextSkyDropMedal(score);
+  const medalFloor = medal?.score ?? 0;
+  // 첫 메달이 아직 먼 판에서는 더 가까운 목표인 다음 하늘까지 남은 시간을 보여 준다.
+  const nextStage = getSkyDropStage(survivedMs) + 1;
+  const stageGoal = medal ? undefined : GameConstants.SCORE.TIME_THRESHOLDS[nextStage];
+  const goal = stageGoal
+    ? {
+        label: t("skyDrop.survived", { seconds: Math.floor(survivedMs / 1000) }),
+        left: t("skyDrop.untilStage", {
+          stage: t(`skyDrop.stages.${skyDropStageKeys[nextStage]}`),
+          seconds: Math.ceil((stageGoal - survivedMs) / 1000),
+        }),
+        progress: survivedMs / stageGoal,
+      }
+    : nextMedal
+      ? {
+          label: t("skyDrop.nextMedal", { medal: t(`skyDrop.medals.${nextMedal.key}`) }),
+          left: t("skyDrop.pointsLeft", { points: nextMedal.score - score }),
+          progress: (score - medalFloor) / (nextMedal.score - medalFloor),
+        }
+      : { label: t("skyDrop.allMedals"), left: null, progress: 1 };
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto" data-testid="sky-drop-result">
+    <div className={styles.result} data-testid="sky-drop-result">
+      <SkyDropCloudEdge className={styles.ceiling} />
       <Button
         type="button"
         onClick={() => {
@@ -297,72 +332,108 @@ export const ResultScreen = ({ score, gameName, playTime, onRestart }: ResultScr
           router.push("/game");
         }}
         variant="ghost"
-        className="min-h-11 self-start text-muted-foreground"
+        className={styles.resultBack}
       >
         <ArrowLeft aria-hidden="true" />
         {t("goToDashboard")}
       </Button>
-      <div className="my-auto flex flex-col items-center py-6 text-center">
-        <h2 className="text-3xl font-extrabold tracking-tight text-coral-400">{t("gameOver")}</h2>
-        <p className="mt-5 text-sm text-muted-foreground">{t("finalScore")}</p>
-        <div className="mt-2 flex items-center gap-3">
-          {medal && <span className="text-4xl">{medal}</span>}
-          <p className="text-5xl font-bold tabular-nums" data-testid="sky-drop-final-score">
-            {score.toLocaleString()}
-          </p>
+      <div className={styles.resultCard}>
+        <div className={styles.fallen} aria-hidden="true">
+          {[7, 2, 4].map(color => (
+            <SkyDropTile key={color} color={color} expression={medal ? "happy" : "dizzy"} />
+          ))}
         </div>
-        {isSubmitted ? (
-          <dl className="mt-5 grid w-full max-w-xs grid-cols-2 gap-2 rounded-xl border border-border bg-card p-4">
-            <div className="col-span-2">
-              <dt className="text-xs text-muted-foreground">{t("currentRank")}</dt>
-              <dd className="text-2xl font-bold text-yellow-500">{rank ? `#${rank}` : "—"}</dd>
-            </div>
+        <div>
+          <h2
+            ref={headingRef}
+            tabIndex={-1}
+            aria-describedby="sky-drop-score-label sky-drop-final-score"
+          >
+            {t("gameOver")}
+          </h2>
+          {overflowColumns.length > 0 && (
+            <p className={styles.overReason}>
+              {t("skyDrop.overReason", {
+                count: overflowColumns.length,
+                first: firstLane,
+                second: secondLane,
+              })}
+            </p>
+          )}
+          <div className={styles.finalScore}>
+            {medal && <SkyDropMedalBadge medal={medal.key} />}
             <div>
-              <dt className="text-xs text-muted-foreground">{t("weeklyRank")}</dt>
-              <dd className="text-lg font-semibold">{weeklyRank ? `#${weeklyRank}` : "—"}</dd>
+              <p id="sky-drop-score-label">
+                {medal
+                  ? t("skyDrop.finalScoreMedal", { medal: t(`skyDrop.medals.${medal.key}`) })
+                  : t("skyDrop.finalScore")}
+              </p>
+              <p id="sky-drop-final-score" data-testid="sky-drop-final-score">
+                {score.toLocaleString()}
+              </p>
             </div>
-            <div>
-              <dt className="text-xs text-muted-foreground">{t("bestScore")}</dt>
-              <dd className="text-lg font-semibold text-green-300">
-                {bestScore?.toLocaleString() ?? "—"}
-              </dd>
+          </div>
+          {/* 아래 막대가 생존 시간을 말하지 않는 판에서만 따로 적는다. */}
+          {!stageGoal && (
+            <p className={styles.survival}>
+              {t("skyDrop.survived", { seconds: Math.floor(survivedMs / 1000) })} ·{" "}
+              {t(`skyDrop.stages.${skyDropStageKeys[getSkyDropStage(survivedMs)]}`)}
+            </p>
+          )}
+          <div className={styles.goal}>
+            <p>
+              {goal.label}
+              {goal.left && <strong>{goal.left}</strong>}
+            </p>
+            <div className={styles.meter} aria-hidden="true">
+              <span style={{ scale: `${goal.progress} 1` }} />
             </div>
-            {bestScore !== null && score >= bestScore && (
-              <div className="col-span-2 text-xs font-semibold text-coral-400">
-                {t("newRecord")}
+          </div>
+          {isSubmitted ? (
+            <dl className={styles.records}>
+              <div>
+                <dt>{t("currentRank")}</dt>
+                <dd>{rank ? `#${rank}` : "—"}</dd>
               </div>
-            )}
-          </dl>
-        ) : (
-          score > 0 && <p className="mt-4 text-xs text-muted-foreground">{t("rankPrompt")}</p>
-        )}
-        <div className="mt-6 flex w-full max-w-xs flex-col gap-3">
+              <div>
+                <dt>{t("weeklyRank")}</dt>
+                <dd>{weeklyRank ? `#${weeklyRank}` : "—"}</dd>
+              </div>
+              <div>
+                <dt>{t("bestScore")}</dt>
+                <dd>{bestScore?.toLocaleString() ?? "—"}</dd>
+              </div>
+            </dl>
+          ) : (
+            score > 0 && <p className={styles.rankPrompt}>{t("skyDrop.rankPrompt")}</p>
+          )}
+          {isSubmitted && bestScore !== null && score >= bestScore && (
+            <p className={styles.newRecord}>{t("skyDrop.personalBest")}</p>
+          )}
+        </div>
+        <div className={styles.resultActions}>
+          <Button
+            type="button"
+            onClick={onRestart}
+            disabled={isSubmitting || isSharing}
+            className={styles.primaryButton}
+            data-testid="sky-drop-restart"
+          >
+            <RotateCcw aria-hidden="true" />
+            {t("restart")}
+          </Button>
           {score > 0 && (
             <>
               <Button
                 type="button"
-                onClick={handleShare}
-                disabled={isSharing || isSubmitting}
-                variant="outline"
-                className="min-h-11"
-                data-testid="sky-drop-share"
-              >
-                {isSharing ? (
-                  <Loader2 className="animate-spin" aria-hidden="true" />
-                ) : (
-                  <Share2 aria-hidden="true" />
-                )}
-                {t("share")}
-              </Button>
-              <Button
-                type="button"
+                variant="ghost"
                 onClick={handleScoreAction}
                 disabled={isSubmitting || isSubmitted || isSharing || isSessionLoading}
-                className="min-h-11"
+                className={styles.secondaryButton}
                 data-testid="sky-drop-submit"
               >
                 {isSubmitting ? (
-                  <Loader2 className="animate-spin" aria-hidden="true" />
+                  <Loader2 className="motion-safe:animate-spin" aria-hidden="true" />
                 ) : requiresLoginForSubmit ? (
                   <LogIn aria-hidden="true" />
                 ) : (
@@ -376,18 +447,23 @@ export const ResultScreen = ({ score, gameName, playTime, onRestart }: ResultScr
                       ? t("loginAndSubmit")
                       : t("submitScore")}
               </Button>
+              <Button
+                type="button"
+                onClick={handleShare}
+                disabled={isSharing || isSubmitting}
+                variant="ghost"
+                className={styles.secondaryButton}
+                data-testid="sky-drop-share"
+              >
+                {isSharing ? (
+                  <Loader2 className="motion-safe:animate-spin" aria-hidden="true" />
+                ) : (
+                  <Share2 aria-hidden="true" />
+                )}
+                {t("share")}
+              </Button>
             </>
           )}
-          <Button
-            type="button"
-            onClick={onRestart}
-            disabled={isSubmitting || isSharing}
-            className="min-h-12 bg-teal-400 text-gray-900 hover:bg-teal-500"
-            data-testid="sky-drop-restart"
-          >
-            <RotateCcw aria-hidden="true" />
-            {t("restart")}
-          </Button>
         </div>
       </div>
       <AlertDialog open={showLoginDialog} onOpenChange={setShowLoginDialog}>
@@ -405,12 +481,8 @@ export const ResultScreen = ({ score, gameName, playTime, onRestart }: ResultScr
         </AlertDialogContent>
       </AlertDialog>
       {isSubmitting && (
-        <div
-          className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-background/80"
-          role="status"
-          aria-live="polite"
-        >
-          <Loader2 className="mr-2 animate-spin" aria-hidden="true" />
+        <div className={styles.submitting} role="status" aria-live="polite">
+          <Loader2 className="motion-safe:animate-spin" aria-hidden="true" />
           {t("submitting")}
         </div>
       )}

@@ -1,0 +1,143 @@
+.scene {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* 에디터 배경색에서 크게 벗어나지 않게, 단계는 지평선의 옅은 빛과 별·창문으로만 가른다. */
+.glow,
+.stars {
+  position: absolute;
+  inset: 0;
+}
+
+.glow {
+  opacity: 0;
+  transition: opacity 1600ms ease;
+}
+
+.evening {
+  background: radial-gradient(90% 46% at 50% 100%, rgb(255 138 92 / 13%), transparent 72%);
+}
+
+.night {
+  background: radial-gradient(90% 46% at 50% 100%, rgb(179 164 255 / 12%), transparent 72%);
+}
+
+.starry {
+  background: radial-gradient(90% 46% at 50% 100%, rgb(255 209 92 / 10%), transparent 72%);
+}
+
+.aurora {
+  background:
+    radial-gradient(56% 30% at 18% 34%, rgb(79 214 192 / 17%), transparent 72%),
+    radial-gradient(50% 28% at 84% 26%, rgb(179 164 255 / 15%), transparent 72%);
+}
+
+[data-stage="evening"] .evening,
+[data-stage="night"] .night,
+[data-stage="starry"] .starry,
+[data-stage="aurora"] .aurora {
+  opacity: 1;
+}
+
+.stars {
+  opacity: 0.2;
+  transition: opacity 1600ms ease;
+}
+
+.stars i {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff8dc;
+}
+
+[data-stage="night"] .stars {
+  opacity: 0.4;
+}
+
+[data-stage="starry"] .stars,
+[data-stage="aurora"] .stars {
+  opacity: 0.85;
+}
+
+.edgeShade {
+  fill: var(--cloud-shade);
+}
+
+.edgeLight {
+  fill: var(--cloud);
+}
+
+.town {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: var(--town);
+  overflow: visible;
+}
+
+.hillFar {
+  fill: var(--hill-far);
+}
+
+.hillNear,
+.tree {
+  fill: var(--hill-near);
+}
+
+.wall {
+  fill: var(--wall);
+}
+
+[data-tone="1"] > .wall {
+  fill: var(--wall-b);
+}
+
+[data-tone="2"] > .wall {
+  fill: var(--wall-c);
+}
+
+.door {
+  fill: var(--roof-c);
+}
+
+[data-tone="2"] > .door {
+  fill: var(--roof-b);
+}
+
+.roof {
+  fill: var(--roof-a);
+}
+
+[data-tone="1"] > .roof {
+  fill: var(--roof-b);
+}
+
+[data-tone="2"] > .roof {
+  fill: var(--roof-c);
+}
+
+.chimney {
+  fill: var(--roof-c);
+}
+
+.window {
+  fill: var(--window);
+  transition: fill 1600ms ease;
+}
+
+/* 단계가 오를 때마다 불 켜진 창이 늘어난다. */
+.window[data-lit="0"],
+:is([data-stage="night"], [data-stage="starry"], [data-stage="aurora"]) .window[data-lit="1"],
+:is([data-stage="starry"], [data-stage="aurora"]) .window[data-lit="2"] {
+  fill: var(--window-lit);
+}
+
+.cloudEdge {
+  display: block;
+  overflow: visible;
+}

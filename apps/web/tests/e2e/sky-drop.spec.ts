@@ -51,7 +51,11 @@ test("내부 탭으로 이동한 게임은 돌아오면 일시정지된 상태�
   await page.clock.runFor(1000);
   await page.keyboard.press("q");
   const before = await counts(page);
-  await page.getByTestId("history-tab-rail").getByRole("button", { name: /game/i }).first().click();
+  await page
+    .getByTestId("history-tab-rail")
+    .getByRole("button", { name: ko.home.cards.gameTitle })
+    .first()
+    .click();
   await expect(page).toHaveURL(/\/game$/);
   await page.clock.runFor(10000);
   await page
@@ -80,7 +84,7 @@ test("다른 탭에서 돌아온 판은 지난 효과음을 다시 울리지 않
   const plays = await page.locator("html").getAttribute("data-plays");
   expect(Number(plays)).toBeGreaterThan(0);
   const tabs = page.getByTestId("history-tab-rail");
-  await tabs.getByRole("button", { name: /game/i }).first().click();
+  await tabs.getByRole("button", { name: ko.home.cards.gameTitle }).first().click();
   await expect(page).toHaveURL(/\/game$/);
   await tabs.getByRole("button", { name: game.skyDrop.title }).first().click();
   await expect(page.getByTestId("sky-drop-paused")).toBeVisible();
@@ -592,7 +596,7 @@ for (const viewport of [
 }
 
 test("내용이 다 들어가지 않는 창에서도 시작 버튼은 아래에 붙어 보인다", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 540 });
+  await page.setViewportSize({ width: 1280, height: 340 });
   const ready = await openReadyWithRanking(page, "ko-KR");
   expect(
     await ready.evaluate(element => element.scrollHeight - element.clientHeight),
@@ -600,6 +604,308 @@ test("내용이 다 들어가지 않는 창에서도 시작 버튼은 아래에 
   await expect(page.getByTestId("game-start-button")).toBeInViewport({ ratio: 1 });
   await page.getByTestId("game-start-button").click();
   await expect(page.getByTestId("sky-drop-game")).toHaveAttribute("data-state", "playing");
+});
+
+for (const [width, height] of [
+  [568, 320],
+  [640, 360],
+  [667, 375],
+  [699, 390],
+  [700, 390],
+]) {
+  test(`가로 휴대폰 ${width}×${height}에서 판과 정보가 겹치지 않고 다 보인다`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await start(page);
+    const board = (await page.getByTestId("sky-drop-board").boundingBox())!;
+    const score = (await page.getByTestId("sky-drop-score").boundingBox())!;
+    const pause = (await page
+      .getByRole("button", { name: game.skyDrop.pause, exact: true })
+      .boundingBox())!;
+    expect(board.height).toBeGreaterThan(height * 0.8);
+    expect(board.y + board.height).toBeLessThanOrEqual(height);
+    expect(score.x + score.width).toBeLessThanOrEqual(board.x);
+    expect(board.x + board.width).toBeLessThanOrEqual(pause.x);
+    expect(pause.x + pause.width).toBeLessThanOrEqual(width);
+  });
+}
+
+const expectHeldStatus = async (page: Page, advice: string) => {
+  const held = Number(await page.locator('[data-held="true"]').getAttribute("data-color"));
+  await expect(page.getByTestId("sky-drop-playfield").getByRole("status")).toHaveText(
+    formatMessage("ko-KR", game.skyDrop.heldStatus, {
+      color: game.skyDrop.colors[colorKeys[held]],
+      advice,
+    }),
+  );
+};
+
+test("들고 있는 사이 원래 열이 차면 취소 대신 놓을 수 있는 열을 알린다", async ({ page }) => {
+  await start(page);
+  // 세 열이 11칸이 될 때까지 기다린 뒤, 가운데를 하나 비우고 왼쪽을 12칸으로 채운다.
+  while ((await counts(page))[0] < 11) await page.clock.runFor(100);
+  await page.keyboard.press("w");
+  await page.keyboard.press("q");
+  await expect.poll(() => counts(page)).toEqual([12, 10, 11]);
+  await page.keyboard.press("q");
+  const board = page.getByTestId("sky-drop-board");
+  const inRight = { lane: game.skyDrop.lanes.right };
+  const matchHint = formatMessage("ko-KR", game.skyDrop.placeMatchHint, inRight);
+  await expect(page.getByText(matchHint, { exact: true })).toBeVisible();
+  while ((await counts(page))[0] < 12) await page.clock.runFor(100);
+  // 가운데는 한 칸이 비었고, 오른쪽은 가득 찼지만 노랑 3개가 되어 살 수 있다.
+  const hint = formatMessage("ko-KR", game.skyDrop.returnOverMatchHint, inRight);
+  await expect(page.getByText(hint, { exact: true })).toBeVisible();
+  // 낭독기에는 집은 색에 이어 화면과 같은 안내를 전한다.
+  await expectHeldStatus(page, hint);
+  // 든 블록이 원래 열의 마지막 블록을 가리지 않는다. 새 줄에 밀려 내려가는 이동이 끝난 자리를 잰다.
+  const heldGap = async () => {
+    const heldBox = (await page.locator('[data-held="true"] > *').boundingBox())!;
+    const lastBox = (await page.locator('[data-column="0"][data-row="11"] > *').boundingBox())!;
+    return heldBox.y - (lastBox.y + lastBox.height);
+  };
+  await expect.poll(heldGap).toBeGreaterThanOrEqual(0);
+  await expect(board.getByRole("button").nth(0)).toHaveAccessibleName(
+    new RegExp(`${game.skyDrop.returnOver}$`),
+  );
+  await expect(board.getByRole("button").nth(2)).toHaveAccessibleName(
+    new RegExp(`${game.skyDrop.placeMatch}$`),
+  );
+  await page.keyboard.press("e");
+  await expect(page.getByTestId("sky-drop-score")).not.toHaveText("0");
+  await expect(page.getByTestId("sky-drop-game")).toHaveAttribute("data-state", "playing");
+});
+
+test("새 줄이 오면 막힐 자리는 미리 알리고 줄이 내려오는 순간 바로 바꾼다", async ({ page }) => {
+  await start(page);
+  while ((await counts(page))[0] < 11) await page.clock.runFor(100);
+  // 오른쪽 블록은 다른 두 열에서 맞출 짝이 없다. 두 열에는 한 칸씩 남는다.
+  await page.keyboard.press("e");
+  const landing = page.locator("[data-placement][data-closing]:not([data-urgent])").first();
+  await expect(landing).toHaveAttribute("data-closing", "false");
+  const closing = page.getByText(game.skyDrop.closing);
+  await expect(closing).toHaveCount(0);
+  const rows = (await counts(page))[0];
+  let waited = 0;
+  while ((await closing.count()) === 0 && waited < 4000) {
+    await page.clock.runFor(50);
+    waited += 50;
+  }
+  await expect(landing).toHaveAttribute("data-placement", "safe");
+  await expect(landing).toHaveAttribute("data-closing", "true");
+  await expect(page.getByTestId("sky-drop-column-0")).toHaveAccessibleName(
+    new RegExp(`${game.skyDrop.closing}$`),
+  );
+  // 남은 두 열이 모두 막히므로 옮기라는 말 대신 되돌리라고 알리고, 낭독기에도 전한다.
+  await expect(page.getByText(game.skyDrop.returnSoonHint, { exact: true })).toBeVisible();
+  await expectHeldStatus(page, game.skyDrop.returnSoonHint);
+  // 100ms 틱을 기다리지 않고, 예정된 시각에 줄과 끝나는 표시가 함께 나타난다.
+  while ((await counts(page))[0] === rows) await page.clock.runFor(10);
+  await expect(landing).toHaveAttribute("data-placement", "over");
+  await expect(landing).toHaveAttribute("data-closing", "false");
+});
+
+test("아무것도 들지 않아도 위험해지거나 열이 가득 차는 순간을 낭독기에 한 번씩 알린다", async ({
+  page,
+}) => {
+  await start(page);
+  const status = page.getByTestId("sky-drop-playfield").getByRole("status");
+  while ((await counts(page))[0] < 9) await page.clock.runFor(100);
+  await expect(status).toHaveText("");
+  while ((await counts(page))[0] < 10) await page.clock.runFor(100);
+  // 처음 위험해질 때는 화면 안내를 그대로 전하고, 그다음 새 줄은 다시 읽지 않는다.
+  const entered = await status.textContent();
+  expect([game.skyDrop.dangerHint, game.skyDrop.matchReadyHint]).toContain(entered);
+  while ((await counts(page))[0] < 11) await page.clock.runFor(100);
+  await expect(status).toHaveText(entered!);
+  while ((await counts(page))[0] < 12) await page.clock.runFor(100);
+  await expect(status).toContainText(
+    formatMessage("ko-KR", game.skyDrop.fullLanes, { count: 3, first: "", second: "" }),
+  );
+});
+
+test("새 줄은 화면을 갱신하는 틱과 어긋나도 예정된 시각에 바로 나타난다", async ({ page }) => {
+  await start(page);
+  // 멈췄다 이어 하면 100ms 틱이 줄 시각과 50ms 어긋난다.
+  await page.clock.runFor(50);
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("sky-drop-game")).toHaveAttribute("data-state", "playing");
+  await page.clock.runFor(2940);
+  expect(await counts(page)).toEqual([3, 3, 3]);
+  await page.clock.runFor(15);
+  expect(await counts(page)).toEqual([4, 4, 4]);
+});
+
+for (const delay of [50, 150, 300]) {
+  test(`소멸 ${delay}ms 뒤 새 줄이 내려오면 지난 연출이 블록 뒤로 물러난다`, async ({ page }) => {
+    await start(page);
+    // 첫 줄은 3초에 내려온다. 맞출 손놀림은 미리 해 두고 마지막 한 번만 시각을 맞춘다.
+    await page.clock.runFor(3000 - delay);
+    await matchThree(page);
+    const board = page.getByTestId("sky-drop-board");
+    await expect(board).toHaveAttribute("data-match-past", "false");
+    const before = await counts(page);
+    await page.clock.runFor(delay);
+    expect(await counts(page)).toEqual(before.map(count => count + 1));
+    await expect(board).toHaveAttribute("data-match-past", "true");
+    const layers = await board.evaluate(element =>
+      [...element.querySelectorAll<HTMLElement>('[data-expression="happy"]')].map(
+        effect => getComputedStyle(effect).zIndex,
+      ),
+    );
+    expect(layers).toEqual(["-1", "-1", "-1"]);
+  });
+}
+
+test("소멸 직후 같은 자리에 놓은 블록을 지난 연출이 가리지 않는다", async ({ page }) => {
+  await start(page);
+  await matchThree(page);
+  const board = page.getByTestId("sky-drop-board");
+  await expect(board).toHaveAttribute("data-match-past", "false");
+  // 집은 뒤 다시 놓아도 연출이 앞으로 돌아오지 않는다.
+  const column = (await counts(page)).findIndex(count => count > 0);
+  await page.keyboard.press("qwe"[column]);
+  await expect(board).toHaveAttribute("data-match-past", "true");
+  await page.keyboard.press("qwe"[column]);
+  await expect(board).toHaveAttribute("data-match-past", "true");
+});
+
+for (const [locale, messages] of [
+  ["ko-KR", ko],
+  ["en-US", en],
+  ["ja-JP", ja],
+] as const) {
+  test(`${locale} 안내와 배율이 작은 가로 휴대폰에서 자리를 벗어나지 않는다`, async ({ page }) => {
+    for (const [width, height] of [
+      [568, 320],
+      [667, 375],
+      [844, 390],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await gotoWithRetry(page, `/${locale}/game/sky-drop`);
+      await expect(page.getByTestId("game-start-button")).toBeEnabled();
+      await freeze(page);
+      await page.getByTestId("game-start-button").click();
+      const copy = messages.Game.skyDrop;
+      const expectInside = async (text: string, right: number) => {
+        const box = (await page.getByText(text).first().boundingBox())!;
+        expect(box.x + box.width).toBeLessThanOrEqual(right);
+        expect(box.y + box.height).toBeLessThanOrEqual(height);
+      };
+      const board = (await page.getByTestId("sky-drop-board").boundingBox())!;
+      await expectInside(copy.pickHint, width - 8);
+      await page.keyboard.press("q");
+      await expectInside(
+        formatMessage(locale, copy.placeMatchHint, { lane: copy.lanes.right }),
+        width - 8,
+      );
+      await page.keyboard.press("q");
+      await expectInside(formatMessage(locale, copy.multiplier, { value: "1.0" }), board.x);
+      await page.clock.runFor(25_000);
+      await expectInside(formatMessage(locale, copy.multiplierSoon, { value: "1.2" }), board.x);
+    }
+  });
+}
+
+for (const [locale, messages] of [
+  ["ko-KR", ko],
+  ["en-US", en],
+  ["ja-JP", ja],
+] as const) {
+  test(`${locale} 정보판이 태블릿부터 데스크톱까지 어느 폭에서도 판을 덮거나 넘치지 않는다`, async ({
+    page,
+  }) => {
+    await gotoWithRetry(page, `/${locale}/game/sky-drop`);
+    await expect(page.getByTestId("game-start-button")).toBeEnabled();
+    await freeze(page);
+    await page.getByTestId("game-start-button").click();
+    // 배율 예고가 붙어 이름이 가장 길어지는 때를 본다.
+    await page.clock.runFor(25_000);
+    await expect(
+      page.getByText(formatMessage(locale, messages.Game.skyDrop.multiplierSoon, { value: "1.2" })),
+    ).toBeVisible();
+    // 글꼴이 오기 전의 대체 글꼴 폭을 재지 않는다.
+    await page.evaluate(() => document.fonts.ready);
+    const stageNames = Object.values(messages.Game.skyDrop.stages);
+    for (const width of [390, 560, 700, 767, 768, 860, 940, 960, 1000, 1024, 1060, 1180, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      const problems = await page.getByTestId("sky-drop-game").evaluate((frame, names) => {
+        const board = frame.querySelector('[data-testid="sky-drop-board"]')!;
+        const boardRect = board.getBoundingClientRect();
+        const clock = frame.querySelector('[data-testid="sky-drop-time"]')!.getBoundingClientRect();
+        const gauge = frame
+          .querySelector('[data-testid="sky-drop-spawn-gauge"]')!
+          .getBoundingClientRect();
+        const isClockCovered =
+          gauge.top < clock.bottom &&
+          gauge.bottom > clock.top &&
+          gauge.left < clock.right &&
+          gauge.right > clock.left;
+        if (isClockCovered) return ["다음 줄 막대가 시계를 가린다"];
+        // 위쪽 정보 막대를 쓰는 폭에서는 콤보가 점수 바로 아래, 판의 왼쪽 끝에 붙는다.
+        const combo = frame.querySelector('[data-active][class*="combo"]')!.getBoundingClientRect();
+        if (clock.bottom < boardRect.top && Math.abs(combo.left - boardRect.left) > 24)
+          return ["콤보가 판에서 떨어져 있다"];
+        const score = frame.querySelector('[data-testid="sky-drop-score"]')!;
+        const shown = score.textContent;
+        score.textContent = "123,480";
+        const stageName = frame.querySelector('[class*="stageName"]')!.firstChild!;
+        const shownStage = stageName.textContent;
+        const findOverflows = () =>
+          [...frame.querySelectorAll("header p, header li, header output, header dl *")]
+            .filter(element => {
+              const rect = element.getBoundingClientRect();
+              if (rect.width < 2 || element.closest('[data-active="false"]')) return false;
+              const card = element.closest("header > *")!.getBoundingClientRect();
+              const isOverBoard =
+                rect.right > boardRect.left &&
+                rect.left < boardRect.right &&
+                rect.bottom > boardRect.top;
+              const isOutside = rect.right > card.right + 1 || rect.left < card.left - 1;
+              return isOverBoard || isOutside || element.scrollWidth > element.clientWidth + 1;
+            })
+            .map(element => element.textContent);
+        // 어느 단계의 이름이 와도 넘치지 않는지 본다.
+        const found = names.flatMap(name => {
+          stageName.textContent = name;
+          return findOverflows();
+        });
+        stageName.textContent = shownStage;
+        score.textContent = shown;
+        return found;
+      }, stageNames);
+      expect(problems, `${width}px`).toEqual([]);
+    }
+  });
+}
+
+test("밤 직전에 끝난 판은 밤까지 남은 시간을 보여 준다", async ({ page }) => {
+  await start(page);
+  await page.clock.runFor(31000);
+  const result = page.getByTestId("sky-drop-result");
+  await expect(page.getByRole("heading", { name: game.gameOver })).toBeFocused();
+  await expect(result).toContainText(
+    formatMessage("ko-KR", game.skyDrop.untilStage, {
+      stage: game.skyDrop.stages.night,
+      seconds: 1,
+    }),
+  );
+  await expect(result).toContainText(
+    formatMessage("ko-KR", game.skyDrop.survived, { seconds: 29 }),
+  );
+});
+
+test("오로라까지 버텼지만 첫 메달에 못 미친 판도 생존 시간을 보여 준다", async ({ page }) => {
+  await page.addInitScript(() => {
+    const score = { gameName: "sky-drop", score: 3500, playTime: 96, timestamp: Date.now() };
+    localStorage.setItem("pendingScore", JSON.stringify(score));
+  });
+  await gotoWithRetry(page, path);
+  const result = page.getByTestId("sky-drop-result");
+  await expect(result).toContainText(
+    formatMessage("ko-KR", game.skyDrop.survived, { seconds: 95 }),
+  );
+  await expect(result).toContainText(game.skyDrop.stages.aurora);
 });
 
 for (const [locale, messages] of [
@@ -620,7 +926,7 @@ for (const [locale, messages] of [
 }
 
 // GameConstants.BLOCK_PALETTE와 같은 순서의 색 이름 키.
-const colorKeys = ["coral", "orange", "yellow", "teal", "sky", "blue", "white", "red"] as const;
+const colorKeys = ["pink", "orange", "yellow", "green", "sky", "purple", "white", "red"] as const;
 // 화면에 놓인 블록의 색을 열마다 아래(집히는 쪽)부터 읽는다. 들고 있는 블록은 뺀다.
 const readColumnsBottomUp = (page: Page) =>
   page.locator('[data-testid="sky-drop-block"][data-held="false"]').evaluateAll(elements => {
@@ -657,10 +963,13 @@ for (const [locale, messages] of [
         key: "QWE"[index],
       });
     };
-    const expectColumnNames = async (columns: number[][]) => {
+    // 블록을 들고 있으면, 놓아서 사라지는 열의 이름 끝에 그 결과를 덧붙인다.
+    const expectColumnNames = async (columns: number[][], held?: number) => {
       for (const [index, bottomUp] of columns.entries())
         await expect(page.getByTestId(`sky-drop-column-${index}`)).toHaveAccessibleName(
-          columnName(bottomUp, index),
+          index > 0 && held !== undefined && bottomUp.slice(0, 2).every(color => color === held)
+            ? `${columnName(bottomUp, index)}, ${copy.placeMatch}`
+            : columnName(bottomUp, index),
         );
     };
 
@@ -676,9 +985,12 @@ for (const [locale, messages] of [
 
     await page.keyboard.press("q");
     await expect(announcement).toHaveText(
-      formatMessage(locale, copy.pickedUp, { color: colorName(initial[0][0]) }),
+      formatMessage(locale, copy.heldStatus, {
+        color: colorName(initial[0][0]),
+        advice: formatMessage(locale, copy.placeMatchHint, { lane: copy.lanes.right }),
+      }),
     );
-    await expectColumnNames([initial[0].slice(1), initial[1], initial[2]]);
+    await expectColumnNames([initial[0].slice(1), initial[1], initial[2]], initial[0][0]);
     await page.keyboard.press("q");
     await expect(announcement).toHaveText(copy.putDown);
     await expectColumnNames(initial);

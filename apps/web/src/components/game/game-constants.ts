@@ -8,17 +8,8 @@ export const GameConstants = {
   DIFFICULTY_RAMP_RATE: 100, // 100ms씩 간격 감소
   DIFFICULTY_RAMP_PERIOD: 10000, // 매 10초마다
   WARNING_THRESHOLD_ROWS: 2, // 데드라인으로부터 몇 줄 남았을 때 경고할지 설정
-  // 게임 블록도 프로젝트에 정의된 색상만 사용한다.
-  BLOCK_PALETTE: [
-    "var(--color-coral-400)",
-    "var(--color-yellow-100)",
-    "var(--color-yellow-500)",
-    "var(--color-green-300)",
-    "var(--color-blue-100)",
-    "var(--color-blue-300)",
-    "var(--color-beige-400)",
-    "var(--color-red-400)",
-  ],
+  // 블록 색 이름. 색 값은 sky-drop.module.css의 [data-tone], 번역은 Game.skyDrop.colors에 있다.
+  BLOCK_PALETTE: ["pink", "orange", "yellow", "green", "sky", "purple", "white", "red"] as const,
 
   // 점수 시스템 설정
   SCORE: {

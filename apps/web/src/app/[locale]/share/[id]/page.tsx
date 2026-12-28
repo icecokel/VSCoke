@@ -1,3 +1,5 @@
+import { createShareMetadata } from "@/lib/share-metadata";
+import { siteUrl } from "@/lib/site-url";
 import { getShareGameTitle } from "@/lib/share-game-title";
 import { getTranslations } from "next-intl/server";
 import { CustomLink } from "@/components/custom-link";
@@ -31,19 +33,20 @@ export const generateMetadata = async ({ params }: Props): Promise<Metadata> => 
   const scoreTitle = `${gameTitle} - ${result.score}${t("scorePointSuffix")}`;
   const description = t("shareDescription", { gameName: gameTitle, score: result.score });
 
+  const url = `${siteUrl}/${locale}/share/${id}`;
+  const imageUrl = `${url}/opengraph-image`;
+
   return {
     title: scoreTitle,
     description,
-    openGraph: {
-      title: scoreTitle,
-      description,
-      type: "website",
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: scoreTitle,
-      description,
-    },
+    ...createShareMetadata({
+      locale,
+      url,
+      imageUrl,
+      ...(result.gameType === "SKY_DROP"
+        ? { card: "score", score: result.score }
+        : { card: "result", title: scoreTitle, description }),
+    }),
     robots: {
       index: false,
       follow: false,

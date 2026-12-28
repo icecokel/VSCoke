@@ -17,6 +17,24 @@ test.describe("게임 결과 공유 화면", () => {
     test.skip(process.env.PLAYWRIGHT_RESUME_FIXTURE !== "1", "테스트 fixture 서버가 필요합니다.");
   });
 
+  test("스카이 드롭 공유 카드는 저장된 점수와 해당 기록의 이미지 주소를 쓴다", async ({
+    request,
+  }) => {
+    const route = `/ko-KR/share/${skyDropResult.id}`;
+    const html = await (await request.get(route)).text();
+    const imagePath = `${route}/opengraph-image`;
+    expect(html).toContain(
+      `property="og:title" content="Sky Drop · ${skyDropResult.score.toLocaleString("ko-KR")}점"`,
+    );
+    expect(html).toContain(`property="og:image" content="https://vscoke.icecoke.kr${imagePath}"`);
+    expect(html).toContain(`name="twitter:image" content="https://vscoke.icecoke.kr${imagePath}"`);
+    const image = await request.get(imagePath);
+    expect(image.status()).toBe(200);
+    expect(image.headers()["content-type"]).toBe("image/png");
+    const png = await image.body();
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+  });
+
   for (const { result, titleKey, titleColor, playPath } of [
     {
       result: skyDropResult,

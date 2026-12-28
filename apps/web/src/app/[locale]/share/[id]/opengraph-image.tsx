@@ -1,14 +1,66 @@
 import { ImageResponse } from "next/og";
 import { getTranslations } from "next-intl/server";
-import { getSkyDropMedal } from "@/utils/sky-drop-util";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { hasLocale } from "next-intl";
+import { routing } from "@/i18n/routing";
 import { getGameResult } from "@/services/score-service";
 import { siteHost } from "@/lib/site-url";
 import { gameCenterTitle, getShareGameTitle } from "@/lib/share-game-title";
 
-export const runtime = "edge";
 export const alt = "Game Result";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+
+// 숫자만 매번 그린다. 배경과 단위는 시안의 글꼴을 유지하고 외부 글꼴 서버에 의존하지 않는다.
+const renderSkyDropScore = async (locale: string, score: number) => {
+  const language = hasLocale(routing.locales, locale) ? locale : routing.defaultLocale;
+  const folder = path.join(process.cwd(), "src/assets/score", language.toLowerCase());
+  const [background, unit] = await Promise.all([
+    readFile(path.join(folder, "sky-drop.png")),
+    readFile(path.join(folder, "unit.png")),
+  ]);
+  const digits = score.toLocaleString(language);
+  const fontSize = Math.min(134, Math.floor(620 / digits.length));
+  return new ImageResponse(
+    <div
+      style={{
+        display: "flex",
+        width: "100%",
+        height: "100%",
+        backgroundImage: `url(data:image/png;base64,${background.toString("base64")})`,
+        backgroundSize: "1200px 630px",
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          position: "absolute",
+          left: 130,
+          top: 248,
+          height: 158,
+          alignItems: "center",
+          color: "#f6f6f6",
+          fontSize,
+          fontWeight: 700,
+        }}
+      >
+        {digits}
+        <div
+          style={{
+            display: "flex",
+            width: 104,
+            height: 78,
+            marginTop: fontSize * 0.4,
+            backgroundImage: `url(data:image/png;base64,${unit.toString("base64")})`,
+            backgroundSize: "104px 78px",
+          }}
+        />
+      </div>
+    </div>,
+    size,
+  );
+};
 
 const OGImage = async ({ params }: { params: Promise<{ id: string; locale: string }> }) => {
   const { id, locale } = await params;
@@ -44,15 +96,10 @@ const OGImage = async ({ params }: { params: Promise<{ id: string; locale: strin
   }
 
   const { result } = lookup;
-  const isSkyDrop = (result.gameType as string) === "SKY_DROP";
-  const gameTitle = getShareGameTitle(result.gameType as string, t);
-  const medal = isSkyDrop ? getSkyDropMedal(result.score) : null;
-
-  // Colors
-  const titleColor = isSkyDrop ? "#4ECDC4" : "#FFD93D";
-  const accentGradient = isSkyDrop
-    ? "linear-gradient(90deg, #4ECDC4, #FF6B6B)"
-    : "linear-gradient(90deg, #FFD93D, #FF8E3C)";
+  if (result.gameType === "SKY_DROP") return renderSkyDropScore(locale, result.score);
+  const gameTitle = getShareGameTitle(result.gameType, t);
+  const titleColor = "#FFD93D";
+  const accentGradient = "linear-gradient(90deg, #FFD93D, #FF8E3C)";
 
   return new ImageResponse(
     <div
@@ -103,7 +150,7 @@ const OGImage = async ({ params }: { params: Promise<{ id: string; locale: strin
         {t("arcadeBasketball.score")}
       </div>
 
-      {/* 점수 및 메달 */}
+      {/* 점수 */}
       <div
         style={{
           display: "flex",
@@ -112,7 +159,6 @@ const OGImage = async ({ params }: { params: Promise<{ id: string; locale: strin
           gap: 20,
         }}
       >
-        {medal && <div style={{ fontSize: 100 }}>{medal}</div>}
         <div
           style={{
             fontSize: 140,

@@ -1,3 +1,4 @@
+import { createShareMetadata } from "@/lib/share-metadata";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
@@ -8,6 +9,7 @@ import { getEspressoBeanById } from "@/services/espresso-history-service";
 
 interface HobbyEspressoBeanPageProps {
   params: Promise<{
+    locale: string;
     beanId: string;
   }>;
 }
@@ -19,8 +21,22 @@ const getBean = cache(getEspressoBeanById);
 export const generateMetadata = async ({
   params,
 }: HobbyEspressoBeanPageProps): Promise<Metadata> => {
-  const bean = await getBean((await params).beanId);
-  return bean ? { title: bean.name } : {};
+  const { locale, beanId } = await params;
+  const bean = await getBean(beanId);
+  if (!bean) return {};
+  const card =
+    beanId === "bean-fritz-jal-doeeo-gasina"
+      ? "fritz"
+      : beanId === "bean-momos-espresso-chocolat"
+        ? "momos"
+        : undefined;
+  return {
+    title: bean.name,
+    ...createShareMetadata({
+      locale,
+      ...(card ? { card } : { card: "home", title: bean.name, description: bean.roaster }),
+    }),
+  };
 };
 
 export default async function HobbyEspressoBeanPage({ params }: HobbyEspressoBeanPageProps) {

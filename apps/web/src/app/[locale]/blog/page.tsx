@@ -1,3 +1,4 @@
+import { createShareMetadata } from "@/lib/share-metadata";
 import { getAllPosts, getAllTags } from "@/lib/blog";
 import PostList from "@/components/blog/post-list";
 import BaseText from "@/components/base-ui/text";
@@ -17,6 +18,7 @@ export const generateMetadata = async ({ params }: LocalePageProps): Promise<Met
   return {
     title: t("title"),
     description: t("description"),
+    ...createShareMetadata({ locale, card: "blog" }),
   };
 };
 

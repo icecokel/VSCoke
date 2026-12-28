@@ -1,3 +1,4 @@
+import { getBlogCard, getOgImage } from "@/lib/site-og-image";
 import type { PostMeta } from "@/types/blog";
 import { siteUrl } from "@/lib/site-url";
 
@@ -27,7 +28,7 @@ export const createBlogPostJsonLd = ({
   image: [
     {
       "@type": "ImageObject",
-      url: `${siteUrl}/og.png`,
+      url: `${siteUrl}${getOgImage(locale, getBlogCard(post.slug)).url}`,
       width: 1200,
       height: 630,
     },

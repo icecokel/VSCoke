@@ -104,6 +104,10 @@ const nextConfig: NextConfig = {
 
   // 모노레포 루트를 명시해 workspace package 참조와 lockfile 탐지를 안정화한다.
   outputFileTracingRoot: monorepoRoot,
+  // 언어에 따라 런타임에 경로를 정하는 점수 카드 배경과 단위를 서버 함수에도 포함한다.
+  outputFileTracingIncludes: {
+    "/*/share/*/opengraph-image": ["./src/assets/score/**/*.png"],
+  },
   // 외부 이미지 도메인 허용 설정 (next/image 컴포넌트용)
   images: {
     remotePatterns: [

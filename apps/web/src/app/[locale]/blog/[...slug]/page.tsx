@@ -1,3 +1,5 @@
+import { createShareMetadata } from "@/lib/share-metadata";
+import { getBlogCard } from "@/lib/site-og-image";
 import { getAllPosts, getPostBySlug } from "@/lib/blog";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -29,6 +31,7 @@ export const generateMetadata = async ({ params }: BlogPostPageProps): Promise<M
 
   const url = `${siteUrl}/${locale}/blog/${slugPath}`;
 
+  const card = getBlogCard(slugPath);
   return {
     title: post.title,
     description: post.description,
@@ -36,29 +39,13 @@ export const generateMetadata = async ({ params }: BlogPostPageProps): Promise<M
     alternates: {
       canonical: url,
     },
-    openGraph: {
-      title: post.title,
-      description: post.description,
-      type: "article",
+    ...createShareMetadata({
+      locale,
       url,
-      publishedTime: post.date,
-      authors: ["icecokel"],
-      tags: post.tags,
-      images: [
-        {
-          url: `${siteUrl}/og.png`, // Default OG Image
-          width: 1200,
-          height: 630,
-          alt: post.title,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: post.title,
-      description: post.description,
-      images: [`${siteUrl}/og.png`],
-    },
+      card,
+      article: { publishedTime: post.date, tags: post.tags },
+      ...(card === "blog" ? { title: post.title, description: post.description } : {}),
+    }),
   };
 };
 

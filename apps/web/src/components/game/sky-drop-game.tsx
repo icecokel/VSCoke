@@ -1,6 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useReducer, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useReducer,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+} from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeft, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -125,13 +133,26 @@ export const SkyDropGame = () => {
     unlockSound();
     dispatch({ type: "start", seed: Math.floor(Math.random() * 2 ** 32), now: performance.now() });
   }, [unlockSound, path]);
-  const select = useCallback(
+  const select = useCallback((column: number) => {
+    dispatch({ type: "select", column, now: performance.now() });
+  }, []);
+  // 손을 뗄 때까지 기다리면 누른 시간만큼 늦고, 두 엄지가 겹치면 브라우저가 click을 아예 보내지
+  // 않는다. 누르는 순간 처리하고, 뒤따라오는 같은 누름의 click은 버린다.
+  const isPressHandled = useRef(false);
+  const press = useCallback(
     (column: number) => {
-      unlockSound();
-      dispatch({ type: "select", column, now: performance.now() });
+      isPressHandled.current = true;
+      select(column);
     },
-    [unlockSound],
+    [select],
   );
+  // 판을 끝낸 누름의 click은 그 자리에 새로 나타난 결과 화면 버튼으로 갈 수 있어 게임 전체에서 막는다.
+  // 키보드와 보조 기술의 click은 누름 없이 오고 detail이 0이라 그대로 통과한다.
+  const dropHandledClick = (event: MouseEvent<HTMLElement>) => {
+    if (!isPressHandled.current || event.detail === 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
   const resume = useCallback(() => {
     unlockSound();
     dispatch({ type: "resume", now: performance.now() });
@@ -202,6 +223,10 @@ export const SkyDropGame = () => {
       data-testid="sky-drop-game"
       data-state={state.status}
       data-stage={skyDropStageKeys[stage]}
+      onPointerDownCapture={() => {
+        isPressHandled.current = false;
+      }}
+      onClickCapture={dropHandledClick}
     >
       <SkyDropScene />
       <div ref={contentRef} className={styles.content} tabIndex={-1}>
@@ -229,7 +254,7 @@ export const SkyDropGame = () => {
               onToggleMuted={toggleMuted}
               onPause={() => dispatch({ type: "pause", now: performance.now() })}
             />
-            <SkyDropBoard state={state} onSelect={select} />
+            <SkyDropBoard state={state} onPress={press} onSelect={select} />
             {state.status === "paused" && (
               <div
                 className={styles.paused}

@@ -19,6 +19,9 @@ import styles from "./sky-drop.module.css";
 
 interface SkyDropBoardProps {
   state: SkyDropState;
+  /** 손가락이나 마우스로 누르는 순간. */
+  onPress: (column: number) => void;
+  /** 키보드와 보조 기술의 실행. */
   onSelect: (column: number) => void;
 }
 
@@ -41,7 +44,7 @@ const glanceTurnMs = 5000;
 const glanceOrder = (blockId: number, turn: number): number =>
   Math.imul((blockId + 1) ^ Math.imul(turn + 1, 0x9e3779b1), 0x85ebca6b) >>> 0;
 
-export const SkyDropBoard = ({ state, onSelect }: SkyDropBoardProps) => {
+export const SkyDropBoard = ({ state, onPress, onSelect }: SkyDropBoardProps) => {
   const t = useTranslations("Game.skyDrop");
   const isPlaying = state.status === "playing";
   const isDanger = isSkyDropInDanger(state);
@@ -165,6 +168,9 @@ export const SkyDropBoard = ({ state, onSelect }: SkyDropBoardProps) => {
               key={index}
               type="button"
               disabled={!isPlaying}
+              onPointerDown={event => {
+                if (event.button === 0) onPress(index);
+              }}
               onClick={() => onSelect(index)}
               aria-label={describeColumn(column, index)}
               aria-pressed={state.held?.column === index}

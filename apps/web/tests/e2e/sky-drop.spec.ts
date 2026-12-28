@@ -562,6 +562,104 @@ for (const viewport of [
   });
 }
 
+// 손가락이 겹치거나 떼기 전의 순간은 tap()으로 만들 수 없어 터치 입력을 직접 보낸다.
+const openTouch = async (page: Page) => {
+  test.skip(test.info().project.name.startsWith("webkit"), "CDP는 Chromium에서만 쓸 수 있다");
+  const client = await page.context().newCDPSession(page);
+  const send = (type: "touchStart" | "touchMove" | "touchEnd", points: [number, number][]) =>
+    client.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: points.map(([x, y], id) => ({ x, y, id })),
+    });
+  const center = async (column: number): Promise<[number, number]> => {
+    const box = (await page.getByTestId(`sky-drop-column-${column}`).boundingBox())!;
+    return [box.x + box.width / 2, box.y + box.height / 2];
+  };
+  return { send, center };
+};
+
+test("손을 떼기 전에 누르는 순간 집고 뗄 때 한 번 더 처리하지 않는다", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await start(page);
+  const { send, center } = await openTouch(page);
+  await send("touchStart", [await center(0)]);
+  await expect(page.getByTestId("sky-drop-column-0")).toHaveAttribute("aria-pressed", "true");
+  await send("touchEnd", []);
+  await page.waitForTimeout(100);
+  expect(await counts(page)).toEqual([2, 3, 3]);
+
+  // 마우스도 누르는 순간 놓고, 오른쪽 버튼은 조작으로 치지 않는다.
+  const [x, y] = await center(1);
+  await page.mouse.move(x, y);
+  await page.mouse.down({ button: "right" });
+  await page.mouse.up({ button: "right" });
+  expect(await counts(page)).toEqual([2, 3, 3]);
+  await page.mouse.down();
+  expect(await counts(page)).toEqual([2, 4, 3]);
+  await page.mouse.up();
+  expect(await counts(page)).toEqual([2, 4, 3]);
+
+  // 보조 기술과 키보드의 실행은 누름 없이 click만 온다.
+  await page.getByTestId("sky-drop-column-2").evaluate((lane: HTMLButtonElement) => lane.click());
+  await page.getByTestId("sky-drop-column-0").focus();
+  await page.keyboard.press("Enter");
+  expect(await counts(page)).toEqual([3, 4, 2]);
+});
+
+test("두 엄지가 겹쳐 눌러도 두 번 다 듣는다", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await start(page);
+  const { send, center } = await openTouch(page);
+  const [left, middle] = [await center(0), await center(1)];
+  await send("touchStart", [left]);
+  await send("touchStart", [left, middle]);
+  await send("touchEnd", []);
+  await page.waitForTimeout(100);
+  expect(await counts(page)).toEqual([2, 4, 3]);
+  await expect(page.locator('[data-held="true"]')).toHaveCount(0);
+  expect(await page.evaluate(() => visualViewport!.scale)).toBe(1);
+});
+
+test("판을 끝낸 손가락을 떼도 그 자리에 나타난 결과 버튼이 눌리지 않는다", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await start(page);
+  for (let i = 0; i < 400 && (await counts(page))[0] < 12; i++) await page.clock.runFor(100);
+  expect(await counts(page)).toEqual([12, 12, 12]);
+  await page.keyboard.press("q");
+  const { send, center } = await openTouch(page);
+  const point: [number, number] = [(await center(1))[0], 555];
+  await send("touchStart", [point]);
+  const restart = page.getByTestId("sky-drop-restart");
+  await expect(restart).toBeVisible();
+  // 손가락 밑에 다시 하기 버튼이 실제로 와 있어야 의미가 있는 검사다.
+  expect(
+    await restart.evaluate(
+      (button, [x, y]) => button.contains(document.elementFromPoint(x, y)),
+      point,
+    ),
+  ).toBe(true);
+  await send("touchEnd", []);
+  await page.waitForTimeout(300);
+  await expect(page.getByTestId("sky-drop-game")).toHaveAttribute("data-state", "over");
+  await restart.tap();
+  await expect(page.getByTestId("sky-drop-game")).toHaveAttribute("data-state", "playing");
+});
+
+test("음소거로 시작해도 시작 버튼에서 효과음 재생 권한을 받아 둔다", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("skyDropMuted", "1");
+    const plays: string[] = [];
+    Object.assign(window, { plays });
+    HTMLMediaElement.prototype.play = async function () {
+      plays.push(`${window.event?.type}:${this.muted ? "silent" : "audible"}`);
+    };
+  });
+  await start(page);
+  expect(await page.evaluate(() => (window as unknown as { plays: string[] }).plays)).toEqual(
+    Array(4).fill("click:silent"),
+  );
+});
+
 const fullRanking = [24, 22, 20].map((score, index) => ({
   rank: index + 1,
   score,

@@ -38,9 +38,10 @@ export const useSkyDropSound = (feedback: SkyDropState["feedback"], isMuted: boo
   }, []);
 
   const unlockSound = useCallback(() => {
-    if (isUnlocked.current || isMuted) return;
+    if (isUnlocked.current) return;
     isUnlocked.current = true;
-    // iOS에서도 사용자 시작/탭 제스처 안에서 오디오 재생 권한을 확보한다.
+    // iOS는 누르는 순간이 아니라 click에서만 재생을 허락한다. 음소거로 시작해도 시작·이어 하기
+    // 버튼에서 소리 없이 미리 권한을 받아 두어야, 나중에 소리를 켰을 때 효과음이 난다.
     for (const audio of Object.values(audioRef.current)) {
       audio.muted = true;
       void audio
@@ -54,7 +55,7 @@ export const useSkyDropSound = (feedback: SkyDropState["feedback"], isMuted: boo
           audio.muted = false;
         });
     }
-  }, [isMuted]);
+  }, []);
 
   useEffect(() => {
     if (!feedback || feedback === lastFeedback.current) return;

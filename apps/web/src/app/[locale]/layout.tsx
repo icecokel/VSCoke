@@ -16,14 +16,9 @@ import { GameProvider } from "@/contexts/game-context";
 import { Loader } from "@/components/loader";
 import { getExplorer } from "@/utils/get/explorer";
 import { getAllPosts } from "@/lib/blog";
+import { getOpenGraphLocale } from "@/lib/open-graph-locale";
 import { siteOgImage } from "@/lib/site-og-image";
 import { routing } from "@/i18n/routing";
-
-const OPEN_GRAPH_LOCALES: Record<(typeof routing.locales)[number], string> = {
-  "ko-KR": "ko_KR",
-  "en-US": "en_US",
-  "ja-JP": "ja_JP",
-};
 
 type Props = {
   children: React.ReactNode;
@@ -51,7 +46,7 @@ export async function generateMetadata({ params }: Props) {
       // 하위 화면이 url을 따로 정하지 않아도 공유 주소가 홈이 아닌 현재 화면을 가리키게 한다.
       url: "./",
       siteName: t("title"),
-      locale: OPEN_GRAPH_LOCALES[locale as (typeof routing.locales)[number]] ?? "ko_KR",
+      locale: getOpenGraphLocale(locale),
       type: "website",
       images: [{ ...siteOgImage, alt: t("title") }],
     },

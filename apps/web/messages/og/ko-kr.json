@@ -1,0 +1,54 @@
+{
+  "resume": {
+    "title": "비즈니스 가치를 만들고, 팀의 고통을 줄이는 개발자",
+    "description": "기술 자체보다 그 선택이 사용자와 팀의 다음 작업을 어떻게 바꾸는지를 중요하게 생각합니다."
+  },
+  "resume-fe": {
+    "title": "이상민 · Frontend Engineer",
+    "description": "임상 데이터 분석 화면을 만들면서 새로고침 후 작업을 복원하고 성능과 접근성을 개선한 과정을 담았습니다."
+  },
+  "home": {
+    "title": "이상민의 작업 폴더 · VSCOKE",
+    "description": "이력서, 개발하면서 쓴 글, 직접 만든 게임을 한곳에 모았습니다."
+  },
+  "game-sharing": {
+    "title": "Sky Drop에 공유 버튼을 붙이다가 생긴 일",
+    "description": "점수를 자랑하려고 만든 기능인데, 정작 썸네일에는 0점이 찍혔습니다. 결국 공유 주소까지 바꿨습니다."
+  },
+  "postgresql-clickhouse": {
+    "title": "ClickHouse가 더 빨랐지만, 도입하지 않았다",
+    "description": "100만 건을 묶어 집계했을 때 두 DB의 차이는 약 28ms였습니다. 이 차이가 우리 팀에 얼마나 중요했을까요?"
+  },
+  "sky-drop": {
+    "title": "Sky Drop · 같은 색 세 개를 한 줄로",
+    "description": "맨 아래 블록 하나를 집어 다른 열로 옮기세요. 같은 색 셋이 세로로 모이면 사라집니다."
+  },
+  "fritz": {
+    "title": "프릳츠 잘 되어 가시나 · 두 번째 추출",
+    "description": "분쇄도를 더 가늘게 조정했습니다. 9bar, 18초. 산미는 오히려 더 강해졌습니다."
+  },
+  "code-crayon": {
+    "title": "CodeCrayon · 주문과 반품을 다루는 화면",
+    "description": "상품 한 개만 반품했다면 리뷰는 쓸 수 있을까요? 주문 내역을 만들 때 고민한 리뷰 작성 조건과 부분 환불 이야기입니다."
+  },
+  "butadon": {
+    "title": "부타동 · 돼지고기 덮밥",
+    "description": "양파를 충분히 볶고, 고기 색이 변하면 팬 가장자리로 우동다시를 넣습니다. 생강은 맨 마지막에 넣어요."
+  },
+  "score": {
+    "title": "Sky Drop · {score}점",
+    "description": "이 기록을 넘기려면 몇 판이나 걸릴까요?"
+  },
+  "arcade": {
+    "title": "VSCOKE 게임 센터",
+    "description": "블록을 맞추거나, 영어 단어를 추리하거나, 농구공을 던져 보세요."
+  },
+  "blog": {
+    "title": "이상민의 개발 블로그",
+    "description": "게임을 고치다 만난 버그, 로그를 쌓다 생긴 고민, 서랍 속 태블릿 이야기."
+  },
+  "momos": {
+    "title": "모모스 에스쇼콜라 · 원두 기록",
+    "description": "다크초콜릿 맛에 크림 같은 질감이 나면 좋겠습니다. 바스켓은 IMS 20g을 씁니다."
+  }
+}

@@ -299,33 +299,56 @@ test.describe("코어 라우트 CTA 시나리오", () => {
     await expectPath(page, new RegExp(`^/${localeRegex}/blog/dashboard$`));
   });
 
-  test("공유 주소와 대표 이미지를 정하지 않은 화면도 자기 주소와 기본 이미지를 쓴다", async ({
+  test("공유 카드는 화면과 언어에 맞는 같은 이미지와 문구를 OG와 X에 노출한다", async ({
     request,
   }) => {
-    for (const path of ["", "/game", "/hobby/recipes", "/blog/dashboard"]) {
-      const html = await (await request.get(`/ko-KR${path}`)).text();
-      const ogUrl = html.match(/<meta property="og:url" content="([^"]+)"/)?.[1];
-      expect(new URL(ogUrl!).pathname).toBe(`/ko-KR${path}`);
-      expect(html).toMatch(/<meta property="og:image" content="[^"]+\/og\.png"/);
+    test.setTimeout(120_000);
+    for (const locale of SUPPORTED_LOCALES) {
+      for (const [path, card] of [
+        ["", "home"],
+        ["/game", "arcade"],
+        ["/game/sky-drop", "sky-drop"],
+        ["/blog/dev/postgresql-clickhouse-comparison", "postgresql-clickhouse"],
+        ["/readme?resume=pe", "resume"],
+        ["/readme?resume=fe", "resume-fe"],
+      ]) {
+        const route = `/${locale}${path}`;
+        const response = await request.get(route);
+        expect(response.status(), route).toBe(200);
+        const html = await response.text();
+        const tag = (name: string) =>
+          html.match(new RegExp(`<meta (?:property|name)="${name}" content="([^"]+)"`))?.[1];
+        const imagePath = `/og/${locale.toLowerCase()}/${card}.png`;
+        expect(tag("og:locale")).toBe(locale.replace("-", "_"));
+        expect(tag("og:url")).toBe(`https://vscoke.icecoke.kr${route}`);
+        expect(tag("og:image")).toBe(`https://vscoke.icecoke.kr${imagePath}`);
+        for (const key of ["title", "description", "image"]) {
+          expect(tag(`og:${key}`)).toBeTruthy();
+          expect(tag(`twitter:${key}`)).toEqual(tag(`og:${key}`));
+        }
+        const image = await request.get(imagePath);
+        expect(image.headers()["content-type"]).toBe("image/png");
+        if (locale === "ko-KR" && card === "resume") {
+          expect(tag("og:title")).toBe("비즈니스 가치를 만들고, 팀의 고통을 줄이는 개발자");
+          expect(tag("og:description")).toContain("사용자와 팀의 다음 작업");
+        }
+      }
     }
   });
 
-  test("스카이 드롭 주소를 공유하면 언어별 게임 설명과 게임 그림이 나온다", async ({ request }) => {
-    for (const locale of ["ko-KR", "en-US", "ja-JP"] as const) {
-      const messages = loadMessages(locale);
-      const html = await (await request.get(`/${locale}/game/sky-drop`)).text();
-      const tag = (name: string) =>
-        html.match(new RegExp(`<meta (?:property|name)="${name}" content="([^"]+)"`))?.[1];
-      for (const name of ["og", "twitter"]) {
-        expect(tag(`${name}:title`)).toBe(messages.Game.skyDrop.title);
-        expect(tag(`${name}:description`)).toBe(messages.Game.skyDropDesc);
-        expect(new URL(tag(`${name}:image`)!).pathname).toBe("/og-sky-drop.png");
-      }
-      expect(new URL(tag("og:url")!).pathname).toBe(`/${locale}/game/sky-drop`);
-      expect(tag("og:locale")).toBe(locale.replace("-", "_"));
+  test("공유 카드 주소에서 검색어를 빼고 전용 카드가 없는 화면도 자기 주소를 쓴다", async ({
+    request,
+  }) => {
+    for (const [path, image] of [
+      ["/hobby/recipes?q=private&recipe=unknown", "/og/ko-kr/home.png"],
+      ["/blog/dashboard", "/og.png"],
+    ]) {
+      const html = await (await request.get(`/ko-KR${path}`)).text();
+      expect(html).toContain(
+        `property="og:url" content="https://vscoke.icecoke.kr/ko-KR${path.split("?")[0]}"`,
+      );
+      expect(html).toContain(`property="og:image" content="https://vscoke.icecoke.kr${image}"`);
     }
-    const image = await request.get("/og-sky-drop.png");
-    expect(image.headers()["content-type"]).toBe("image/png");
   });
 
   test("블로그 대시보드 CTA 전체 동작", async ({ page }) => {

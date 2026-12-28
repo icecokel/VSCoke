@@ -1,0 +1,54 @@
+{
+  "resume": {
+    "title": "A developer who creates business value and reduces team pain points",
+    "description": "I care more about how a technical choice changes the user's and team's next task than about the technology itself. Résumé in Korean. Questions welcome in English."
+  },
+  "resume-fe": {
+    "title": "Sangmin Lee · Frontend Engineer",
+    "description": "How I built and optimized clinical analysis screens. Read my résumé in Korean or ask about my work in English."
+  },
+  "home": {
+    "title": "Sangmin Lee’s workspace · VSCOKE",
+    "description": "My résumé, notes on building software, and a few games I made."
+  },
+  "game-sharing": {
+    "title": "What happened when I added sharing to Sky Drop",
+    "description": "I wanted to show off my score. The preview said zero. Here’s why I changed the share URL. Article in Korean."
+  },
+  "postgresql-clickhouse": {
+    "title": "ClickHouse was faster. I passed on it.",
+    "description": "Grouping a million rows took 28 ms less in ClickHouse. How much did that difference matter to our team? Article in Korean."
+  },
+  "sky-drop": {
+    "title": "Sky Drop · Match three blocks",
+    "description": "Move the bottom block to another column. Stack three of the same color to clear them."
+  },
+  "fritz": {
+    "title": "Fritz · My second espresso shot",
+    "description": "I tried a finer grind. At 9 bar and 18 seconds, the espresso tasted even more sour."
+  },
+  "code-crayon": {
+    "title": "CodeCrayon · Orders and returns",
+    "description": "Can you review an item if you bought two and returned one? The rules behind order history and partial refunds."
+  },
+  "butadon": {
+    "title": "Butadon · Pork rice bowl",
+    "description": "Soften the onions, brown the pork, then pour the udon stock around the edge of the pan. Add the ginger last."
+  },
+  "score": {
+    "title": "Sky Drop · {score} points",
+    "description": "How many tries will it take you to beat this score?"
+  },
+  "arcade": {
+    "title": "VSCOKE Game Center",
+    "description": "Match blocks, guess a word, or shoot some hoops."
+  },
+  "blog": {
+    "title": "Sangmin Lee’s dev notes",
+    "description": "Game bugs, database decisions, and an old tablet I put back to work. Posts in Korean."
+  },
+  "momos": {
+    "title": "Momos Es Chocolat · Espresso notes",
+    "description": "I’m aiming for dark chocolate and a creamy texture with a 20 g IMS basket."
+  }
+}

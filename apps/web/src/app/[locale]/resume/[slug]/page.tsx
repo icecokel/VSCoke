@@ -1,3 +1,4 @@
+import { createShareMetadata } from "@/lib/share-metadata";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import BaseText from "@/components/base-ui/text";
@@ -64,19 +65,14 @@ export const generateMetadata = async ({
 
   return {
     title: detail.title,
-    openGraph: {
-      title: detail.title,
-      type: "article",
+    ...createShareMetadata({
+      locale,
       url,
-      images: [
-        {
-          url: `${siteUrl}/og.png`,
-          width: 1200,
-          height: 630,
-          alt: detail.title,
-        },
-      ],
-    },
+      article: {},
+      ...(slug === "commerce-backoffice-product"
+        ? { card: "code-crayon" }
+        : { card: "home", title: detail.title }),
+    }),
   };
 };
 

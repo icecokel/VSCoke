@@ -1,3 +1,4 @@
+import { createShareMetadata } from "@/lib/share-metadata";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
@@ -11,7 +12,11 @@ export const generateMetadata = async ({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "Game" });
 
-  return { title: t("arcadeBasketball.title"), description: t("arcadeBasketball.description") };
+  const content = {
+    title: t("arcadeBasketball.title"),
+    description: t("arcadeBasketball.description"),
+  };
+  return { ...content, ...createShareMetadata({ locale, card: "arcade", ...content }) };
 };
 
 const GameArcadeBasketballLayout = ({ children }: { children: ReactNode }) => children;

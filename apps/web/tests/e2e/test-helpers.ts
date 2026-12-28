@@ -77,6 +77,7 @@ export interface AppMessages {
     exit: string;
     loginAndSubmit: string;
     skyDrop: typeof KoreanMessages.Game.skyDrop;
+    skyDropDesc: string;
     pokeLoungeTitle: string;
     beatJev: typeof KoreanMessages.Game.beatJev;
     arcadeBasketball: typeof KoreanMessages.Game.arcadeBasketball;

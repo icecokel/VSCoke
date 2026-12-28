@@ -310,6 +310,24 @@ test.describe("코어 라우트 CTA 시나리오", () => {
     }
   });
 
+  test("스카이 드롭 주소를 공유하면 언어별 게임 설명과 게임 그림이 나온다", async ({ request }) => {
+    for (const locale of ["ko-KR", "en-US", "ja-JP"] as const) {
+      const messages = loadMessages(locale);
+      const html = await (await request.get(`/${locale}/game/sky-drop`)).text();
+      const tag = (name: string) =>
+        html.match(new RegExp(`<meta (?:property|name)="${name}" content="([^"]+)"`))?.[1];
+      for (const name of ["og", "twitter"]) {
+        expect(tag(`${name}:title`)).toBe(messages.Game.skyDrop.title);
+        expect(tag(`${name}:description`)).toBe(messages.Game.skyDropDesc);
+        expect(new URL(tag(`${name}:image`)!).pathname).toBe("/og-sky-drop.png");
+      }
+      expect(new URL(tag("og:url")!).pathname).toBe(`/${locale}/game/sky-drop`);
+      expect(tag("og:locale")).toBe(locale.replace("-", "_"));
+    }
+    const image = await request.get("/og-sky-drop.png");
+    expect(image.headers()["content-type"]).toBe("image/png");
+  });
+
   test("블로그 대시보드 CTA 전체 동작", async ({ page }) => {
     const { locale } = await resolveLocaleAndMessages(page);
     await visit(page, `/${locale}/blog/dashboard`);

@@ -116,6 +116,60 @@ test.describe("코어 라우트 CTA 시나리오", () => {
     ).toBeVisible();
   });
 
+  test("프로젝트 선택창은 펼친 폴더의 선택만 열고 닫으면 선택을 지운다", async ({ page }) => {
+    await page.setViewportSize({ width: 844, height: 390 });
+    const { locale, messages } = await resolveLocaleAndMessages(page);
+    await visit(page, `/${locale}`);
+    await page.evaluate(() => {
+      window.open = url => {
+        document.documentElement.dataset.openedProject = String(url);
+        return null;
+      };
+    });
+
+    const dialog = page.getByRole("dialog", { name: messages.menu.openProject });
+    const button = (name: string) => dialog.getByRole("button", { name, exact: true });
+    const open = button(messages.menu.open);
+    const showDialog = async () => {
+      await page.locator("#menubar").getByRole("button", { name: messages.menu.file }).click();
+      await page.getByRole("menuitem", { name: messages.menu.openProject }).click();
+      await expect(open).toBeDisabled();
+    };
+
+    await showDialog();
+    await button("Portfolio").click();
+    await button("VSCOKE").click();
+    await expect(open).toBeEnabled();
+    await button("Users").click();
+    await expect(button("Test")).toBeVisible();
+    await expect(open).toBeDisabled();
+    await expect(button("Test")).toHaveAttribute("aria-pressed", "false");
+
+    await button("Test").click();
+    await expect(button("Test")).toHaveAttribute("aria-pressed", "true");
+    await button("Portfolio").click();
+    await expect(open).toBeDisabled();
+    await expect(button("VSCOKE")).toHaveAttribute("aria-pressed", "false");
+    await button("VSCOKE").click();
+    await button("Portfolio").click();
+    await expect(open).toBeDisabled();
+
+    await button("Portfolio").click();
+    await button("VSCOKE").click();
+    await button(messages.menu.cancel).click();
+    await expect(dialog).toBeHidden();
+    await showDialog();
+    await button("Portfolio").click();
+    await button(messages.Game.pokeLoungeTitle).click();
+    await expect(button(messages.Game.pokeLoungeTitle)).toHaveAttribute("aria-pressed", "true");
+    await open.click();
+    await expect(dialog).toBeHidden();
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-opened-project",
+      `https://poke-lounge.icecoke.kr/${locale}/game/poke-lounge`,
+    );
+  });
+
   test("홈 채팅·안내·탐색 CTA 경로 검증", async ({ page }) => {
     const { locale, messages } = await resolveLocaleAndMessages(page);
     await visit(page, `/${locale}`);

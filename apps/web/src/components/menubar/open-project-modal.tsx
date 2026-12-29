@@ -27,6 +27,11 @@ interface ICategory {
   items: IProject[];
 }
 
+interface ProjectSelection {
+  categoryIndex: number;
+  projectIndex?: number;
+}
+
 interface IProject {
   label: string;
   link: string;
@@ -74,25 +79,25 @@ const OpenProjectModal = (props: IOpenProjectModalProps) => {
     ],
     [t],
   );
-  const [currentCategoryIndex, setCurrentCategoryIndex] = useState(0);
-  const [currentProjectIndex, setCurrentProjectIndex] = useState<number | undefined>();
+  const [selection, setSelection] = useState<ProjectSelection>();
   const [selectedSidebarItem, setSelectedSidebarItem] = useState<string>("documents");
-  const currentCategory = categories[currentCategoryIndex] ?? categories[0];
+  // 데스크톱은 첫 폴더를 기본으로 보여 주고, 모바일에서는 선택 전까지 폴더를 접어 둔다.
+  const currentCategoryIndex = selection?.categoryIndex ?? 0;
+  const currentCategory = categories[currentCategoryIndex];
   const currentProject =
-    currentProjectIndex == null ? undefined : currentCategory.items[currentProjectIndex];
+    selection?.projectIndex === undefined
+      ? undefined
+      : currentCategory.items[selection.projectIndex];
 
-  const handleClickCategory = (index: number) => {
-    setCurrentCategoryIndex(index);
-    setCurrentProjectIndex(undefined);
-  };
-
-  const handleClickProject = (index: number, categoryIndex = currentCategoryIndex) => {
-    setCurrentCategoryIndex(categoryIndex);
-    setCurrentProjectIndex(index);
+  const handleClickProject = (projectIndex: number, categoryIndex = currentCategoryIndex) => {
+    setSelection({ categoryIndex, projectIndex });
   };
 
   const { open } = useSnackBar({ message: t("preparingToast") });
-  const { onClose } = props;
+  const onClose = () => {
+    setSelection(undefined);
+    props.onClose();
+  };
 
   const handleClickOpenProject = () => {
     onClose();
@@ -199,7 +204,7 @@ const OpenProjectModal = (props: IOpenProjectModalProps) => {
                 {categories.map((category, index) => (
                   <button
                     key={`category_${index}`}
-                    onClick={() => handleClickCategory(index)}
+                    onClick={() => setSelection({ categoryIndex: index })}
                     className={`flex w-full cursor-pointer items-center justify-between px-3 py-2 text-sm ${
                       currentCategoryIndex === index
                         ? "bg-blue-500 text-white"
@@ -224,9 +229,10 @@ const OpenProjectModal = (props: IOpenProjectModalProps) => {
                 {currentCategory.items.map((project, index) => (
                   <button
                     key={`project_${index}`}
+                    aria-pressed={currentProject === project}
                     onClick={() => handleClickProject(index)}
                     className={`flex w-full cursor-pointer items-center justify-between px-3 py-2 text-sm ${
-                      currentProjectIndex === index
+                      currentProject === project
                         ? "bg-blue-500 text-white"
                         : "text-neutral-300 hover:bg-neutral-700"
                     }`}
@@ -235,7 +241,7 @@ const OpenProjectModal = (props: IOpenProjectModalProps) => {
                       <Icon
                         kind="folder"
                         size={18}
-                        className={currentProjectIndex === index ? "text-white" : "text-blue-400"}
+                        className={currentProject === project ? "text-white" : "text-blue-400"}
                       />
                       <span>{project.label}</span>
                     </div>
@@ -288,11 +294,19 @@ const OpenProjectModal = (props: IOpenProjectModalProps) => {
           <BaseText type="h6" className="font-bold mb-4">
             {t("selectProject")}
           </BaseText>
-          <Accordion type="single" collapsible className="w-full">
+          <Accordion
+            type="single"
+            collapsible
+            className="w-full"
+            value={selection?.categoryIndex.toString() ?? ""}
+            onValueChange={value =>
+              setSelection(value ? { categoryIndex: Number(value) } : undefined)
+            }
+          >
             {categories.map((category, index) => (
               <AccordionItem
                 key={`category_${index}`}
-                value={`category-${index}`}
+                value={String(index)}
                 className="bg-gray-600 rounded-xs mb-2 border-none"
               >
                 <AccordionTrigger className="px-3 py-2 text-white hover:no-underline">
@@ -305,9 +319,10 @@ const OpenProjectModal = (props: IOpenProjectModalProps) => {
                   {category.items.map((project, idx) => (
                     <button
                       key={`project_${idx}`}
+                      aria-pressed={currentProject === project}
                       onClick={() => handleClickProject(idx, index)}
                       className={`flex w-full cursor-pointer items-center gap-2 rounded px-3 py-2 text-sm ${
-                        currentProjectIndex === idx
+                        currentProject === project
                           ? "bg-blue-500 text-white"
                           : "text-gray-200 hover:bg-gray-600"
                       }`}

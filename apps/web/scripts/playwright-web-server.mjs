@@ -1,8 +1,8 @@
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { killWindowsProcessTree, pnpmCommand } from "../../../scripts/pnpm-process.mjs";
 
-const pnpmCommand = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
 const host = process.env.HOSTNAME ?? "127.0.0.1";
 const port = process.env.PLAYWRIGHT_PORT ?? String(39000 + (process.pid % 10000));
 const nextDistDir = process.env.NEXT_DIST_DIR ?? `.next-e2e-${process.pid}`;
@@ -66,7 +66,7 @@ const serverEnv = {
   PORT: port,
 };
 
-const server = spawn(pnpmCommand, ["exec", "next", "dev", "--hostname", host, "--port", port], {
+const server = spawn(...pnpmCommand(["exec", "next", "dev", "--hostname", host, "--port", port]), {
   detached: process.platform !== "win32",
   stdio: ["ignore", "pipe", "pipe"],
   env: serverEnv,
@@ -86,7 +86,7 @@ const shutdown = () => {
   }
 
   if (process.platform === "win32") {
-    server.kill("SIGTERM");
+    killWindowsProcessTree(server);
     return;
   }
 
@@ -112,6 +112,10 @@ const removeArtifact = (artifactPath, recursive) => {
 
 process.on("SIGINT", shutdown);
 process.on("SIGTERM", shutdown);
+// 윈도우의 kill은 신호를 전달하지 않고 바로 끝내므로, 러너가 IPC로 종료를 요청해야 산출물을 정리할 수 있다.
+process.on("message", message => {
+  if (message === "shutdown") shutdown();
+});
 
 server.on("exit", code => {
   removeE2eNextEnvRouteReferences();

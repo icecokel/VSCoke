@@ -7,10 +7,10 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { promisify } from "node:util";
+import { pnpmCommand } from "./pnpm-process.mjs";
 
 const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
 const run = promisify(execFile);
-const pnpm = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
 const read = (path: string): string => readFileSync(join(root, path), "utf8");
 const workflow = read(".github/workflows/deploy-api.yml");
 const write = (path: string, content: string): void => {
@@ -133,15 +133,14 @@ test("실제 러너에서 WebKit 선택은 Chromium을 실행 목록에 포함�
     const address = server.address();
     assert.ok(address && typeof address !== "string");
     const { stdout } = await run(
-      pnpm,
-      [
+      ...pnpmCommand([
         "--filter",
         "@vscoke/web",
         "e2e",
         "tests/e2e/resume-conversation-persistence.spec.ts",
         "--list",
         "--project=webkit",
-      ],
+      ]),
       {
         cwd: root,
         env: {
@@ -166,8 +165,7 @@ test("실제 러너에서 WebKit 선택은 Chromium을 실행 목록에 포함�
 
 test("Jest 직렬 실행 명령은 실제 직렬 실행 설정으로 해석된다", async () => {
   const { stdout } = await run(
-    pnpm,
-    ["--filter", "@vscoke/api", "exec", "jest", "--runInBand", "--showConfig"],
+    ...pnpmCommand(["--filter", "@vscoke/api", "exec", "jest", "--runInBand", "--showConfig"]),
     { cwd: root, timeout: 30_000 },
   );
   const parsed = JSON.parse(stdout.slice(stdout.indexOf("{"))) as {

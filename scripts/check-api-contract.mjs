@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { pnpmCommand } from "./pnpm-process.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const apiContractPath = join(root, "apps/api/openapi.json");
@@ -12,15 +13,9 @@ const generatedApiContractPath = join(temporaryDirectory, "openapi.json");
 const generatedWebTypesPath = join(temporaryDirectory, "api.d.ts");
 
 try {
-  run("pnpm", [
-    "--filter",
-    "@vscoke/api",
-    "openapi:generate",
-    "--output",
-    generatedApiContractPath,
-  ]);
+  run(["--filter", "@vscoke/api", "openapi:generate", "--output", generatedApiContractPath]);
   formatAs(generatedApiContractPath, apiContractPath);
-  run("pnpm", [
+  run([
     "--filter",
     "@vscoke/web",
     "exec",
@@ -36,8 +31,8 @@ try {
   await rm(temporaryDirectory, { recursive: true });
 }
 
-function run(command, args) {
-  const result = spawnSync(command, args, {
+function run(args) {
+  const result = spawnSync(...pnpmCommand(args), {
     cwd: root,
     stdio: "inherit",
   });
@@ -48,11 +43,14 @@ function run(command, args) {
 }
 
 function formatAs(generatedPath, repositoryPath) {
-  const result = spawnSync("pnpm", ["exec", "prettier", "--stdin-filepath", repositoryPath], {
-    cwd: root,
-    input: readFileSync(generatedPath),
-    encoding: "buffer",
-  });
+  const result = spawnSync(
+    ...pnpmCommand(["exec", "prettier", "--stdin-filepath", repositoryPath]),
+    {
+      cwd: root,
+      input: readFileSync(generatedPath),
+      encoding: "buffer",
+    },
+  );
 
   if (result.status !== 0) {
     process.stderr.write(result.stderr);

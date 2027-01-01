@@ -86,13 +86,16 @@ describe('resume source item loader', () => {
           visibility: 'public',
         }),
         expect.objectContaining({
-          path: '/resume/docs/base-resume-final-v62-2026-08-12.md',
+          path: join('/resume', 'docs/base-resume-final-v62-2026-08-12.md'),
           itemType: 'final_resume_section',
           vectorize: true,
           visibility: 'public',
         }),
         expect.objectContaining({
-          path: '/resume/docs/career-experience-category-raw-data-v5-2026-08-02.md',
+          path: join(
+            '/resume',
+            'docs/career-experience-category-raw-data-v5-2026-08-02.md',
+          ),
           itemType: 'raw_career_evidence',
           vectorize: true,
           visibility: 'public',

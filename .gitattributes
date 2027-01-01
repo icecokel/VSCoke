@@ -1,0 +1,9 @@
+# 윈도우에서도 LF로 체크아웃한다. 본문을 비교하는 테스트와 생성 파일 검사가 줄바꿈에 영향을 받는다.
+* text=auto eol=lf
+
+*.ico binary
+*.jpg binary
+*.mp3 binary
+*.png binary
+*.wav binary
+*.woff2 binary

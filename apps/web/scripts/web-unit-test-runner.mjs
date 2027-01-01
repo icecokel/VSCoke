@@ -3,9 +3,9 @@ import { readdir } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
+import { pnpmCommand } from "../../../scripts/pnpm-process.mjs";
 
 const webRoot = fileURLToPath(new URL("..", import.meta.url));
-const pnpmCommand = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
 
 const collectTestFiles = async (directory, isTestFile) => {
   const entries = await readdir(path.join(webRoot, directory), { withFileTypes: true });
@@ -36,7 +36,7 @@ const testFiles = [
   )),
 ];
 
-const testProcess = spawn(pnpmCommand, ["exec", "tsx", "--test", ...testFiles], {
+const testProcess = spawn(...pnpmCommand(["exec", "tsx", "--test", ...testFiles]), {
   cwd: webRoot,
   stdio: "inherit",
 });

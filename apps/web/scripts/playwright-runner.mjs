@@ -1,10 +1,11 @@
 import { spawn } from "node:child_process";
 import { globSync, rmSync } from "node:fs";
 import { dirname } from "node:path";
+import { killWindowsProcessTree, pnpmCommand } from "../../../scripts/pnpm-process.mjs";
 import { startResumeFixture } from "./playwright-resume-fixture.mjs";
 
 const nodeCommand = process.execPath;
-const pnpmCommand = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
+const isWindows = process.platform === "win32";
 const host = process.env.HOSTNAME ?? "127.0.0.1";
 const defaultPort = String(39000 + (process.pid % 10000));
 const defaultNextDistDir = `.next-e2e-${process.pid}`;
@@ -72,7 +73,8 @@ const finish = code => {
   finalizing = true;
 
   if (playwright?.exitCode === null && !playwright.killed) {
-    playwright.kill("SIGTERM");
+    if (isWindows) killWindowsProcessTree(playwright);
+    else playwright.kill("SIGTERM");
   }
 
   const exit = () => {
@@ -88,7 +90,8 @@ const finish = code => {
       clearTimeout(forceExitTimer);
       exit();
     });
-    server.kill("SIGTERM");
+    if (isWindows && server.connected) server.send("shutdown");
+    else server.kill("SIGTERM");
     return;
   }
 
@@ -148,7 +151,7 @@ const run = async () => {
     }
     server = spawn(nodeCommand, ["scripts/playwright-web-server.mjs"], {
       env: serverEnv,
-      stdio: ["ignore", "inherit", "inherit"],
+      stdio: ["ignore", "inherit", "inherit", ...(isWindows ? ["ipc"] : [])],
     });
 
     server.on("exit", code => {
@@ -161,7 +164,7 @@ const run = async () => {
     if (process.env.CI) await warmUpRoutes();
   }
 
-  playwright = spawn(pnpmCommand, ["exec", "playwright", ...playwrightArgs], {
+  playwright = spawn(...pnpmCommand(["exec", "playwright", ...playwrightArgs]), {
     env: serverEnv,
     stdio: "inherit",
   });

@@ -3,8 +3,8 @@ import { seedSyntheticResumes } from "./playwright-synthetic-resume.mjs";
 import { spawn } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { killWindowsProcessTree, pnpmCommand } from "../../../scripts/pnpm-process.mjs";
 
-const pnpmCommand = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
 const webRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repositoryRoot = resolve(webRoot, "../..");
 const testDatabaseUrl = process.env.TEST_DATABASE_URL?.trim();
@@ -74,7 +74,7 @@ for (const name of Object.keys(playwrightEnv)) {
   }
 }
 
-const runCommand = (command, args, options = {}) =>
+const runCommand = ([command, args], options = {}) =>
   new Promise((resolvePromise, reject) => {
     const child = spawn(command, args, {
       cwd: repositoryRoot,
@@ -113,7 +113,7 @@ const stopProcessGroup = child => {
   if (!child || child.exitCode !== null) return;
 
   if (process.platform === "win32") {
-    child.kill("SIGTERM");
+    killWindowsProcessTree(child);
     return;
   }
 
@@ -127,14 +127,14 @@ const stopProcessGroup = child => {
 let apiProcess;
 
 try {
-  await runCommand(pnpmCommand, ["--filter", "@vscoke/api", "migration:run:test"], {
+  await runCommand(pnpmCommand(["--filter", "@vscoke/api", "migration:run:test"]), {
     env: seedEnv,
   });
-  await runCommand(pnpmCommand, ["--filter", "@vscoke/api", "e2e:seed:hobby"], {
+  await runCommand(pnpmCommand(["--filter", "@vscoke/api", "e2e:seed:hobby"]), {
     env: seedEnv,
   });
 
-  apiProcess = spawn(pnpmCommand, ["--filter", "@vscoke/api", "start"], {
+  apiProcess = spawn(...pnpmCommand(["--filter", "@vscoke/api", "start"]), {
     cwd: repositoryRoot,
     detached: process.platform !== "win32",
     env: apiEnv,
@@ -143,7 +143,7 @@ try {
 
   await waitForApi();
   await seedSyntheticResumes(apiUrl, careerWriteKey, testDatabaseUrl);
-  await runCommand(process.execPath, ["scripts/playwright-runner.mjs", ...playwrightArgs], {
+  await runCommand([process.execPath, ["scripts/playwright-runner.mjs", ...playwrightArgs]], {
     cwd: webRoot,
     env: playwrightEnv,
   });
